@@ -1,0 +1,61 @@
+{
+  "title": "Lanterns Above the Rain",
+  "duration_seconds": 23.312834467120183,
+  "sample_rate": 44100,
+  "channels": 2,
+  "peak_dbfs": -4.020698430921027,
+  "rms_dbfs": -19.688736681370585,
+  "clipped_samples": 0,
+  "renderer": {
+    "out_path": "/home/andrew/.t3/projects/the-dragon-test/runs/music-scamp/gpt-6-astra/lanterns_above_the_rain.mp3",
+    "midi_path": "/home/andrew/.t3/projects/the-dragon-test/runs/music-scamp/gpt-6-astra/lanterns_above_the_rain.mid",
+    "duration": 23.312834467120183,
+    "peak": 0.6519258259795606,
+    "peak_dbfs": -3.716036281689035,
+    "rms_dbfs": -19.423260357032945,
+    "parts": [
+      [
+        "Rain Harp",
+        0,
+        46,
+        "Orchestral Harp"
+      ],
+      [
+        "Cello",
+        0,
+        42,
+        "Cello"
+      ],
+      [
+        "Pizzicato",
+        0,
+        45,
+        "Pizzicato Strings"
+      ],
+      [
+        "Silver Flute",
+        0,
+        73,
+        "Flute"
+      ],
+      [
+        "Soaring Violin",
+        0,
+        40,
+        "Violin"
+      ],
+      [
+        "Lantern Bells",
+        0,
+        8,
+        "Celeste"
+      ],
+      [
+        "Timpani",
+        0,
+        47,
+        "Timpani"
+      ]
+    ]
+  }
+}

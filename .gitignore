@@ -1,0 +1,17 @@
+# Private datasets, hidden evals, and local curation tools
+datasets/
+.eval-private/
+curate-ai-e1.html
+curate-ai-e1-data.js
+
+# Python virtual environments & caches
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+
+# Blender backup files & OS junk
+*.blend1
+*.blend2
+.DS_Store

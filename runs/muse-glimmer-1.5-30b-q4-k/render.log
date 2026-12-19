@@ -1,0 +1,17 @@
+/home/andrew/.t3/projects/the-dragon-test/runs/muse-glimmer-1.5-30b-q4-k/make_dragon.py:17: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+/home/andrew/.t3/projects/the-dragon-test/runs/muse-glimmer-1.5-30b-q4-k/make_dragon.py:202: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  world.use_nodes = True
+00:27.564  render           | Saved: '/home/andrew/.t3/projects/the-dragon-test/runs/muse-glimmer-1.5-30b-q4-k/embermaw_hero.png'
+Info: Saved as "embermaw.blend"
+DRAGON objects: 150
+SCENE_BBOX_MIN (-6.5, -6.5, -0.5)
+SCENE_BBOX_MAX (7.04, 6.5, 4.22)
+SCENE_BBOX_DIM (13.54, 13.0, 4.72)
+CAMERA (7.699999809265137, -8.699999809265137, 3.8499999046325684) lens 45.0
+RENDERING /home/andrew/.t3/projects/the-dragon-test/runs/muse-glimmer-1.5-30b-q4-k/embermaw_hero.png
+Info: Saved as "embermaw.blend"
+DONE /home/andrew/.t3/projects/the-dragon-test/runs/muse-glimmer-1.5-30b-q4-k/embermaw.blend /home/andrew/.t3/projects/the-dragon-test/runs/muse-glimmer-1.5-30b-q4-k/embermaw_hero.png 2496875
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-09-01 00:24:57)
+
+Blender quit
