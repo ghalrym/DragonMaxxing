@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>dragonmaxing</title>
+<link rel="icon" type="image/png" href="assets/branding/dragonmaxing-favicon.png">
 <style>
 :root {
   --bg: #111114;         /* page */
@@ -64,8 +65,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* header */
 .top { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); flex-wrap: wrap; }
-.wordmark { font: 700 24px/1 var(--font); letter-spacing: -0.045em; cursor: pointer; }
-.wordmark span { color: var(--accent); }
+.wordmark { display: inline-flex; width: 240px; max-width: 100%; flex: none; cursor: pointer; }
+.wordmark img { display: block; width: 100%; height: auto; mix-blend-mode: lighten; }
 .nav { display: flex; gap: var(--s5); font: 500 15px/1 var(--font); }
 .nav a { color: var(--text-3); transition: color var(--t-fast); cursor: pointer; }
 .nav a:hover, .nav a[aria-current] { color: var(--text); }
@@ -134,6 +135,145 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   transition: color var(--t-fast);
 }
 .pick-action:hover { color: var(--accent); }
+
+/* ---------- live browser image generator playground ---------- */
+.playground {
+  margin-top: var(--s7);
+  padding: var(--s5);
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.pg-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--s4);
+  flex-wrap: wrap;
+  margin-bottom: var(--s4);
+}
+.pg-title { font: 600 20px/1.2 var(--font); letter-spacing: -0.02em; }
+.pg-sub { margin-top: 6px; font: 400 14px/1.45 var(--font); color: var(--text-2); max-width: 560px; }
+.pg-badge {
+  font: var(--t-meta);
+  color: var(--text-2);
+  background: var(--surface-2);
+  padding: 5px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.pg-body {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: var(--s5);
+  align-items: start;
+}
+.pg-stage { display: flex; flex-direction: column; gap: 10px; }
+.pg-canvas {
+  width: 280px;
+  height: 280px;
+  border-radius: 8px;
+  background: #0e0e12;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  image-rendering: pixelated;
+  display: block;
+}
+.pg-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.pg-progress i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 120ms linear;
+}
+.pg-status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.pg-status { font: var(--t-meta); color: var(--text-2); }
+.pg-dl { font: var(--t-meta); color: var(--accent); white-space: nowrap; }
+.pg-dl:hover { text-decoration: underline; }
+.pg-controls { display: flex; flex-direction: column; gap: 14px; }
+.pg-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.pg-chip {
+  font: 500 12.5px/1 var(--font);
+  color: var(--text-2);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 7px 11px;
+  border-radius: 999px;
+  transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+}
+.pg-chip:hover { color: var(--text); background: rgba(255, 255, 255, 0.09); }
+.pg-chip.on { color: var(--text); background: var(--surface-2); border-color: var(--accent); }
+.pg-field { display: flex; flex-direction: column; gap: 6px; }
+.pg-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font: var(--t-meta);
+  color: var(--text-3);
+}
+.pg-label b { color: var(--text); font-weight: 500; }
+.pg-label em { font-style: normal; color: #60a5fa; }
+.pg-label em.custom { color: var(--warn); }
+.pg-field textarea,
+.pg-field input[type="number"] {
+  width: 100%;
+  background: #131318;
+  color: var(--text);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 7px;
+  padding: 9px 11px;
+  font: 400 14px/1.45 var(--font);
+  resize: vertical;
+}
+.pg-field textarea:focus,
+.pg-field input[type="number"]:focus { outline: none; border-color: var(--accent); }
+.pg-field input[type="range"] { width: 100%; accent-color: var(--accent); margin-top: 6px; }
+.pg-grid {
+  display: grid;
+  grid-template-columns: 150px 1fr 1fr;
+  gap: 14px;
+  align-items: start;
+}
+.pg-seed-wrap { display: flex; gap: 6px; }
+.pg-seed-wrap button {
+  padding: 0 10px;
+  border-radius: 7px;
+  background: #131318;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 14px;
+}
+.pg-seed-wrap button:hover { border-color: var(--accent); }
+.pg-actions { display: flex; gap: 10px; align-items: center; }
+.pg-run {
+  padding: 11px 22px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font: 600 14px/1 var(--font);
+  letter-spacing: -0.01em;
+  transition: opacity var(--t-fast);
+}
+.pg-run:hover { opacity: 0.9; }
+.pg-run:disabled { opacity: 0.5; cursor: wait; }
+.pg-run.stop { background: #3b3b46; }
+.pg-loading { font: var(--t-meta); color: var(--text-3); }
+
+@media (max-width: 820px) {
+  .pg-body { grid-template-columns: 1fr; }
+  .pg-canvas { width: 256px; height: 256px; }
+  .pg-grid { grid-template-columns: 1fr; }
+}
 
 /* song visual tile */
 .song-cover {
@@ -266,6 +406,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .pick { order: -1; position: static; margin-top: 0; max-width: 480px; width: 100%; }
 }
 @media (max-width: 640px) {
+  .wordmark { width: 216px; }
   .intro { margin-top: var(--s6); }
   .nav { gap: 20px; font-size: 14px; }
   .board { margin-top: var(--s3); }
@@ -905,6 +1046,7 @@ const IMAGE_GENS = {
   "muse-glimmer-1.5-30b-q4-k": {
     "title": "v-pred DDPM UNet (128×128)",
     "img": "assets/ai-gen/muse_glimmer_1_5_30b_q4_k.jpg",
+    "web": "assets/ai-gen/muse-glimmer-1.5-30b-q4-k/config.json",
     "params": "4.45M",
     "size": "8.5 MB",
     "speed": "0.30s/img",
@@ -994,6 +1136,7 @@ function imageGenEntryFor(model) {
       lab: model.lab,
       title: g.title,
       img: g.img,
+      web: g.web || null,
       params: g.params,
       size: g.size,
       speed: g.speed,
@@ -1012,6 +1155,7 @@ function imageGenEntryFor(model) {
     lab: model.lab,
     title: null,
     img: null,
+    web: null,
     params: null,
     size: null,
     speed: null,
@@ -1099,7 +1243,7 @@ function boycottSectionHtml() {
 
 function header(right) {
   return `<header class="top">
-    <a class="wordmark" data-nav="scores"><span>dragon</span>maxing</a>
+    <a class="wordmark" href="./" data-nav="scores"><img src="assets/branding/dragonmaxing-logo.png" width="2172" height="724" alt="DragonMaxing"></a>
     ${right}
   </header>`;
 }
@@ -1304,7 +1448,7 @@ function renderHome(tab = activeTab) {
       if (row.img) {
         mediaClass = "img-grid";
         mediaInner = `<img src="${row.img}" alt="${row.name} — 12 held-out prompts">`;
-        extraBlock = `${specPillsHtml(row)}<a class="pick-action" data-pick-detail="${row.id}">Inspect full eval grid →</a>`;
+        extraBlock = `${specPillsHtml(row)}<a class="pick-action" data-pick-detail="${row.id}">${row.web ? "Try live in browser & inspect full grid →" : "Inspect full eval grid →"}</a>`;
       } else {
         mediaInner = `<span class="empty">Needs to be generated</span>`;
       }
@@ -1562,6 +1706,7 @@ function renderDetail(id, mode = "dragon") {
       </div>
       ${rightMedia}
     </article>
+    ${isImageGen && r.web ? `<section class="playground" id="playground"></section>` : ""}
     <div class="more">
       <div>${prev ? `<a data-detail="${prev.id}" data-mode="${mode}">← <b>${prev.name}</b> ${prev.status === "scored" ? fmtScore(prev.score) : statusLabel(prev.status)}</a>` : ""}</div>
       <div>${next ? `<a data-detail="${next.id}" data-mode="${mode}"><b>${next.name}</b> ${next.status === "scored" ? fmtScore(next.score) : statusLabel(next.status)} →</a>` : ""}</div>
@@ -1570,6 +1715,14 @@ function renderDetail(id, mode = "dragon") {
   root.querySelectorAll("[data-detail]").forEach((el) => {
     el.addEventListener("click", (e) => { e.preventDefault(); renderDetail(el.dataset.detail, el.dataset.mode); });
   });
+  if (isImageGen && r.web) {
+    const pgEl = document.getElementById("playground");
+    if (pgEl) {
+      import("./assets/ai-gen/playground.js")
+        .then((mod) => mod.mountPlayground(pgEl, r.web))
+        .catch((err) => { pgEl.innerHTML = `<div class="pg-loading">Playground failed to load (${err.message}).</div>`; });
+    }
+  }
 }
 
 renderHome("overall");

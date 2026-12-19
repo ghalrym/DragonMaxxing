@@ -1,0 +1,45 @@
+{
+  "model": "muse-glimmer-1.5-30b-q4-k",
+  "onnx": "assets/ai-gen/muse-glimmer-1.5-30b-q4-k/unet.onnx",
+  "presetsBin": "assets/ai-gen/muse-glimmer-1.5-30b-q4-k/presets_f16.bin",
+  "clipModel": "Xenova/clip-vit-base-patch32",
+  "shape": [
+    3,
+    128,
+    128
+  ],
+  "seqLen": 77,
+  "hiddenSize": 512,
+  "defaultSteps": 20,
+  "defaultGuidance": 3.0,
+  "presets": [
+    {
+      "name": "null",
+      "prompt": ""
+    },
+    {
+      "name": "Standing & smiling",
+      "prompt": "chibi anime girl with long black hair, heart hairclip, black dress, standing and smiling"
+    },
+    {
+      "name": "Waving hello",
+      "prompt": "chibi anime girl with long black hair, black dress, waving hello cheerfully"
+    },
+    {
+      "name": "Sitting on floor",
+      "prompt": "chibi anime girl with long black hair, black dress, sitting peacefully on the floor"
+    },
+    {
+      "name": "Dancing happily",
+      "prompt": "chibi anime girl with long black hair, black dress, dancing happily with arms raised"
+    },
+    {
+      "name": "Jumping excitedly",
+      "prompt": "chibi anime girl with long black hair, black dress, jumping excitedly in the air"
+    },
+    {
+      "name": "Singing with mic",
+      "prompt": "chibi anime girl with long black hair, black dress, singing happily"
+    }
+  ]
+}
