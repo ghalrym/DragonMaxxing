@@ -71,10 +71,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .nav a { color: var(--text-3); transition: color var(--t-fast); cursor: pointer; }
 .nav a:hover, .nav a[aria-current] { color: var(--text); }
 
-/* intro + benchmark pill switcher */
-.intro { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: var(--s4); margin-top: var(--s7); }
-.premise { max-width: 26em; font: 500 clamp(19px, 1.7vw, 24px)/1.3 var(--font); letter-spacing: -0.02em; text-wrap: balance; }
-.premise span { color: var(--text-3); display: block; }
+/* benchmark pill switcher */
+.intro { display: flex; justify-content: flex-start; align-items: center; flex-wrap: wrap; gap: var(--s4); margin-top: var(--s5); }
 
 .tabs {
   display: inline-flex;
@@ -1192,9 +1190,7 @@ function overallEntryFor(model) {
     total,
     score: avg,
     status: tests.length ? "scored" : "generate",
-    summary: tests.length
-      ? `${tests.length === total ? `Average of ${total} tests` : `${tests.length} of ${total} tests`} · ${breakdown}.`
-      : "No tests scored yet."
+    summary: breakdown || ""
   };
 }
 
@@ -1273,7 +1269,6 @@ function specPillsHtml(row) {
 function renderHome(tab = activeTab) {
   activeTab = tab;
 
-  let premiseHtml = "";
   let scored = [];
   let unscored = [];
   let pending = [];
@@ -1282,20 +1277,16 @@ function renderHome(tab = activeTab) {
     scored = dragonScored();
     unscored = dragonUnscored();
     pending = dragonPending();
-    premiseHtml = `AI models each build a 3D dragon in Blender. <span>${scored.length} scored${unscored.length ? ` · ${unscored.length} awaiting score` : ""}${pending.length ? ` · ${pending.length} queued` : ""}.</span>`;
   } else if (tab === "song") {
     scored = songScored();
     unscored = songUnscored();
     pending = songPending();
-    premiseHtml = `AI models each compose an original ≤30s piece in SCAMP. <span>${scored.length} scored${unscored.length ? ` · ${unscored.length} awaiting score` : ""}${pending.length ? ` · ${pending.length} queued` : ""}.</span>`;
   } else if (tab === "imagegen") {
     scored = imageGenScored();
     unscored = imageGenUnscored();
     pending = imageGenPending();
-    premiseHtml = `AI models curate ≤100 images, caption them, and train a tiny character image generator from scratch. <span>${scored.length} scored${unscored.length ? ` · ${unscored.length} awaiting score` : ""}${pending.length ? ` · ${pending.length} queued` : ""}.</span>`;
   } else {
     scored = overallScored();
-    premiseHtml = `AI models build a 3D dragon, compose a ≤30s SCAMP piece, and train a tiny image generator. <span>Overall average across ${scored.length} models.</span>`;
   }
 
   const all = [...scored, ...unscored, ...pending];
@@ -1304,7 +1295,6 @@ function renderHome(tab = activeTab) {
 
   root.innerHTML = `${header()}
     <div class="intro">
-      <p class="premise">${premiseHtml}</p>
       <div class="tabs" role="tablist" aria-label="Benchmarks">
         <button class="tab" role="tab" data-tab="overall" aria-selected="${tab === "overall"}">Overall</button>
         <button class="tab" role="tab" data-tab="dragon" aria-selected="${tab === "dragon"}">3D Dragon</button>
@@ -1431,16 +1421,14 @@ function renderHome(tab = activeTab) {
       } else {
         mediaInner = `<span class="empty">${row.status === "scored" ? "Failed to render" : "Needs to be generated"}</span>`;
       }
-      whyText = row.title ? `${row.title} (${row.duration}) — ${row.summary}` : row.summary;
     } else if (tab === "imagegen") {
       if (row.img) {
         mediaClass = "img-grid";
         mediaInner = `<img src="${row.img}" alt="${row.name} — 12 held-out prompts">`;
-        extraBlock = `${specPillsHtml(row)}<a class="pick-action" data-pick-detail="${row.id}">${row.web ? "Try live in browser & inspect full grid →" : "Inspect full eval grid →"}</a>`;
+        extraBlock = `${specPillsHtml(row)}<a class="pick-action" data-pick-detail="${row.id}">${row.web ? "Try in browser →" : "Full eval grid →"}</a>`;
       } else {
         mediaInner = `<span class="empty">Needs to be generated</span>`;
       }
-      whyText = row.title ? `${row.title} — ${row.summary}` : row.summary;
     } else if (tab === "overall") {
       mediaInner = row.img
         ? `<img src="${row.img}" alt="${row.dragon || row.name}">`
@@ -1453,14 +1441,13 @@ function renderHome(tab = activeTab) {
       mediaInner = row.img
         ? `<img src="${row.img}" alt="${row.dragon}">`
         : `<span class="empty">${row.status === "regenerate" ? "Needs to be regenerated" : "Needs to be generated"}</span>`;
-      whyText = `${row.dragon ? `${row.dragon} — ` : ""}${row.summary}`;
     }
 
     pickEl.innerHTML = `
       <div class="pick-link" id="pick-link">
         <span class="media ${mediaClass}">${mediaInner}</span>
         <span class="who"><span class="logo">${LOGOS[row.lab] || ""}</span>${row.name}<span class="v${scoreClass}">${scoreText}</span></span>
-        <span class="why">${whyText}</span>
+        ${whyText ? `<span class="why">${whyText}</span>` : ""}
         ${extraBlock}
       </div>
       ${audioBlock}`;
@@ -1561,7 +1548,6 @@ function renderDetail(id, mode = "dragon") {
         <div class="who"><span class="logo">${LOGOS[r.lab] || ""}</span>${r.name}</div>
         <div class="test">${titleName ? `${titleName} <span>· ${inArchived ? "#boycot-anthropic (no longer covered)" : (isScored ? `${ordinal(scoredIdx + 1)} of ${scored.length}` : "Awaiting score")}${isSong && r.duration ? ` · ${r.duration}` : ""}</span>` : `<span>Queued</span>`}</div>
         ${scoreHtml}
-        <p class="summary">${r.summary}</p>
         ${isImageGen ? specPillsHtml(r) : ""}
         <p class="meta">${r.id}${r.date ? ` · ${fmtDate(r.date)}` : ""}</p>
       </div>

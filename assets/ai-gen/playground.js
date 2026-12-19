@@ -266,10 +266,7 @@ export async function mountPlayground(container, configUrl) {
 
   container.innerHTML = `
     <div class="pg-head">
-      <div>
-        <h3 class="pg-title">Try in Browser</h3>
-        <p class="pg-sub">Runs this model's exported ONNX weights locally on your device via ONNX Runtime Web — no server needed.</p>
-      </div>
+      <h3 class="pg-title">Try in Browser</h3>
       <span class="pg-badge" id="pg-backend">8.9 MB ONNX · WebGPU / WASM</span>
     </div>
     <div class="pg-body">
