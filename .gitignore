@@ -3,6 +3,7 @@ datasets/
 .eval-private/
 curate-ai-e1.html
 curate-ai-e1-data.js
+runs/ai-gen/
 
 # Python virtual environments & caches
 .venv*/

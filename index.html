@@ -107,8 +107,33 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .media.contain-sun img { object-fit: contain; background: #021728; }
 .media.contain-shard img { object-fit: contain; background: #17103c; }
 .media.contain-dark img { object-fit: contain; background: #000000; }
+.media.img-grid { aspect-ratio: auto; background: #141418; }
+.media.img-grid img { object-fit: contain; background: #141418; }
 .media:hover img { transform: scale(1.02); }
+.media.img-grid:hover img { transform: none; }
 .media .empty { position: absolute; inset: 0; display: grid; place-items: center; font: var(--t-meta); color: var(--text-3); text-align: center; padding: 16px; }
+
+.spec-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.spec-pill {
+  font: var(--t-meta);
+  color: var(--text-2);
+  background: var(--surface);
+  padding: 4px 8px;
+  border-radius: 5px;
+}
+.pick-action {
+  display: inline-block;
+  margin-top: 10px;
+  font: var(--t-meta);
+  color: var(--text-2);
+  transition: color var(--t-fast);
+}
+.pick-action:hover { color: var(--accent); }
 
 /* song visual tile */
 .song-cover {
@@ -270,8 +295,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .detail { grid-template-columns: minmax(0, 1fr); gap: var(--s6); margin-top: var(--s6); }
 }
 
-/* ---------- library grids (dragons / songs) ---------- */
+/* ---------- library grids (dragons / songs / image generators) ---------- */
 .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s6) var(--s5); margin-top: var(--s6); }
+.lib-grid.wide { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
 .lib-card { display: block; }
 .lib-card .lib-click { display: block; cursor: pointer; }
 .lib-card .media { margin-bottom: var(--s3); box-shadow: none; }
@@ -873,6 +899,25 @@ const SONGS = {
   }
 };
 
+// 3) Tiny Image Generator benchmark entries (keyed by model.id).
+// Rubric: Captions /2 + Held-out Generation /5 + Optimization /3 = /10.
+const IMAGE_GENS = {
+  "muse-glimmer-1.5-30b-q4-k": {
+    "title": "v-pred DDPM UNet (128×128)",
+    "img": "assets/ai-gen/muse_glimmer_1_5_30b_q4_k.jpg",
+    "params": "4.45M",
+    "size": "8.5 MB",
+    "speed": "0.30s/img",
+    "curation": "50+50 (0 bad)",
+    "score": null,
+    "subscores": null,
+    "time": "1h 29m",
+    "status": "unscored",
+    "date": "2026-12-19",
+    "summary": "Trained a 4.45M-param (8.5 MB fp16) v-prediction pixel-space DDPM UNet conditioned on frozen CLIP-ViT-B/32. Curated 50 sheets + 50 singles cleanly (0 known-bad), hand-captioned singles accurately, and pivoted from ε-pred to v-pred mid-run—though black-backdrop compositing, rotation blur, and noisy sheet auto-tags left held-out poses muddy."
+  }
+};
+
 const LOGOS = {
   openai: `<svg fill="currentColor" fill-rule="evenodd" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z"/></svg>`,
   anthropic: `<svg fill="currentColor" fill-rule="evenodd" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M13.827 3.52h3.603L24 20h-3.603l-6.57-16.48zm-7.258 0h3.767L16.906 20h-3.674l-1.343-3.461H5.017l-1.344 3.46H0L6.57 3.522zm4.132 9.959L8.453 7.687 6.205 13.48H10.7z"/></svg>`,
@@ -888,7 +933,7 @@ const LOGOS = {
 };
 
 const root = document.getElementById("app");
-let activeTab = "dragon"; // "overall" | "dragon" | "song"
+let activeTab = "dragon"; // "overall" | "dragon" | "song" | "imagegen"
 
 const fmtDate = (d) => d ? new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
 const ordinal = (n) => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
@@ -940,11 +985,54 @@ function songEntryFor(model) {
   };
 }
 
+function imageGenEntryFor(model) {
+  const g = IMAGE_GENS[model.id];
+  if (g) {
+    return {
+      id: model.id,
+      name: model.name,
+      lab: model.lab,
+      title: g.title,
+      img: g.img,
+      params: g.params,
+      size: g.size,
+      speed: g.speed,
+      curation: g.curation,
+      score: g.score,
+      subscores: g.subscores || null,
+      time: g.time,
+      status: g.status,
+      date: g.date,
+      summary: g.summary
+    };
+  }
+  return {
+    id: model.id,
+    name: model.name,
+    lab: model.lab,
+    title: null,
+    img: null,
+    params: null,
+    size: null,
+    speed: null,
+    curation: null,
+    score: null,
+    subscores: null,
+    time: null,
+    status: "generate",
+    date: null,
+    summary: "Needs to be generated."
+  };
+}
+
 function overallEntryFor(model) {
   const s = SONGS[model.id];
+  const g = IMAGE_GENS[model.id];
   const tests = [];
   if (model.status === "scored") tests.push({ label: "Dragon", score: model.score });
   if (s && s.status === "scored") tests.push({ label: "Song", score: s.score });
+  if (g && g.status === "scored") tests.push({ label: "Image Gen", score: g.score });
+  const total = 3;
   const avg = tests.length ? tests.reduce((acc, t) => acc + t.score, 0) / tests.length : null;
   const breakdown = tests.map((t) => `${t.label} ${fmtScore(t.score)}`).join(" · ");
   return {
@@ -955,12 +1043,13 @@ function overallEntryFor(model) {
     fit: model.fit || "",
     dragon: model.dragon,
     song: s || null,
+    imageGen: g || null,
     count: tests.length,
-    total: 2,
+    total,
     score: avg,
     status: tests.length ? "scored" : "generate",
     summary: tests.length
-      ? `${tests.length === 2 ? "Average of 2 tests" : "1 of 2 tests"} · ${breakdown}.`
+      ? `${tests.length === total ? `Average of ${total} tests` : `${tests.length} of ${total} tests`} · ${breakdown}.`
       : "No tests scored yet."
   };
 }
@@ -978,6 +1067,11 @@ const songAll = () => activeModels().map(songEntryFor);
 const songScored = () => songAll().filter((m) => m.status === "scored").sort((a, b) => b.score - a.score);
 const songUnscored = () => songAll().filter((m) => m.status === "unscored");
 const songPending = () => songAll().filter((m) => m.status === "regenerate" || m.status === "generate");
+
+const imageGenAll = () => activeModels().map(imageGenEntryFor);
+const imageGenScored = () => imageGenAll().filter((m) => m.status === "scored").sort((a, b) => b.score - a.score);
+const imageGenUnscored = () => imageGenAll().filter((m) => m.status === "unscored");
+const imageGenPending = () => imageGenAll().filter((m) => m.status === "regenerate" || m.status === "generate");
 
 const overallScored = () => activeModels().map(overallEntryFor).filter((m) => m.status === "scored").sort((a, b) => b.score - a.score);
 
@@ -1015,6 +1109,7 @@ function nav(here) {
     <a data-nav="scores"${here === "scores" ? ' aria-current="page"' : ""}>Scores</a>
     <a data-nav="dragons"${here === "dragons" ? ' aria-current="page"' : ""}>Dragons</a>
     <a data-nav="songs"${here === "songs" ? ' aria-current="page"' : ""}>Songs</a>
+    <a data-nav="imagegen"${here === "imagegen" ? ' aria-current="page"' : ""}>Image Gen</a>
   </nav>`;
 }
 
@@ -1025,8 +1120,22 @@ function bindNav() {
       if (el.dataset.nav === "scores") renderHome(activeTab);
       else if (el.dataset.nav === "dragons") renderDragons();
       else if (el.dataset.nav === "songs") renderSongs();
+      else if (el.dataset.nav === "imagegen") renderImageGens();
     });
   });
+}
+
+function specPillsHtml(row) {
+  const pills = [];
+  if (row.params) pills.push(`${row.params} params`);
+  if (row.size) pills.push(row.size);
+  if (row.speed) pills.push(row.speed);
+  if (row.curation) pills.push(row.curation);
+  if (row.subscores) {
+    const s = row.subscores;
+    pills.push(`Captions ${fmtScore(s.captions)}/2 · Gen ${fmtScore(s.gen)}/5 · Opt ${fmtScore(s.opt)}/3`);
+  }
+  return pills.length ? `<div class="spec-row">${pills.map((p) => `<span class="spec-pill">${p}</span>`).join("")}</div>` : "";
 }
 
 function renderHome(tab = activeTab) {
@@ -1047,9 +1156,14 @@ function renderHome(tab = activeTab) {
     unscored = songUnscored();
     pending = songPending();
     premiseHtml = `AI models each compose an original ≤30s piece in SCAMP. <span>${scored.length} scored${unscored.length ? ` · ${unscored.length} awaiting score` : ""}${pending.length ? ` · ${pending.length} queued` : ""}.</span>`;
+  } else if (tab === "imagegen") {
+    scored = imageGenScored();
+    unscored = imageGenUnscored();
+    pending = imageGenPending();
+    premiseHtml = `AI models curate ≤100 images, caption them, and train a tiny character image generator from scratch. <span>${scored.length} scored${unscored.length ? ` · ${unscored.length} awaiting score` : ""}${pending.length ? ` · ${pending.length} queued` : ""}.</span>`;
   } else {
     scored = overallScored();
-    premiseHtml = `AI models build a 3D dragon and compose a ≤30s SCAMP piece. <span>Overall average across ${scored.length} models.</span>`;
+    premiseHtml = `AI models build a 3D dragon, compose a ≤30s SCAMP piece, and train a tiny image generator. <span>Overall average across ${scored.length} models.</span>`;
   }
 
   const all = [...scored, ...unscored, ...pending];
@@ -1063,6 +1177,7 @@ function renderHome(tab = activeTab) {
         <button class="tab" role="tab" data-tab="overall" aria-selected="${tab === "overall"}">Overall</button>
         <button class="tab" role="tab" data-tab="dragon" aria-selected="${tab === "dragon"}">3D Dragon</button>
         <button class="tab" role="tab" data-tab="song" aria-selected="${tab === "song"}">30s Song</button>
+        <button class="tab" role="tab" data-tab="imagegen" aria-selected="${tab === "imagegen"}">Image Generator</button>
       </div>
     </div>
     <main class="board">
@@ -1098,6 +1213,7 @@ function renderHome(tab = activeTab) {
   function noteText(row) {
     if (tab === "overall") return `${row.count} of ${row.total}`;
     if (tab === "song") return row.title || "Needs to be generated";
+    if (tab === "imagegen") return row.title || "Needs to be generated";
     return row.dragon || (row.status === "regenerate" ? "Needs to be regenerated" : "Needs to be generated");
   }
 
@@ -1167,7 +1283,9 @@ function renderHome(tab = activeTab) {
       : `${statusLabel(row.status)}${durTag(row.time)}`;
 
     let mediaInner = "";
+    let mediaClass = row.fit || "";
     let audioBlock = "";
+    let extraBlock = "";
     let whyText = "";
 
     if (tab === "song") {
@@ -1182,6 +1300,15 @@ function renderHome(tab = activeTab) {
         mediaInner = `<span class="empty">${row.status === "scored" ? "Failed to render" : "Needs to be generated"}</span>`;
       }
       whyText = row.title ? `${row.title} (${row.duration}) — ${row.summary}` : row.summary;
+    } else if (tab === "imagegen") {
+      if (row.img) {
+        mediaClass = "img-grid";
+        mediaInner = `<img src="${row.img}" alt="${row.name} — 12 held-out prompts">`;
+        extraBlock = `${specPillsHtml(row)}<a class="pick-action" data-pick-detail="${row.id}">Inspect full eval grid →</a>`;
+      } else {
+        mediaInner = `<span class="empty">Needs to be generated</span>`;
+      }
+      whyText = row.title ? `${row.title} — ${row.summary}` : row.summary;
     } else if (tab === "overall") {
       mediaInner = row.img
         ? `<img src="${row.img}" alt="${row.dragon || row.name}">`
@@ -1199,11 +1326,20 @@ function renderHome(tab = activeTab) {
 
     pickEl.innerHTML = `
       <div class="pick-link" id="pick-link">
-        <span class="media ${row.fit || ""}">${mediaInner}</span>
+        <span class="media ${mediaClass}">${mediaInner}</span>
         <span class="who"><span class="logo">${LOGOS[row.lab] || ""}</span>${row.name}<span class="v${scoreClass}">${scoreText}</span></span>
         <span class="why">${whyText}</span>
+        ${extraBlock}
       </div>
       ${audioBlock}`;
+
+    const detailBtn = pickEl.querySelector("[data-pick-detail]");
+    if (detailBtn) {
+      detailBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        renderDetail(detailBtn.dataset.pickDetail, "imagegen");
+      });
+    }
 
     if (autoPlay) {
       const nextAudio = pickEl.querySelector("audio");
@@ -1326,10 +1462,55 @@ function renderSongs() {
   });
 }
 
+function renderImageGens() {
+  const scored = imageGenScored();
+  const unscored = imageGenUnscored();
+  const pending = imageGenPending();
+  const gallery = [...scored, ...unscored];
+  root.innerHTML = `${header(nav("imagegen"))}
+    <div class="intro">
+      <p class="premise">Tiny character image generators trained from scratch. <span>12 unseen held-out poses · Captions /2, Generation /5, Optimization /3.</span></p>
+    </div>
+    <main>
+      <div class="lib-grid wide">
+        ${gallery.map((r, i) => `
+          <div class="lib-card${r.status === "scored" && i === 0 ? " lead" : ""}">
+            <a class="lib-click" data-detail="${r.id}" data-mode="imagegen">
+              <span class="media img-grid"><img src="${r.img}" alt="${r.name} — 12 held-out prompts"></span>
+              <span class="who"><span class="logo">${LOGOS[r.lab] || ""}</span>${r.name}<span class="v">${r.status === "scored" ? fmtScore(r.score) : "—"}${durTag(r.time)}</span></span>
+              <div class="dragon-sub">${r.status === "scored" ? `#${i + 1}` : "Unscored"} · ${r.title}${r.size ? ` · ${r.size}` : ""}</div>
+            </a>
+          </div>`).join("")}
+      </div>
+      ${pending.length ? `
+      <section class="queue-section">
+        <h2 class="queue-title">Queue (${pending.length})</h2>
+        <div class="queue-list">
+          ${pending.map((m) => `
+            <div class="queue-item">
+              <span class="logo">${LOGOS[m.lab] || ""}</span>
+              <span>${m.name}</span>
+              <span class="tag">Needs generate</span>
+            </div>`).join("")}
+        </div>
+      </section>` : ""}
+      ${boycottSectionHtml()}
+    </main>`;
+  bindNav();
+  root.querySelectorAll("[data-detail]").forEach((el) => {
+    el.addEventListener("click", (e) => { e.preventDefault(); renderDetail(el.dataset.detail, el.dataset.mode); });
+  });
+}
+
 function renderDetail(id, mode = "dragon") {
   const isSong = mode === "song";
-  const scored = isSong ? songScored() : dragonScored();
-  const activeAll = isSong ? [...scored, ...songUnscored(), ...songPending()] : [...scored, ...dragonUnscored(), ...dragonPending()];
+  const isImageGen = mode === "imagegen";
+  const scored = isSong ? songScored() : (isImageGen ? imageGenScored() : dragonScored());
+  const activeAll = isSong
+    ? [...scored, ...songUnscored(), ...songPending()]
+    : (isImageGen
+      ? [...scored, ...imageGenUnscored(), ...imageGenPending()]
+      : [...scored, ...dragonUnscored(), ...dragonPending()]);
   const archivedAll = boycottedModels();
   const inArchived = archivedAll.some((m) => m.id === id);
   const all = inArchived ? archivedAll : activeAll;
@@ -1340,7 +1521,7 @@ function renderDetail(id, mode = "dragon") {
   const next = all[idx + 1];
 
   const isScored = r.status === "scored";
-  const titleName = isSong ? r.title : r.dragon;
+  const titleName = (isSong || isImageGen) ? r.title : r.dragon;
   const scoreHtml = isScored
     ? `<div class="score${scoredIdx === 0 ? " lead" : ""}">${fmtScore(r.score)}<small>/ 10${r.time ? ` (${r.time})` : ""}${inArchived ? " · archived" : ""}</small></div>`
     : `<div class="score ${r.status === "regenerate" ? "regen" : "pending"}">${statusLabel(r.status)}${r.time ? `<small>(${r.time})</small>` : ""}</div>`;
@@ -1359,6 +1540,10 @@ function renderDetail(id, mode = "dragon") {
       </div>
       ${r.audio ? `<div class="audio-wrap"><audio controls preload="metadata" src="${r.audio}"></audio></div>` : ""}
     </div>`;
+  } else if (isImageGen) {
+    rightMedia = r.img
+      ? `<a class="media img-grid" href="${r.img}" target="_blank" rel="noopener" title="Open full-size 12-prompt eval grid"><img src="${r.img}" alt="${r.name} — 12 held-out prompts"></a>`
+      : `<div class="media"><span class="empty">Needs to be generated</span></div>`;
   } else {
     rightMedia = `<div class="media ${r.fit || ""}">
       ${r.img ? `<img src="${r.img}" alt="${r.dragon}">` : `<span class="empty">${r.status === "regenerate" ? "Needs to be regenerated" : "Needs to be generated"}</span>`}
@@ -1372,6 +1557,7 @@ function renderDetail(id, mode = "dragon") {
         <div class="test">${titleName ? `${titleName} <span>· ${inArchived ? "#boycot-anthropic (no longer covered)" : (isScored ? `${ordinal(scoredIdx + 1)} of ${scored.length}` : "Awaiting score")}${isSong && r.duration ? ` · ${r.duration}` : ""}</span>` : `<span>Queued</span>`}</div>
         ${scoreHtml}
         <p class="summary">${r.summary}</p>
+        ${isImageGen ? specPillsHtml(r) : ""}
         <p class="meta">${r.id}${r.date ? ` · ${fmtDate(r.date)}` : ""}</p>
       </div>
       ${rightMedia}
