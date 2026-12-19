@@ -1241,20 +1241,11 @@ function boycottSectionHtml() {
   </section>`;
 }
 
-function header(right) {
+function header(right = "") {
   return `<header class="top">
     <a class="wordmark" href="./" data-nav="scores"><img src="assets/branding/dragonmaxing-logo.png" width="2172" height="724" alt="DragonMaxing"></a>
     ${right}
   </header>`;
-}
-
-function nav(here) {
-  return `<nav class="nav" aria-label="Site">
-    <a data-nav="scores"${here === "scores" ? ' aria-current="page"' : ""}>Scores</a>
-    <a data-nav="dragons"${here === "dragons" ? ' aria-current="page"' : ""}>Dragons</a>
-    <a data-nav="songs"${here === "songs" ? ' aria-current="page"' : ""}>Songs</a>
-    <a data-nav="imagegen"${here === "imagegen" ? ' aria-current="page"' : ""}>Image Gen</a>
-  </nav>`;
 }
 
 function bindNav() {
@@ -1262,9 +1253,6 @@ function bindNav() {
     el.addEventListener("click", (e) => {
       e.preventDefault();
       if (el.dataset.nav === "scores") renderHome(activeTab);
-      else if (el.dataset.nav === "dragons") renderDragons();
-      else if (el.dataset.nav === "songs") renderSongs();
-      else if (el.dataset.nav === "imagegen") renderImageGens();
     });
   });
 }
@@ -1314,7 +1302,7 @@ function renderHome(tab = activeTab) {
   const regenCount = pending.filter((m) => m.status === "regenerate").length;
   const genCount = pending.filter((m) => m.status === "generate").length;
 
-  root.innerHTML = `${header(nav("scores"))}
+  root.innerHTML = `${header()}
     <div class="intro">
       <p class="premise">${premiseHtml}</p>
       <div class="tabs" role="tablist" aria-label="Benchmarks">
@@ -1517,133 +1505,6 @@ function renderHome(tab = activeTab) {
   });
 
   show(scored[0] || all[0], true);
-}
-
-function renderDragons() {
-  const scored = dragonScored();
-  const unscored = dragonUnscored();
-  const pending = dragonPending();
-  const gallery = [...scored, ...unscored];
-  root.innerHTML = `${header(nav("dragons"))}
-    <div class="intro">
-      <p class="premise">All generated dragons. <span>Click any dragon for details.</span></p>
-    </div>
-    <main>
-      <div class="lib-grid">
-        ${gallery.map((r, i) => `
-          <div class="lib-card${r.status === "scored" && i === 0 ? " lead" : ""}">
-            <a class="lib-click" data-detail="${r.id}" data-mode="dragon">
-              <span class="media ${r.fit || ""}"><img src="${r.img}" alt="${r.dragon}"></span>
-              <span class="who"><span class="logo">${LOGOS[r.lab] || ""}</span>${r.name}<span class="v">${r.status === "scored" ? fmtScore(r.score) : "—"}${durTag(r.time)}</span></span>
-              <div class="dragon-sub">${r.status === "scored" ? `#${i + 1}` : "Unscored"} · ${r.dragon}</div>
-            </a>
-          </div>`).join("")}
-      </div>
-      ${pending.length ? `
-      <section class="queue-section">
-        <h2 class="queue-title">Pending (${pending.length})</h2>
-        <div class="queue-list">
-          ${pending.map((m) => `
-            <div class="queue-item${m.status === "regenerate" ? " regen" : ""}">
-              <span class="logo">${LOGOS[m.lab] || ""}</span>
-              <span>${m.name}</span>
-              <span class="tag">${m.status === "regenerate" ? "Needs regenerate" : "Needs generate"}</span>
-            </div>`).join("")}
-        </div>
-      </section>` : ""}
-      ${boycottSectionHtml()}
-    </main>`;
-  bindNav();
-  root.querySelectorAll("[data-detail]").forEach((el) => {
-    el.addEventListener("click", (e) => { e.preventDefault(); renderDetail(el.dataset.detail, el.dataset.mode); });
-  });
-}
-
-function renderSongs() {
-  const scored = songScored();
-  const unscored = songUnscored();
-  const pending = songPending();
-  const gallery = [...scored, ...unscored];
-  root.innerHTML = `${header(nav("songs"))}
-    <div class="intro">
-      <p class="premise">All generated SCAMP pieces. <span>Original ≤30s compositions.</span></p>
-    </div>
-    <main>
-      <div class="lib-grid">
-        ${gallery.map((r, i) => `
-          <div class="lib-card${r.status === "scored" && i === 0 ? " lead" : ""}">
-            <a class="lib-click" data-detail="${r.id}" data-mode="song">
-              <span class="media">
-                <span class="song-cover${r.status === "scored" && i === 0 ? " lead" : ""}">
-                  <span class="sc-top"><span>SCAMP</span><span>${r.duration || ""}</span></span>
-                  <span class="sc-bars">${waveBars(r.id + (r.title || ""))}</span>
-                  <span class="sc-title">${r.title}</span>
-                </span>
-              </span>
-              <span class="who"><span class="logo">${LOGOS[r.lab] || ""}</span>${r.name}<span class="v">${r.status === "scored" ? fmtScore(r.score) : "—"}${durTag(r.time)}</span></span>
-              <div class="dragon-sub">${r.status === "scored" ? `#${i + 1}` : "Unscored"} · ${r.title} (${r.duration})</div>
-            </a>
-            ${r.audio ? `<div class="audio-wrap"><audio controls preload="metadata" src="${r.audio}"></audio></div>` : ""}
-          </div>`).join("")}
-      </div>
-      ${pending.length ? `
-      <section class="queue-section">
-        <h2 class="queue-title">Queue (${pending.length})</h2>
-        <div class="queue-list">
-          ${pending.map((m) => `
-            <div class="queue-item">
-              <span class="logo">${LOGOS[m.lab] || ""}</span>
-              <span>${m.name}</span>
-              <span class="tag">Needs generate</span>
-            </div>`).join("")}
-        </div>
-      </section>` : ""}
-      ${boycottSectionHtml()}
-    </main>`;
-  bindNav();
-  root.querySelectorAll("[data-detail]").forEach((el) => {
-    el.addEventListener("click", (e) => { e.preventDefault(); renderDetail(el.dataset.detail, el.dataset.mode); });
-  });
-}
-
-function renderImageGens() {
-  const scored = imageGenScored();
-  const unscored = imageGenUnscored();
-  const pending = imageGenPending();
-  const gallery = [...scored, ...unscored];
-  root.innerHTML = `${header(nav("imagegen"))}
-    <div class="intro">
-      <p class="premise">Tiny character image generators trained from scratch. <span>12 unseen held-out poses · Captions /2, Generation /5, Optimization /3.</span></p>
-    </div>
-    <main>
-      <div class="lib-grid wide">
-        ${gallery.map((r, i) => `
-          <div class="lib-card${r.status === "scored" && i === 0 ? " lead" : ""}">
-            <a class="lib-click" data-detail="${r.id}" data-mode="imagegen">
-              <span class="media img-grid"><img src="${r.img}" alt="${r.name} — 12 held-out prompts"></span>
-              <span class="who"><span class="logo">${LOGOS[r.lab] || ""}</span>${r.name}<span class="v">${r.status === "scored" ? fmtScore(r.score) : "—"}${durTag(r.time)}</span></span>
-              <div class="dragon-sub">${r.status === "scored" ? `#${i + 1}` : "Unscored"} · ${r.title}${r.size ? ` · ${r.size}` : ""}</div>
-            </a>
-          </div>`).join("")}
-      </div>
-      ${pending.length ? `
-      <section class="queue-section">
-        <h2 class="queue-title">Queue (${pending.length})</h2>
-        <div class="queue-list">
-          ${pending.map((m) => `
-            <div class="queue-item">
-              <span class="logo">${LOGOS[m.lab] || ""}</span>
-              <span>${m.name}</span>
-              <span class="tag">Needs generate</span>
-            </div>`).join("")}
-        </div>
-      </section>` : ""}
-      ${boycottSectionHtml()}
-    </main>`;
-  bindNav();
-  root.querySelectorAll("[data-detail]").forEach((el) => {
-    el.addEventListener("click", (e) => { e.preventDefault(); renderDetail(el.dataset.detail, el.dataset.mode); });
-  });
 }
 
 function renderDetail(id, mode = "dragon") {
