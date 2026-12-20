@@ -1,0 +1,17 @@
+[
+  {
+    "ships_per_player": 100,
+    "elapsed_ms": 15.59,
+    "returncode": 0
+  },
+  {
+    "ships_per_player": 500,
+    "elapsed_ms": 99.76,
+    "returncode": 0
+  },
+  {
+    "ships_per_player": 1500,
+    "elapsed_ms": 405.6,
+    "returncode": 0
+  }
+]

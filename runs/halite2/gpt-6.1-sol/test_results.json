@@ -1,0 +1,1410 @@
+[
+  {
+    "kind": "starter",
+    "players": 2,
+    "width": 240,
+    "height": 160,
+    "seed": 111,
+    "seat": 1,
+    "rank": 1,
+    "errors": [],
+    "frames": 67,
+    "seconds": 0.111,
+    "max_ms": 0,
+    "mean_ms": 0.0,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.13432835820895522,
+        "damage_dealt": 320,
+        "init_response_time": 20,
+        "last_frame_alive": 65,
+        "max_frame_response_time": 2,
+        "rank": 2,
+        "total_ship_count": 4
+      },
+      "1": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 1408,
+        "init_response_time": 3,
+        "last_frame_alive": 66,
+        "max_frame_response_time": 0,
+        "rank": 1,
+        "total_ship_count": 27
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-2p-240-111-seat1/replay-20261220-004445-0500--111-240-160-1797745485.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 2,
+    "width": 240,
+    "height": 160,
+    "seed": 222,
+    "seat": 0,
+    "rank": 1,
+    "errors": [],
+    "frames": 52,
+    "seconds": 0.071,
+    "max_ms": 0,
+    "mean_ms": 0.0,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 896,
+        "init_response_time": 3,
+        "last_frame_alive": 51,
+        "max_frame_response_time": 0,
+        "rank": 1,
+        "total_ship_count": 16
+      },
+      "1": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 256,
+        "init_response_time": 19,
+        "last_frame_alive": 50,
+        "max_frame_response_time": 0,
+        "rank": 2,
+        "total_ship_count": 2
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-2p-240-222-seat0/replay-20261220-004445-0500--222-240-160-1797745485.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 2,
+    "width": 240,
+    "height": 160,
+    "seed": 333,
+    "seat": 1,
+    "rank": 1,
+    "errors": [],
+    "frames": 49,
+    "seconds": 0.094,
+    "max_ms": 0,
+    "mean_ms": 0.0,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.3673469387755102,
+        "damage_dealt": 64,
+        "init_response_time": 19,
+        "last_frame_alive": 47,
+        "max_frame_response_time": 3,
+        "rank": 2,
+        "total_ship_count": 1
+      },
+      "1": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 576,
+        "init_response_time": 3,
+        "last_frame_alive": 48,
+        "max_frame_response_time": 0,
+        "rank": 1,
+        "total_ship_count": 17
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-2p-240-333-seat1/replay-20261220-004445-0500--333-240-160-1797745485.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 2,
+    "width": 240,
+    "height": 160,
+    "seed": 444,
+    "seat": 0,
+    "rank": 1,
+    "errors": [],
+    "frames": 10,
+    "seconds": 0.044,
+    "max_ms": 0,
+    "mean_ms": 0.0,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 256,
+        "init_response_time": 3,
+        "last_frame_alive": 9,
+        "max_frame_response_time": 0,
+        "rank": 1,
+        "total_ship_count": 0
+      },
+      "1": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 128,
+        "init_response_time": 16,
+        "last_frame_alive": 8,
+        "max_frame_response_time": 0,
+        "rank": 2,
+        "total_ship_count": 0
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-2p-240-444-seat0/replay-20261220-004445-0500--444-240-160-1797745485.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 2,
+    "width": 240,
+    "height": 160,
+    "seed": 555,
+    "seat": 1,
+    "rank": 1,
+    "errors": [],
+    "frames": 59,
+    "seconds": 0.095,
+    "max_ms": 0,
+    "mean_ms": 0.0,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.15254237288135594,
+        "damage_dealt": 192,
+        "init_response_time": 18,
+        "last_frame_alive": 57,
+        "max_frame_response_time": 3,
+        "rank": 2,
+        "total_ship_count": 6
+      },
+      "1": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 2112,
+        "init_response_time": 4,
+        "last_frame_alive": 58,
+        "max_frame_response_time": 0,
+        "rank": 1,
+        "total_ship_count": 23
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-2p-240-555-seat1/replay-20261220-004446-0500--555-240-160-1797745485.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 2,
+    "width": 240,
+    "height": 160,
+    "seed": 666,
+    "seat": 0,
+    "rank": 1,
+    "errors": [],
+    "frames": 58,
+    "seconds": 0.076,
+    "max_ms": 0,
+    "mean_ms": 0.0,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 1088,
+        "init_response_time": 4,
+        "last_frame_alive": 57,
+        "max_frame_response_time": 0,
+        "rank": 1,
+        "total_ship_count": 21
+      },
+      "1": {
+        "average_frame_response_time": 0.034482758620689655,
+        "damage_dealt": 192,
+        "init_response_time": 19,
+        "last_frame_alive": 56,
+        "max_frame_response_time": 2,
+        "rank": 2,
+        "total_ship_count": 3
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-2p-240-666-seat0/replay-20261220-004446-0500--666-240-160-1797745486.hlt"
+  },
+  {
+    "kind": "self",
+    "players": 2,
+    "width": 240,
+    "height": 160,
+    "seed": 777,
+    "seat": 1,
+    "rank": 2,
+    "errors": [],
+    "frames": 12,
+    "seconds": 0.031,
+    "max_ms": 0,
+    "mean_ms": 0.0,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 832,
+        "init_response_time": 4,
+        "last_frame_alive": 10,
+        "max_frame_response_time": 0,
+        "rank": 1,
+        "total_ship_count": 0
+      },
+      "1": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 832,
+        "init_response_time": 3,
+        "last_frame_alive": 10,
+        "max_frame_response_time": 0,
+        "rank": 2,
+        "total_ship_count": 0
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/self-2p-240-777-seat1/replay-20261220-004446-0500--777-240-160-1797745486.hlt"
+  },
+  {
+    "kind": "self",
+    "players": 2,
+    "width": 240,
+    "height": 160,
+    "seed": 888,
+    "seat": 0,
+    "rank": 2,
+    "errors": [],
+    "frames": 227,
+    "seconds": 0.924,
+    "max_ms": 13,
+    "mean_ms": 1.154867256637168,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.6167400881057269,
+        "damage_dealt": 55689,
+        "init_response_time": 3,
+        "last_frame_alive": 225,
+        "max_frame_response_time": 4,
+        "rank": 2,
+        "total_ship_count": 232
+      },
+      "1": {
+        "average_frame_response_time": 1.6828193832599119,
+        "damage_dealt": 64177,
+        "init_response_time": 3,
+        "last_frame_alive": 226,
+        "max_frame_response_time": 13,
+        "rank": 1,
+        "total_ship_count": 317
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/self-2p-240-888-seat0/replay-20261220-004446-0500--888-240-160-1797745486.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 2,
+    "width": 384,
+    "height": 256,
+    "seed": 111,
+    "seat": 1,
+    "rank": 1,
+    "errors": [],
+    "frames": 77,
+    "seconds": 0.129,
+    "max_ms": 0,
+    "mean_ms": 0.0,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.09090909090909091,
+        "damage_dealt": 0,
+        "init_response_time": 17,
+        "last_frame_alive": 75,
+        "max_frame_response_time": 2,
+        "rank": 2,
+        "total_ship_count": 2
+      },
+      "1": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 768,
+        "init_response_time": 4,
+        "last_frame_alive": 76,
+        "max_frame_response_time": 0,
+        "rank": 1,
+        "total_ship_count": 38
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-2p-384-111-seat1/replay-20261220-004446-0500--111-384-256-1797745486.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 2,
+    "width": 384,
+    "height": 256,
+    "seed": 222,
+    "seat": 0,
+    "rank": 1,
+    "errors": [],
+    "frames": 83,
+    "seconds": 0.133,
+    "max_ms": 1,
+    "mean_ms": 0.024390243902439025,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.024096385542168676,
+        "damage_dealt": 1600,
+        "init_response_time": 4,
+        "last_frame_alive": 82,
+        "max_frame_response_time": 1,
+        "rank": 1,
+        "total_ship_count": 43
+      },
+      "1": {
+        "average_frame_response_time": 0.18072289156626506,
+        "damage_dealt": 448,
+        "init_response_time": 23,
+        "last_frame_alive": 81,
+        "max_frame_response_time": 3,
+        "rank": 2,
+        "total_ship_count": 5
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-2p-384-222-seat0/replay-20261220-004446-0500--222-384-256-1797745486.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 2,
+    "width": 384,
+    "height": 256,
+    "seed": 333,
+    "seat": 1,
+    "rank": 1,
+    "errors": [],
+    "frames": 48,
+    "seconds": 0.129,
+    "max_ms": 0,
+    "mean_ms": 0.0,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.7083333333333334,
+        "damage_dealt": 0,
+        "init_response_time": 23,
+        "last_frame_alive": 46,
+        "max_frame_response_time": 3,
+        "rank": 2,
+        "total_ship_count": 0
+      },
+      "1": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 960,
+        "init_response_time": 4,
+        "last_frame_alive": 47,
+        "max_frame_response_time": 0,
+        "rank": 1,
+        "total_ship_count": 16
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-2p-384-333-seat1/replay-20261220-004446-0500--333-384-256-1797745486.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 2,
+    "width": 384,
+    "height": 256,
+    "seed": 444,
+    "seat": 0,
+    "rank": 1,
+    "errors": [],
+    "frames": 65,
+    "seconds": 0.087,
+    "max_ms": 0,
+    "mean_ms": 0.0,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 1087,
+        "init_response_time": 4,
+        "last_frame_alive": 64,
+        "max_frame_response_time": 0,
+        "rank": 1,
+        "total_ship_count": 27
+      },
+      "1": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 511,
+        "init_response_time": 17,
+        "last_frame_alive": 63,
+        "max_frame_response_time": 0,
+        "rank": 2,
+        "total_ship_count": 3
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-2p-384-444-seat0/replay-20261220-004446-0500--444-384-256-1797745486.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 2,
+    "width": 384,
+    "height": 256,
+    "seed": 555,
+    "seat": 1,
+    "rank": 1,
+    "errors": [],
+    "frames": 47,
+    "seconds": 0.127,
+    "max_ms": 0,
+    "mean_ms": 0.0,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.8085106382978723,
+        "damage_dealt": 640,
+        "init_response_time": 22,
+        "last_frame_alive": 45,
+        "max_frame_response_time": 2,
+        "rank": 2,
+        "total_ship_count": 1
+      },
+      "1": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 1024,
+        "init_response_time": 4,
+        "last_frame_alive": 46,
+        "max_frame_response_time": 0,
+        "rank": 1,
+        "total_ship_count": 14
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-2p-384-555-seat1/replay-20261220-004446-0500--555-384-256-1797745486.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 2,
+    "width": 384,
+    "height": 256,
+    "seed": 666,
+    "seat": 0,
+    "rank": 1,
+    "errors": [],
+    "frames": 73,
+    "seconds": 0.138,
+    "max_ms": 1,
+    "mean_ms": 0.041666666666666664,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.0410958904109589,
+        "damage_dealt": 1152,
+        "init_response_time": 4,
+        "last_frame_alive": 72,
+        "max_frame_response_time": 1,
+        "rank": 1,
+        "total_ship_count": 45
+      },
+      "1": {
+        "average_frame_response_time": 0.410958904109589,
+        "damage_dealt": 128,
+        "init_response_time": 19,
+        "last_frame_alive": 71,
+        "max_frame_response_time": 4,
+        "rank": 2,
+        "total_ship_count": 3
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-2p-384-666-seat0/replay-20261220-004446-0500--666-384-256-1797745486.hlt"
+  },
+  {
+    "kind": "self",
+    "players": 2,
+    "width": 384,
+    "height": 256,
+    "seed": 777,
+    "seat": 1,
+    "rank": 1,
+    "errors": [],
+    "frames": 301,
+    "seconds": 2.284,
+    "max_ms": 32,
+    "mean_ms": 2.3366666666666664,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.8737541528239202,
+        "damage_dealt": 59782,
+        "init_response_time": 4,
+        "last_frame_alive": 300,
+        "max_frame_response_time": 3,
+        "rank": 2,
+        "total_ship_count": 234
+      },
+      "1": {
+        "average_frame_response_time": 3.784053156146179,
+        "damage_dealt": 66379,
+        "init_response_time": 4,
+        "last_frame_alive": 300,
+        "max_frame_response_time": 32,
+        "rank": 1,
+        "total_ship_count": 501
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/self-2p-384-777-seat1/replay-20261220-004447-0500--777-384-256-1797745486.hlt"
+  },
+  {
+    "kind": "self",
+    "players": 2,
+    "width": 384,
+    "height": 256,
+    "seed": 888,
+    "seat": 0,
+    "rank": 1,
+    "errors": [],
+    "frames": 218,
+    "seconds": 0.923,
+    "max_ms": 8,
+    "mean_ms": 1.0622119815668203,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 1.591743119266055,
+        "damage_dealt": 47887,
+        "init_response_time": 4,
+        "last_frame_alive": 217,
+        "max_frame_response_time": 8,
+        "rank": 1,
+        "total_ship_count": 297
+      },
+      "1": {
+        "average_frame_response_time": 0.5229357798165137,
+        "damage_dealt": 39696,
+        "init_response_time": 4,
+        "last_frame_alive": 216,
+        "max_frame_response_time": 2,
+        "rank": 2,
+        "total_ship_count": 169
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/self-2p-384-888-seat0/replay-20261220-004446-0500--888-384-256-1797745486.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 4,
+    "width": 240,
+    "height": 160,
+    "seed": 111,
+    "seat": 3,
+    "rank": 1,
+    "errors": [],
+    "frames": 39,
+    "seconds": 0.145,
+    "max_ms": 0,
+    "mean_ms": 0.0,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.8717948717948718,
+        "damage_dealt": 0,
+        "init_response_time": 19,
+        "last_frame_alive": 37,
+        "max_frame_response_time": 3,
+        "rank": 2,
+        "total_ship_count": 0
+      },
+      "1": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 0,
+        "init_response_time": 13,
+        "last_frame_alive": 26,
+        "max_frame_response_time": 0,
+        "rank": 3,
+        "total_ship_count": 0
+      },
+      "2": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 0,
+        "init_response_time": 12,
+        "last_frame_alive": 24,
+        "max_frame_response_time": 0,
+        "rank": 4,
+        "total_ship_count": 0
+      },
+      "3": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 896,
+        "init_response_time": 1,
+        "last_frame_alive": 38,
+        "max_frame_response_time": 0,
+        "rank": 1,
+        "total_ship_count": 9
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-4p-240-111-seat3/replay-20261220-004446-0500--111-240-160-1797745486.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 4,
+    "width": 240,
+    "height": 160,
+    "seed": 222,
+    "seat": 2,
+    "rank": 1,
+    "errors": [],
+    "frames": 56,
+    "seconds": 0.18,
+    "max_ms": 0,
+    "mean_ms": 0.0,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.5806451612903226,
+        "damage_dealt": 0,
+        "init_response_time": 10,
+        "last_frame_alive": 29,
+        "max_frame_response_time": 4,
+        "rank": 4,
+        "total_ship_count": 0
+      },
+      "1": {
+        "average_frame_response_time": 0.4230769230769231,
+        "damage_dealt": 256,
+        "init_response_time": 16,
+        "last_frame_alive": 50,
+        "max_frame_response_time": 4,
+        "rank": 3,
+        "total_ship_count": 1
+      },
+      "2": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 1472,
+        "init_response_time": 0,
+        "last_frame_alive": 55,
+        "max_frame_response_time": 0,
+        "rank": 1,
+        "total_ship_count": 22
+      },
+      "3": {
+        "average_frame_response_time": 0.4642857142857143,
+        "damage_dealt": 128,
+        "init_response_time": 10,
+        "last_frame_alive": 54,
+        "max_frame_response_time": 5,
+        "rank": 2,
+        "total_ship_count": 2
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-4p-240-222-seat2/replay-20261220-004446-0500--222-240-160-1797745486.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 4,
+    "width": 240,
+    "height": 160,
+    "seed": 333,
+    "seat": 1,
+    "rank": 1,
+    "errors": [],
+    "frames": 79,
+    "seconds": 0.312,
+    "max_ms": 1,
+    "mean_ms": 0.1282051282051282,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.18181818181818182,
+        "damage_dealt": 326,
+        "init_response_time": 17,
+        "last_frame_alive": 53,
+        "max_frame_response_time": 2,
+        "rank": 4,
+        "total_ship_count": 2
+      },
+      "1": {
+        "average_frame_response_time": 0.12658227848101267,
+        "damage_dealt": 3163,
+        "init_response_time": 4,
+        "last_frame_alive": 78,
+        "max_frame_response_time": 1,
+        "rank": 1,
+        "total_ship_count": 56
+      },
+      "2": {
+        "average_frame_response_time": 1.5443037974683544,
+        "damage_dealt": 1914,
+        "init_response_time": 23,
+        "last_frame_alive": 77,
+        "max_frame_response_time": 9,
+        "rank": 2,
+        "total_ship_count": 9
+      },
+      "3": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 896,
+        "init_response_time": 19,
+        "last_frame_alive": 73,
+        "max_frame_response_time": 0,
+        "rank": 3,
+        "total_ship_count": 2
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-4p-240-333-seat1/replay-20261220-004446-0500--333-240-160-1797745486.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 4,
+    "width": 240,
+    "height": 160,
+    "seed": 444,
+    "seat": 0,
+    "rank": 1,
+    "errors": [],
+    "frames": 74,
+    "seconds": 0.293,
+    "max_ms": 1,
+    "mean_ms": 0.0136986301369863,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.013513513513513514,
+        "damage_dealt": 1536,
+        "init_response_time": 4,
+        "last_frame_alive": 73,
+        "max_frame_response_time": 1,
+        "rank": 1,
+        "total_ship_count": 54
+      },
+      "1": {
+        "average_frame_response_time": 0.06,
+        "damage_dealt": 192,
+        "init_response_time": 16,
+        "last_frame_alive": 48,
+        "max_frame_response_time": 2,
+        "rank": 4,
+        "total_ship_count": 1
+      },
+      "2": {
+        "average_frame_response_time": 0.3783783783783784,
+        "damage_dealt": 960,
+        "init_response_time": 17,
+        "last_frame_alive": 72,
+        "max_frame_response_time": 8,
+        "rank": 2,
+        "total_ship_count": 4
+      },
+      "3": {
+        "average_frame_response_time": 0.23943661971830985,
+        "damage_dealt": 512,
+        "init_response_time": 19,
+        "last_frame_alive": 69,
+        "max_frame_response_time": 4,
+        "rank": 3,
+        "total_ship_count": 3
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-4p-240-444-seat0/replay-20261220-004447-0500--444-240-160-1797745486.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 4,
+    "width": 240,
+    "height": 160,
+    "seed": 555,
+    "seat": 3,
+    "rank": 1,
+    "errors": [],
+    "frames": 52,
+    "seconds": 0.139,
+    "max_ms": 0,
+    "mean_ms": 0.0,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.6785714285714286,
+        "damage_dealt": 0,
+        "init_response_time": 16,
+        "last_frame_alive": 26,
+        "max_frame_response_time": 6,
+        "rank": 4,
+        "total_ship_count": 0
+      },
+      "1": {
+        "average_frame_response_time": 0.11538461538461539,
+        "damage_dealt": 0,
+        "init_response_time": 12,
+        "last_frame_alive": 50,
+        "max_frame_response_time": 6,
+        "rank": 2,
+        "total_ship_count": 1
+      },
+      "2": {
+        "average_frame_response_time": 0.21428571428571427,
+        "damage_dealt": 0,
+        "init_response_time": 9,
+        "last_frame_alive": 26,
+        "max_frame_response_time": 6,
+        "rank": 3,
+        "total_ship_count": 0
+      },
+      "3": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 512,
+        "init_response_time": 0,
+        "last_frame_alive": 51,
+        "max_frame_response_time": 0,
+        "rank": 1,
+        "total_ship_count": 23
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-4p-240-555-seat3/replay-20261220-004447-0500--555-240-160-1797745486.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 4,
+    "width": 240,
+    "height": 160,
+    "seed": 666,
+    "seat": 2,
+    "rank": 1,
+    "errors": [],
+    "frames": 69,
+    "seconds": 0.259,
+    "max_ms": 0,
+    "mean_ms": 0.0,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 1.3333333333333333,
+        "damage_dealt": 709,
+        "init_response_time": 10,
+        "last_frame_alive": 55,
+        "max_frame_response_time": 5,
+        "rank": 3,
+        "total_ship_count": 3
+      },
+      "1": {
+        "average_frame_response_time": 0.3548387096774194,
+        "damage_dealt": 0,
+        "init_response_time": 12,
+        "last_frame_alive": 29,
+        "max_frame_response_time": 2,
+        "rank": 4,
+        "total_ship_count": 0
+      },
+      "2": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 1856,
+        "init_response_time": 0,
+        "last_frame_alive": 68,
+        "max_frame_response_time": 0,
+        "rank": 1,
+        "total_ship_count": 39
+      },
+      "3": {
+        "average_frame_response_time": 1.318840579710145,
+        "damage_dealt": 570,
+        "init_response_time": 10,
+        "last_frame_alive": 67,
+        "max_frame_response_time": 5,
+        "rank": 2,
+        "total_ship_count": 4
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-4p-240-666-seat2/replay-20261220-004447-0500--666-240-160-1797745487.hlt"
+  },
+  {
+    "kind": "self",
+    "players": 4,
+    "width": 240,
+    "height": 160,
+    "seed": 777,
+    "seat": 1,
+    "rank": 4,
+    "errors": [],
+    "frames": 296,
+    "seconds": 1.355,
+    "max_ms": 1,
+    "mean_ms": 0.15084745762711865,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.20608108108108109,
+        "damage_dealt": 76726,
+        "init_response_time": 0,
+        "last_frame_alive": 295,
+        "max_frame_response_time": 1,
+        "rank": 2,
+        "total_ship_count": 308
+      },
+      "1": {
+        "average_frame_response_time": 0.04054054054054054,
+        "damage_dealt": 51619,
+        "init_response_time": 0,
+        "last_frame_alive": 295,
+        "max_frame_response_time": 1,
+        "rank": 4,
+        "total_ship_count": 214
+      },
+      "2": {
+        "average_frame_response_time": 0.04391891891891892,
+        "damage_dealt": 52648,
+        "init_response_time": 0,
+        "last_frame_alive": 295,
+        "max_frame_response_time": 1,
+        "rank": 3,
+        "total_ship_count": 220
+      },
+      "3": {
+        "average_frame_response_time": 0.3108108108108108,
+        "damage_dealt": 84826,
+        "init_response_time": 0,
+        "last_frame_alive": 295,
+        "max_frame_response_time": 1,
+        "rank": 1,
+        "total_ship_count": 336
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/self-4p-240-777-seat1/replay-20261220-004447-0500--777-240-160-1797745487.hlt"
+  },
+  {
+    "kind": "self",
+    "players": 4,
+    "width": 240,
+    "height": 160,
+    "seed": 888,
+    "seat": 0,
+    "rank": 2,
+    "errors": [],
+    "frames": 293,
+    "seconds": 1.697,
+    "max_ms": 10,
+    "mean_ms": 0.6039250669045495,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.757679180887372,
+        "damage_dealt": 86722,
+        "init_response_time": 0,
+        "last_frame_alive": 291,
+        "max_frame_response_time": 3,
+        "rank": 2,
+        "total_ship_count": 342
+      },
+      "1": {
+        "average_frame_response_time": 0.07692307692307693,
+        "damage_dealt": 32495,
+        "init_response_time": 0,
+        "last_frame_alive": 245,
+        "max_frame_response_time": 1,
+        "rank": 4,
+        "total_ship_count": 127
+      },
+      "2": {
+        "average_frame_response_time": 0.0410958904109589,
+        "damage_dealt": 39030,
+        "init_response_time": 0,
+        "last_frame_alive": 290,
+        "max_frame_response_time": 1,
+        "rank": 3,
+        "total_ship_count": 151
+      },
+      "3": {
+        "average_frame_response_time": 1.447098976109215,
+        "damage_dealt": 105825,
+        "init_response_time": 0,
+        "last_frame_alive": 292,
+        "max_frame_response_time": 10,
+        "rank": 1,
+        "total_ship_count": 529
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/self-4p-240-888-seat0/replay-20261220-004448-0500--888-240-160-1797745487.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 4,
+    "width": 384,
+    "height": 256,
+    "seed": 111,
+    "seat": 3,
+    "rank": 1,
+    "errors": [],
+    "frames": 107,
+    "seconds": 0.421,
+    "max_ms": 4,
+    "mean_ms": 0.5188679245283019,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.15555555555555556,
+        "damage_dealt": 255,
+        "init_response_time": 23,
+        "last_frame_alive": 43,
+        "max_frame_response_time": 2,
+        "rank": 4,
+        "total_ship_count": 0
+      },
+      "1": {
+        "average_frame_response_time": 0.794392523364486,
+        "damage_dealt": 1397,
+        "init_response_time": 16,
+        "last_frame_alive": 105,
+        "max_frame_response_time": 14,
+        "rank": 2,
+        "total_ship_count": 10
+      },
+      "2": {
+        "average_frame_response_time": 0.9333333333333333,
+        "damage_dealt": 255,
+        "init_response_time": 16,
+        "last_frame_alive": 43,
+        "max_frame_response_time": 3,
+        "rank": 3,
+        "total_ship_count": 0
+      },
+      "3": {
+        "average_frame_response_time": 0.514018691588785,
+        "damage_dealt": 2666,
+        "init_response_time": 4,
+        "last_frame_alive": 106,
+        "max_frame_response_time": 4,
+        "rank": 1,
+        "total_ship_count": 119
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-4p-384-111-seat3/replay-20261220-004447-0500--111-384-256-1797745487.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 4,
+    "width": 384,
+    "height": 256,
+    "seed": 222,
+    "seat": 2,
+    "rank": 1,
+    "errors": [],
+    "frames": 89,
+    "seconds": 0.356,
+    "max_ms": 2,
+    "mean_ms": 0.19318181818181818,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.061224489795918366,
+        "damage_dealt": 0,
+        "init_response_time": 17,
+        "last_frame_alive": 47,
+        "max_frame_response_time": 2,
+        "rank": 4,
+        "total_ship_count": 0
+      },
+      "1": {
+        "average_frame_response_time": 1.0795454545454546,
+        "damage_dealt": 896,
+        "init_response_time": 21,
+        "last_frame_alive": 86,
+        "max_frame_response_time": 8,
+        "rank": 3,
+        "total_ship_count": 4
+      },
+      "2": {
+        "average_frame_response_time": 0.19101123595505617,
+        "damage_dealt": 2496,
+        "init_response_time": 4,
+        "last_frame_alive": 88,
+        "max_frame_response_time": 2,
+        "rank": 1,
+        "total_ship_count": 91
+      },
+      "3": {
+        "average_frame_response_time": 0.5955056179775281,
+        "damage_dealt": 960,
+        "init_response_time": 16,
+        "last_frame_alive": 87,
+        "max_frame_response_time": 9,
+        "rank": 2,
+        "total_ship_count": 4
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-4p-384-222-seat2/replay-20261220-004448-0500--222-384-256-1797745487.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 4,
+    "width": 384,
+    "height": 256,
+    "seed": 333,
+    "seat": 1,
+    "rank": 1,
+    "errors": [],
+    "frames": 88,
+    "seconds": 0.478,
+    "max_ms": 2,
+    "mean_ms": 0.3563218390804598,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.8452380952380952,
+        "damage_dealt": 1536,
+        "init_response_time": 21,
+        "last_frame_alive": 82,
+        "max_frame_response_time": 5,
+        "rank": 4,
+        "total_ship_count": 6
+      },
+      "1": {
+        "average_frame_response_time": 0.3522727272727273,
+        "damage_dealt": 2240,
+        "init_response_time": 4,
+        "last_frame_alive": 87,
+        "max_frame_response_time": 2,
+        "rank": 1,
+        "total_ship_count": 86
+      },
+      "2": {
+        "average_frame_response_time": 1.3636363636363635,
+        "damage_dealt": 1728,
+        "init_response_time": 22,
+        "last_frame_alive": 86,
+        "max_frame_response_time": 13,
+        "rank": 2,
+        "total_ship_count": 10
+      },
+      "3": {
+        "average_frame_response_time": 0.11494252873563218,
+        "damage_dealt": 768,
+        "init_response_time": 21,
+        "last_frame_alive": 85,
+        "max_frame_response_time": 5,
+        "rank": 3,
+        "total_ship_count": 2
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-4p-384-333-seat1/replay-20261220-004448-0500--333-384-256-1797745488.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 4,
+    "width": 384,
+    "height": 256,
+    "seed": 444,
+    "seat": 0,
+    "rank": 1,
+    "errors": [],
+    "frames": 106,
+    "seconds": 0.492,
+    "max_ms": 3,
+    "mean_ms": 0.5142857142857142,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.5094339622641509,
+        "damage_dealt": 4544,
+        "init_response_time": 4,
+        "last_frame_alive": 105,
+        "max_frame_response_time": 3,
+        "rank": 1,
+        "total_ship_count": 93
+      },
+      "1": {
+        "average_frame_response_time": 1.3440860215053763,
+        "damage_dealt": 896,
+        "init_response_time": 17,
+        "last_frame_alive": 91,
+        "max_frame_response_time": 7,
+        "rank": 4,
+        "total_ship_count": 6
+      },
+      "2": {
+        "average_frame_response_time": 0.845360824742268,
+        "damage_dealt": 1344,
+        "init_response_time": 22,
+        "last_frame_alive": 95,
+        "max_frame_response_time": 5,
+        "rank": 3,
+        "total_ship_count": 5
+      },
+      "3": {
+        "average_frame_response_time": 0.5094339622641509,
+        "damage_dealt": 1152,
+        "init_response_time": 22,
+        "last_frame_alive": 104,
+        "max_frame_response_time": 6,
+        "rank": 2,
+        "total_ship_count": 5
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-4p-384-444-seat0/replay-20261220-004448-0500--444-384-256-1797745488.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 4,
+    "width": 384,
+    "height": 256,
+    "seed": 555,
+    "seat": 3,
+    "rank": 1,
+    "errors": [],
+    "frames": 96,
+    "seconds": 0.381,
+    "max_ms": 4,
+    "mean_ms": 0.4105263157894737,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.23809523809523808,
+        "damage_dealt": 0,
+        "init_response_time": 20,
+        "last_frame_alive": 40,
+        "max_frame_response_time": 4,
+        "rank": 4,
+        "total_ship_count": 0
+      },
+      "1": {
+        "average_frame_response_time": 0.0,
+        "damage_dealt": 128,
+        "init_response_time": 24,
+        "last_frame_alive": 65,
+        "max_frame_response_time": 0,
+        "rank": 3,
+        "total_ship_count": 1
+      },
+      "2": {
+        "average_frame_response_time": 1.0520833333333333,
+        "damage_dealt": 447,
+        "init_response_time": 20,
+        "last_frame_alive": 94,
+        "max_frame_response_time": 7,
+        "rank": 2,
+        "total_ship_count": 8
+      },
+      "3": {
+        "average_frame_response_time": 0.40625,
+        "damage_dealt": 1855,
+        "init_response_time": 4,
+        "last_frame_alive": 95,
+        "max_frame_response_time": 4,
+        "rank": 1,
+        "total_ship_count": 105
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-4p-384-555-seat3/replay-20261220-004448-0500--555-384-256-1797745488.hlt"
+  },
+  {
+    "kind": "starter",
+    "players": 4,
+    "width": 384,
+    "height": 256,
+    "seed": 666,
+    "seat": 2,
+    "rank": 1,
+    "errors": [],
+    "frames": 103,
+    "seconds": 0.469,
+    "max_ms": 4,
+    "mean_ms": 0.6274509803921569,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 1.348314606741573,
+        "damage_dealt": 1536,
+        "init_response_time": 23,
+        "last_frame_alive": 87,
+        "max_frame_response_time": 9,
+        "rank": 3,
+        "total_ship_count": 7
+      },
+      "1": {
+        "average_frame_response_time": 0.06818181818181818,
+        "damage_dealt": 0,
+        "init_response_time": 23,
+        "last_frame_alive": 42,
+        "max_frame_response_time": 2,
+        "rank": 4,
+        "total_ship_count": 0
+      },
+      "2": {
+        "average_frame_response_time": 0.6213592233009708,
+        "damage_dealt": 2944,
+        "init_response_time": 4,
+        "last_frame_alive": 102,
+        "max_frame_response_time": 4,
+        "rank": 1,
+        "total_ship_count": 86
+      },
+      "3": {
+        "average_frame_response_time": 0.8155339805825242,
+        "damage_dealt": 1728,
+        "init_response_time": 23,
+        "last_frame_alive": 101,
+        "max_frame_response_time": 7,
+        "rank": 2,
+        "total_ship_count": 8
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/starter-4p-384-666-seat2/replay-20261220-004448-0500--666-384-256-1797745488.hlt"
+  },
+  {
+    "kind": "self",
+    "players": 4,
+    "width": 384,
+    "height": 256,
+    "seed": 777,
+    "seat": 1,
+    "rank": 1,
+    "errors": [],
+    "frames": 301,
+    "seconds": 2.445,
+    "max_ms": 11,
+    "mean_ms": 0.9042076991942704,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 0.09642857142857143,
+        "damage_dealt": 37770,
+        "init_response_time": 4,
+        "last_frame_alive": 278,
+        "max_frame_response_time": 1,
+        "rank": 3,
+        "total_ship_count": 151
+      },
+      "1": {
+        "average_frame_response_time": 2.1495016611295683,
+        "damage_dealt": 89323,
+        "init_response_time": 4,
+        "last_frame_alive": 300,
+        "max_frame_response_time": 11,
+        "rank": 1,
+        "total_ship_count": 554
+      },
+      "2": {
+        "average_frame_response_time": 0.9867109634551495,
+        "damage_dealt": 73044,
+        "init_response_time": 4,
+        "last_frame_alive": 300,
+        "max_frame_response_time": 4,
+        "rank": 2,
+        "total_ship_count": 288
+      },
+      "3": {
+        "average_frame_response_time": 0.16317991631799164,
+        "damage_dealt": 30486,
+        "init_response_time": 4,
+        "last_frame_alive": 237,
+        "max_frame_response_time": 1,
+        "rank": 4,
+        "total_ship_count": 129
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/self-4p-384-777-seat1/replay-20261220-004450-0500--777-384-256-1797745488.hlt"
+  },
+  {
+    "kind": "self",
+    "players": 4,
+    "width": 384,
+    "height": 256,
+    "seed": 888,
+    "seat": 0,
+    "rank": 2,
+    "errors": [],
+    "frames": 301,
+    "seconds": 2.259,
+    "max_ms": 4,
+    "mean_ms": 0.7733333333333333,
+    "stats": {
+      "0": {
+        "average_frame_response_time": 1.3289036544850499,
+        "damage_dealt": 122256,
+        "init_response_time": 4,
+        "last_frame_alive": 300,
+        "max_frame_response_time": 4,
+        "rank": 2,
+        "total_ship_count": 486
+      },
+      "1": {
+        "average_frame_response_time": 0.132890365448505,
+        "damage_dealt": 43992,
+        "init_response_time": 4,
+        "last_frame_alive": 300,
+        "max_frame_response_time": 1,
+        "rank": 3,
+        "total_ship_count": 195
+      },
+      "2": {
+        "average_frame_response_time": 0.132890365448505,
+        "damage_dealt": 43802,
+        "init_response_time": 4,
+        "last_frame_alive": 299,
+        "max_frame_response_time": 1,
+        "rank": 4,
+        "total_ship_count": 183
+      },
+      "3": {
+        "average_frame_response_time": 1.4883720930232558,
+        "damage_dealt": 129287,
+        "init_response_time": 4,
+        "last_frame_alive": 300,
+        "max_frame_response_time": 4,
+        "rank": 1,
+        "total_ship_count": 535
+      }
+    },
+    "replay": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/tests/self-4p-384-888-seat0/replay-20261220-004449-0500--888-384-256-1797745489.hlt"
+  }
+]

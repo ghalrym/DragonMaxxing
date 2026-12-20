@@ -143,7 +143,8 @@ def convert_hlt_to_web_gz(hlt_path: Path, out_gz: Path, player_ids: list[str], p
         ],
         "frames": [],
     }
-    for fr in d["frames"]:
+    moves_list = d.get("moves", [])
+    for fi, fr in enumerate(d["frames"]):
         # Planets state per frame: [id, owner (-1 if none), health, docked_count]
         p_state = []
         for pid_s, p in fr["planets"].items():
@@ -153,13 +154,26 @@ def convert_hlt_to_web_gz(hlt_path: Path, out_gz: Path, player_ids: list[str], p
                 int(p["health"]),
                 len(p.get("docked_ships", [])),
             ])
-        # Ships per frame: [owner, id, x, y, hp, docking_status(0=undocked,1=docking,2=docked,3=undocking), vx, vy]
+        # Ships per frame: [owner, id, x, y, hp, docking_status(0..3), vx, vy, planet_id(-1 if undocked)]
         dmap = {"undocked": 0, "docking": 1, "docked": 2, "undocking": 3}
+        f_moves = moves_list[fi] if fi < len(moves_list) else None
         s_state = []
         for owner_s, sdict in fr["ships"].items():
             oi = int(owner_s)
+            p_moves = f_moves.get(owner_s, [{}])[0] if isinstance(f_moves, dict) else {}
             for sid_s, sh in sdict.items():
-                ds = dmap.get(sh.get("docking", {}).get("status", "undocked"), 0)
+                dock = sh.get("docking", {})
+                ds = dmap.get(dock.get("status", "undocked"), 0)
+                pid_dock = int(dock["planet_id"]) if ds != 0 and "planet_id" in dock and dock["planet_id"] is not None else -1
+                vx = float(sh.get("vel_x", 0.0))
+                vy = float(sh.get("vel_y", 0.0))
+                mv = p_moves.get(sid_s) if isinstance(p_moves, dict) else None
+                if mv and mv.get("type") == "thrust" and ds == 0:
+                    import math
+                    ang = math.radians(mv.get("angle", 0))
+                    mag = float(mv.get("magnitude", 0))
+                    vx = mag * math.cos(ang)
+                    vy = mag * math.sin(ang)
                 s_state.append([
                     oi,
                     int(sid_s),
@@ -167,16 +181,18 @@ def convert_hlt_to_web_gz(hlt_path: Path, out_gz: Path, player_ids: list[str], p
                     round(sh["y"], 2),
                     int(sh["health"]),
                     ds,
-                    round(sh.get("vel_x", 0.0), 2),
-                    round(sh.get("vel_y", 0.0), 2),
+                    round(vx, 2),
+                    round(vy, 2),
+                    pid_dock,
                 ])
-        # Events: keep explosions (destroyed) & attacks (laser lines)
+        # Events: keep explosions (ship vs planet) & attacks (laser lines)
         evs = []
         for ev in fr.get("events", []):
             et = ev.get("event")
             if et == "destroyed":
                 ent = ev.get("entity", {})
-                evs.append(["x", round(ev.get("x", 0), 1), round(ev.get("y", 0), 1), round(ev.get("radius", 1), 1), ent.get("owner", -1)])
+                kind = "px" if ent.get("type") == "planet" else "sx"
+                evs.append([kind, round(ev.get("x", 0), 1), round(ev.get("y", 0), 1), round(ev.get("radius", 1), 1), ent.get("owner", -1)])
             elif et == "attack":
                 ent = ev.get("entity", {})
                 tgts = [t.get("id") for t in ev.get("targets", []) if "id" in t]
@@ -197,7 +213,7 @@ def main():
     ap.add_argument("--workers", type=int, default=max(2, min(8, (os.cpu_count() or 4) // 2)))
     ap.add_argument("--seed", type=int, default=20261219)
     ap.add_argument("--only", nargs="*", help="Optional subset of bot slugs")
-    ap.add_argument("--export-replays", type=int, default=4, help="Number of showcase replays to export to assets/halite2/replays/")
+    ap.add_argument("--export-replays", type=int, default=0, help="Max replays to export (0 = export ALL matches)")
     args = ap.parse_args()
 
     bots = discover_bots(args.only)
@@ -248,7 +264,9 @@ def main():
 
     replay_tmp = Path(tempfile.mkdtemp(prefix="hlt2_replays_"))
     matches_out = []
-    save_indices = set(range(min(len(schedule), max(args.export_replays * 3, 6))))
+    # Save replays for all matches when export_replays == 0, else first N*3
+    save_all = args.export_replays <= 0
+    save_indices = set(range(len(schedule))) if save_all else set(range(min(len(schedule), max(args.export_replays * 3, 6))))
 
     with ThreadPoolExecutor(max_workers=args.workers) as ex:
         futs = {}
@@ -318,27 +336,60 @@ def main():
         })
     leaderboard.sort(key=lambda x: -x["rank_score"])
 
-    # Export showcase replays (.json.gz) sorted by highest total damage (most exciting action!)
+    # Export replays (.json.gz) sorted by highest total damage (most exciting action first!)
     replay_candidates = [m for m in matches_out if m.get("replay_hlt") and os.path.exists(m["replay_hlt"])]
     replay_candidates.sort(key=lambda m: -sum(p["damage"] for p in m["players"]))
-    exported_replays = []
+    if args.export_replays > 0:
+        replay_candidates = replay_candidates[:args.export_replays]
+
+    # Clean stale replays before writing current tournament replays
     WEB_REPLAY_DIR.mkdir(parents=True, exist_ok=True)
-    for idx, m in enumerate(replay_candidates[:args.export_replays]):
+    for old_f in list(WEB_REPLAY_DIR.glob("*.json.gz")) + list(WEB_REPLAY_DIR.glob("*.json.gz.js")):
+        old_f.unlink()
+    old_bundle = WEB_REPLAY_DIR.parent / "replays.js"
+    if old_bundle.exists():
+        old_bundle.unlink()
+
+    exported_replays = []
+    import base64
+    for idx, m in enumerate(replay_candidates):
         pids = [p["bot_id"] for p in m["players"]]
         plabels = [f"{p['bot_id']} ({p['bot_name']})" for p in m["players"]]
-        slug = f"match_{idx + 1:02d}_{m['num_players']}p_{m['seed']}.json.gz"
+        slug = f"match_{idx + 1:03d}_{m['num_players']}p_{m['seed']}.json.gz"
+        rel_file = f"assets/halite2/replays/{slug}"
         out_gz = WEB_REPLAY_DIR / slug
         sz = convert_hlt_to_web_gz(Path(m["replay_hlt"]), out_gz, pids, plabels)
+        # Emit per-match lazy JS wrapper so index.html loads instantly over both file:// and https://
+        b64 = base64.b64encode(out_gz.read_bytes()).decode("ascii")
+        (WEB_REPLAY_DIR / f"{slug}.js").write_text(
+            f"window.HALITE2_REPLAY_DATA=window.HALITE2_REPLAY_DATA||{{}};"
+            f"window.HALITE2_REPLAY_DATA[{json.dumps(rel_file)}]={json.dumps(b64)};\n"
+        )
         winner = min(m["players"], key=lambda p: p["rank"])
+        max_frame = max(p["last_frame"] for p in m["players"])
         exported_replays.append({
-            "file": f"assets/halite2/replays/{slug}",
+            "id": f"m{idx + 1:03d}",
+            "file": rel_file,
             "size_kb": round(sz / 1024, 1),
             "num_players": m["num_players"],
             "dims": m["dims"],
             "seed": m["seed"],
+            "turns": max_frame,
             "winner": winner["bot_id"],
             "players": m["players"],
         })
+
+    # Detect bot languages from run folder
+    for row in leaderboard:
+        bdir = BOTS_DIR / row["id"]
+        if any(bdir.rglob("*.cpp")) or any(bdir.rglob("*.cc")):
+            row["lang"] = "C++"
+        elif any(bdir.rglob("*.rs")) or (bdir / "Cargo.toml").exists():
+            row["lang"] = "Rust"
+        elif any(bdir.rglob("*.js")) or any(bdir.rglob("*.ts")):
+            row["lang"] = "JS"
+        else:
+            row["lang"] = "Python"
 
     # Clean up temp .hlt files
     import shutil
@@ -351,6 +402,9 @@ def main():
         "replays": exported_replays,
     }
     OUT_JSON.write_text(json.dumps(summary, indent=2))
+    (WEB_REPLAY_DIR.parent / "data.js").write_text(
+        "window.HALITE2_DATA = " + json.dumps(summary) + ";\n"
+    )
 
     print("\n=== HALITE II STANDINGS (TrueSkill mu - 3*sigma) ===")
     for i, row in enumerate(leaderboard, 1):

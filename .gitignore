@@ -6,14 +6,50 @@ curate-ai-e1-data.js
 runs/ai-gen/
 runs/ai-gen-v2/
 
-# Halite II upstream clone, compiled engine binary, and raw replay logs
+# Halite II upstream clone, compiled engine binary, raw replay logs, and bot build/test artifacts
 halite2/Halite-II/
 halite2/halite
 halite2/kit/
 halite2/test_replays/
 halite2/replays/
+assets/halite2/replays/*.json.gz
 runs/halite2/**/*.log
 runs/halite2/**/*.hlt
+runs/halite2/**/*.o
+runs/halite2/andrew-2026/
+runs/halite2/*/tests/
+runs/halite2/*/results/
+runs/halite2/*/work/
+runs/halite2/*/games/
+runs/halite2/*/scratch/
+runs/halite2/*/logs/
+runs/halite2/*/replays/
+runs/halite2/*/test_replays/
+runs/halite2/*/bin/
+runs/halite2/*/build/
+runs/halite2/*/build-tmp/
+runs/halite2/*/baseline/
+runs/halite2/*/starter_cpp/
+runs/halite2/*/starter/
+runs/halite2/*/opponents/
+runs/halite2/*/*.png
+runs/halite2/gpt-6.3-astra/kestrel
+runs/halite2/gpt-6.3-astra/v[0-9]*
+runs/halite2/gpt-6.2-astra/meridian
+runs/halite2/gpt-6.2-astra/candidate
+runs/halite2/gpt-6.2-sol/vesper
+runs/halite2/gpt-6.1-sol/asterion
+runs/halite2/gpt-6.1-sol/bot
+runs/halite2/gpt-6.1-sol/bot-v*
+runs/halite2/gpt-6-astra/astra
+runs/halite2/gpt-6-astra/starter
+runs/halite2/gpt-6.1-terra/bot
+runs/halite2/gpt-6.1-terra/starter
+runs/halite2/gemini-4-hydrogen/bot
+runs/halite2/muse-glimmer-1.5-30b-q4-k/bot
+runs/halite2/grok-4.7/MyBot
+runs/halite2/grok-4.7/StarterBot
+runs/halite2/human-fakepsyho/MyBot
 
 # Python virtual environments & caches
 .venv*/

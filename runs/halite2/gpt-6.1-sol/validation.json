@@ -1,0 +1,19 @@
+{
+  "bot": "Asterion",
+  "language": "C++17",
+  "binary_sha256": "e6a3c213b809835376200ae7b7cc8cba7be297717a6201ff63f8a01e9785f873",
+  "final_matches": 32,
+  "errors": 0,
+  "max_engine_turn_ms": 32,
+  "starter_win_rates": {
+    "2": {
+      "wins": 12,
+      "matches": 12
+    },
+    "4": {
+      "wins": 12,
+      "matches": 12
+    }
+  },
+  "runner": "/home/andrew/.t3/projects/the-dragon-test/runs/halite2/gpt-6.1-sol/run.sh"
+}

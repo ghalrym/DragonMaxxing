@@ -1,231 +1,460 @@
-// Zero-dependency HTML5 Canvas Halite II Replay Viewer for DragonMaxxing.
-// Decodes compact .json.gz replays using native browser DecompressionStream('gzip').
+// Authentic 2017 Halite II Replay Viewer (using official MIT-licensed Halite-II sprites).
+// Renders at smooth 60 FPS with sub-frame ship interpolation, official space nebula backdrop,
+// textured planets + rotating ownership rings, ship sprites + auras + exhaust plumes,
+// animated mining tractor beams, battle lasers, and multi-frame ship/planet explosions.
+// Works identically over file:// (via window.HALITE2_REPLAY_DATA) and http(s):// (via fetch).
+(function () {
+  // Exact 2017 Two Sigma Halite II player & neutral planet palette (libhaliteviz/src/assets.js)
+  const PLAYER_COLORS = ["#bd00db", "#63ceca", "#ffbe00", "#c5ec98"];
+  const PLANET_NEUTRAL = "#b7b7b7";
+  const WEAPON_RADIUS = 5.0;
+  const MAX_SPEED = 7.0;
+  const MAX_HP = 255.0;
 
-const PLAYER_COLORS = ["#ff4a1c", "#38bdf8", "#a855f7", "#22c55e"];
+  let spritesPromise = null;
 
-async function loadGzipJson(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  if (typeof DecompressionStream === "undefined") {
-    throw new Error("Browser lacks DecompressionStream('gzip')");
-  }
-  const ds = new DecompressionStream("gzip");
-  const decompressed = res.body.pipeThrough(ds);
-  const text = await new Response(decompressed).text();
-  return JSON.parse(text);
-}
-
-export async function mountHaliteViewer(container, replayUrl, label = "") {
-  container.innerHTML = `<div class="hlt-loading">Loading replay…</div>`;
-  let data;
-  try {
-    data = await loadGzipJson(replayUrl);
-  } catch (e) {
-    container.innerHTML = `<div class="hlt-loading">Failed to load replay (${e.message}).</div>`;
-    return () => {};
+  function loadImg(src) {
+    return new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error("Sprite load failed"));
+      im.src = src;
+    });
   }
 
-  const W = data.width;
-  const H = data.height;
-  const planetsBase = new Map();
-  for (const p of data.planets) planetsBase.set(p.id, p);
+  // Pixi-style multiplicative tint onto an offscreen canvas (preserves sprite shading & alpha)
+  function tintImage(img, hexColor) {
+    const c = document.createElement("canvas");
+    c.width = img.width;
+    c.height = img.height;
+    const g = c.getContext("2d");
+    g.drawImage(img, 0, 0);
+    g.globalCompositeOperation = "multiply";
+    g.fillStyle = hexColor;
+    g.fillRect(0, 0, c.width, c.height);
+    g.globalCompositeOperation = "destination-in";
+    g.drawImage(img, 0, 0);
+    return c;
+  }
 
-  container.innerHTML = `
-    <div class="hlt-box">
-      <div class="hlt-hud" id="hlt-hud"></div>
-      <canvas class="hlt-canvas" id="hlt-canvas" width="720" height="480"></canvas>
-      <div class="hlt-controls">
-        <button type="button" class="hlt-btn" id="hlt-play">Pause</button>
-        <input type="range" class="hlt-scrub" id="hlt-scrub" min="0" max="${Math.max(0, data.frames.length - 1)}" value="0">
-        <span class="hlt-turn" id="hlt-turn">0 / ${data.frames.length - 1}</span>
-        <button type="button" class="hlt-btn" id="hlt-speed">2×</button>
-      </div>
-    </div>`;
+  function getSprites() {
+    if (spritesPromise) return spritesPromise;
+    spritesPromise = (async () => {
+      const S = window.HALITE2_SPRITES;
+      if (!S) return null;
+      const [bg, planetCore, planetRing, ship, aura, trail, tractor, laser, shipExp, planetExp] = await Promise.all([
+        loadImg(S.bg),
+        loadImg(S.planetCore),
+        loadImg(S.planetRing),
+        loadImg(S.ship),
+        loadImg(S.aura),
+        loadImg(S.trail),
+        loadImg(S.tractor.uri),
+        loadImg(S.laser.uri),
+        loadImg(S.shipExp.uri),
+        loadImg(S.planetExp.uri),
+      ]);
 
-  const canvas = container.querySelector("#hlt-canvas");
-  const ctx = canvas.getContext("2d");
-  const hudEl = container.querySelector("#hlt-hud");
-  const playBtn = container.querySelector("#hlt-play");
-  const scrub = container.querySelector("#hlt-scrub");
-  const turnEl = container.querySelector("#hlt-turn");
-  const speedBtn = container.querySelector("#hlt-speed");
-
-  const speeds = [1, 2, 4, 8];
-  let speedIdx = 1; // default 2x (12 fps)
-  let playing = true;
-  let frameIdx = 0;
-  let lastTick = performance.now();
-  let rafId = 0;
-  let destroyed = false;
-
-  const scaleX = canvas.width / W;
-  const scaleY = canvas.height / H;
-  const scale = Math.min(scaleX, scaleY);
-  const offX = (canvas.width - W * scale) / 2;
-  const offY = (canvas.height - H * scale) / 2;
-
-  function drawFrame(idx) {
-    const fr = data.frames[idx];
-    if (!fr) return;
-
-    // Background space grid
-    ctx.fillStyle = "#0b0c11";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    ctx.strokeStyle = "rgba(255,255,255,0.035)";
-    ctx.lineWidth = 1;
-    const step = 40 * scale;
-    for (let x = offX; x <= offX + W * scale; x += step) {
-      ctx.beginPath(); ctx.moveTo(x, offY); ctx.lineTo(x, offY + H * scale); ctx.stroke();
-    }
-    for (let y = offY; y <= offY + H * scale; y += step) {
-      ctx.beginPath(); ctx.moveTo(offX, y); ctx.lineTo(offX + W * scale, y); ctx.stroke();
-    }
-
-    const shipCounts = new Array(data.num_players).fill(0);
-    const planetCounts = new Array(data.num_players).fill(0);
-
-    // Draw planets
-    for (const [pid, owner, hp, docked] of fr.p) {
-      const base = planetsBase.get(pid);
-      if (!base) continue;
-      const px = offX + base.x * scale;
-      const py = offY + base.y * scale;
-      const pr = Math.max(3, base.r * scale);
-      const col = owner >= 0 ? PLAYER_COLORS[owner % PLAYER_COLORS.length] : "#52525b";
-      if (owner >= 0) planetCounts[owner]++;
-
-      // Subtle glow for owned planets
-      if (owner >= 0) {
-        ctx.beginPath();
-        ctx.arc(px, py, pr + 4, 0, Math.PI * 2);
-        ctx.fillStyle = col + "26";
-        ctx.fill();
+      const palette = [PLANET_NEUTRAL, ...PLAYER_COLORS];
+      const tinted = {
+        planetCore: {},
+        planetRing: {},
+        ship: {},
+        aura: {},
+      };
+      for (const col of palette) {
+        tinted.planetCore[col] = tintImage(planetCore, col);
+        tinted.planetRing[col] = tintImage(planetRing, col);
       }
+      for (const col of PLAYER_COLORS) {
+        tinted.ship[col] = tintImage(ship, col);
+        tinted.aura[col] = tintImage(aura, col);
+      }
+      return {
+        bg,
+        trail,
+        tinted,
+        tractor: { img: tractor, n: S.tractor.n, w: S.tractor.w, h: S.tractor.h },
+        laser: { img: laser, n: S.laser.n, w: S.laser.w, h: S.laser.h },
+        shipExp: { img: shipExp, n: S.shipExp.n, w: S.shipExp.w, h: S.shipExp.h },
+        planetExp: { img: planetExp, n: S.planetExp.n, w: S.planetExp.w, h: S.planetExp.h },
+      };
+    })();
+    return spritesPromise;
+  }
 
-      ctx.beginPath();
-      ctx.arc(px, py, pr, 0, Math.PI * 2);
-      ctx.fillStyle = owner >= 0 ? col + "44" : "#22232c";
-      ctx.fill();
-      ctx.lineWidth = owner >= 0 ? 1.6 : 1;
-      ctx.strokeStyle = col;
-      ctx.stroke();
+  async function gunzipBytes(bytes) {
+    if (typeof DecompressionStream === "undefined") {
+      throw new Error("Browser lacks DecompressionStream('gzip')");
+    }
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    const text = await new Response(stream).text();
+    return JSON.parse(text);
+  }
 
-      if (docked > 0) {
-        ctx.fillStyle = "#f3f1ec";
-        ctx.font = "600 10px ui-monospace, monospace";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(String(docked), px, py);
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = src;
+      s.onload = () => { s.remove(); resolve(); };
+      s.onerror = () => { s.remove(); reject(new Error(`Failed to load ${src}`)); };
+      document.head.appendChild(s);
+    });
+  }
+
+  async function loadGzipJson(url) {
+    window.HALITE2_REPLAY_DATA = window.HALITE2_REPLAY_DATA || {};
+    if (!window.HALITE2_REPLAY_DATA[url]) {
+      try {
+        await loadScriptOnce(url + ".js");
+      } catch (_) {
+        // Fallback to direct fetch (e.g. over HTTP without .js wrappers)
       }
     }
+    const inlineMap = window.HALITE2_REPLAY_DATA;
+    if (inlineMap && inlineMap[url]) {
+      const bin = atob(inlineMap[url]);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return gunzipBytes(bytes);
+    }
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    return gunzipBytes(bytes);
+  }
 
-    // Build ship lookup for attack lines
-    const shipPos = new Map();
-    for (const s of fr.s) {
-      const [owner, sid, x, y] = s;
-      shipCounts[owner] = (shipCounts[owner] || 0) + 1;
-      shipPos.set(sid, [offX + x * scale, offY + y * scale, owner]);
+  async function mountHaliteViewer(container, replayUrl) {
+    container.innerHTML = `<div class="hlt-loading">Loading Halite II replay…</div>`;
+    let data, sp;
+    try {
+      [data, sp] = await Promise.all([loadGzipJson(replayUrl), getSprites()]);
+    } catch (e) {
+      container.innerHTML = `<div class="hlt-loading">Failed to load replay (${e.message}).</div>`;
+      return () => {};
     }
 
-    // Draw attacks (lasers) & explosions
-    for (const ev of fr.e) {
-      if (ev[0] === "a") {
-        const [, owner, sid, tgts] = ev;
-        const src = shipPos.get(sid);
-        if (!src) continue;
-        ctx.strokeStyle = PLAYER_COLORS[owner % PLAYER_COLORS.length] + "cc";
-        ctx.lineWidth = 1.2;
-        for (const tid of tgts) {
-          const dst = shipPos.get(tid);
-          if (!dst) continue;
-          ctx.beginPath();
-          ctx.moveTo(src[0], src[1]);
-          ctx.lineTo(dst[0], dst[1]);
-          ctx.stroke();
-        }
-      } else if (ev[0] === "x") {
-        const [, ex, ey, er, owner] = ev;
-        const cx = offX + ex * scale;
-        const cy = offY + ey * scale;
-        const rr = Math.max(5, er * scale * 2.5);
-        const col = owner >= 0 ? PLAYER_COLORS[owner % PLAYER_COLORS.length] : "#f59e0b";
-        ctx.beginPath();
-        ctx.arc(cx, cy, rr, 0, Math.PI * 2);
-        ctx.fillStyle = col + "55";
-        ctx.fill();
-        ctx.strokeStyle = "#ffffffaa";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
+    const W = data.width;
+    const H = data.height;
+    const totalFrames = data.frames.length;
+    const planetsBase = new Map();
+    const planetRot = new Map();
+    for (const p of data.planets) {
+      planetsBase.set(p.id, p);
+      // Deterministic core orientation per planet id (matches official visualizer)
+      planetRot.set(p.id, ((p.id * 2654435761) % 360) * (Math.PI / 180));
     }
 
-    // Draw ships
-    for (const [owner, sid, x, y, hp, dstat, vx, vy] of fr.s) {
-      const sx = offX + x * scale;
-      const sy = offY + y * scale;
-      const col = PLAYER_COLORS[owner % PLAYER_COLORS.length];
-      const ang = (vx !== 0 || vy !== 0) ? Math.atan2(vy, vx) : 0;
-      const r = Math.max(2.6, 0.75 * scale);
+    container.innerHTML = `
+      <div class="hlt-box" id="hlt-box">
+        <div class="hlt-hud" id="hlt-hud"></div>
+        <canvas class="hlt-canvas" id="hlt-canvas" width="960" height="640"></canvas>
+        <div class="hlt-controls">
+          <button type="button" class="hlt-btn" id="hlt-play">Pause</button>
+          <input type="range" class="hlt-scrub" id="hlt-scrub" min="0" max="${Math.max(0, totalFrames - 1)}" value="0">
+          <span class="hlt-turn" id="hlt-turn">0 / ${totalFrames - 1}</span>
+          <button type="button" class="hlt-btn" id="hlt-speed">1×</button>
+          <button type="button" class="hlt-btn" id="hlt-fs" title="Fullscreen">⛶</button>
+        </div>
+      </div>`;
 
-      ctx.save();
-      ctx.translate(sx, sy);
-      ctx.rotate(ang);
-      ctx.beginPath();
-      if (dstat === 2) {
-        // Docked ship: diamond
-        ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2);
+    const boxEl = container.querySelector("#hlt-box");
+    const canvas = container.querySelector("#hlt-canvas");
+    const ctx = canvas.getContext("2d");
+    const hudEl = container.querySelector("#hlt-hud");
+    const playBtn = container.querySelector("#hlt-play");
+    const scrub = container.querySelector("#hlt-scrub");
+    const turnEl = container.querySelector("#hlt-turn");
+    const speedBtn = container.querySelector("#hlt-speed");
+    const fsBtn = container.querySelector("#hlt-fs");
+
+    // Official Halite II runs ~4-6 turns/sec at 1x with smooth 60fps interpolation
+    const speeds = [0.5, 1, 2, 4];
+    let speedIdx = 1; // 1x = 5 turns/sec smoothly interpolated
+    let playing = true;
+    let simTime = 0.0; // continuous turn index (float in [0, totalFrames - 1])
+    let lastNow = performance.now();
+    let ringAngle = 0.0;
+    let rafId = 0;
+    let destroyed = false;
+
+    const scale = Math.min(canvas.width / W, canvas.height / H);
+    const offX = (canvas.width - W * scale) / 2;
+    const offY = (canvas.height - H * scale) / 2;
+
+    // Pre-index next-frame ship positions for butter-smooth interpolation
+    const shipMaps = data.frames.map((fr) => {
+      const m = new Map();
+      for (const s of fr.s) m.set(s[1], s);
+      return m;
+    });
+
+    function draw(tFloat, dtSec) {
+      const fIdx = Math.min(totalFrames - 1, Math.floor(tFloat));
+      const frac = fIdx < totalFrames - 1 ? tFloat - fIdx : 0.0;
+      const fr = data.frames[fIdx];
+      const nextMap = fIdx < totalFrames - 1 ? shipMaps[fIdx + 1] : null;
+      if (!fr) return;
+
+      ringAngle += dtSec * 0.45;
+
+      // 1. Official deep-space nebula starfield background
+      if (sp && sp.bg) {
+        ctx.drawImage(sp.bg, 0, 0, canvas.width, canvas.height);
       } else {
-        // Flying ship: directional chevron
-        ctx.moveTo(r * 1.4, 0);
-        ctx.lineTo(-r, -r * 0.9);
-        ctx.lineTo(-r * 0.5, 0);
-        ctx.lineTo(-r, r * 0.9);
-        ctx.closePath();
+        ctx.fillStyle = "#080912";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
-      ctx.fillStyle = col;
-      ctx.fill();
-      ctx.restore();
+
+      const shipCounts = new Array(data.num_players).fill(0);
+      const planetCounts = new Array(data.num_players).fill(0);
+
+      // 2. Official Planets (Core + rotating Ring tinted by owner)
+      for (const [pid, owner, hp, docked] of fr.p) {
+        if (hp <= 0) continue;
+        const base = planetsBase.get(pid);
+        if (!base) continue;
+        const px = offX + base.x * scale;
+        const py = offY + base.y * scale;
+        const pr = base.r * scale;
+        const col = owner >= 0 ? PLAYER_COLORS[owner % PLAYER_COLORS.length] : PLANET_NEUTRAL;
+        if (owner >= 0) planetCounts[owner]++;
+
+        if (sp) {
+          // Core
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(planetRot.get(pid) || 0);
+          ctx.globalAlpha = owner >= 0 ? 1.0 : 0.55;
+          ctx.drawImage(sp.tinted.planetCore[col], -pr, -pr, pr * 2, pr * 2);
+          ctx.restore();
+
+          // Rotating Halo Ring (exact anchor & ratio from libhaliteviz/src/planet.js)
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(owner >= 0 ? ringAngle + pid : pid);
+          ctx.globalAlpha = owner >= 0 ? 0.55 : 0.22;
+          const rw = 1.4 * (207 / 167) * 2 * pr;
+          const rh = rw;
+          const ax = (54 / 104) * rw;
+          const ay = (54 / 108) * rh;
+          ctx.drawImage(sp.tinted.planetRing[col], -ax, -ay, rw, rh);
+          ctx.restore();
+        }
+      }
+
+      // 3. Interpolate ship positions & build lookup for attacks/tractor beams
+      const interpShips = [];
+      const shipPos = new Map();
+      for (const s of fr.s) {
+        const [owner, sid, x0, y0, hp, dstat, vx, vy, pidDock = -1] = s;
+        shipCounts[owner] = (shipCounts[owner] || 0) + 1;
+
+        let x = x0;
+        let y = y0;
+        let ang = (vx !== 0 || vy !== 0) ? Math.atan2(vy, vx) : 0;
+        let speed = Math.hypot(vx, vy);
+
+        if (nextMap && nextMap.has(sid)) {
+          const ns = nextMap.get(sid);
+          const dx = ns[2] - x0;
+          const dy = ns[3] - y0;
+          x = x0 + frac * dx;
+          y = y0 + frac * dy;
+          const d = Math.hypot(dx, dy);
+          if (d > 0.05) {
+            ang = Math.atan2(dy, dx);
+            speed = Math.min(MAX_SPEED, d);
+          }
+        } else if (dstat === 0 && speed > 0.01) {
+          x = x0 + frac * vx;
+          y = y0 + frac * vy;
+        }
+
+        const sx = offX + x * scale;
+        const sy = offY + y * scale;
+        const rec = { owner, sid, sx, sy, hp, dstat, ang, speed, pidDock };
+        interpShips.push(rec);
+        shipPos.set(sid, rec);
+      }
+
+      // 4. Ship weapon auras + animated mining tractor beams + thruster exhaust plumes
+      const rWeapon = WEAPON_RADIUS * scale;
+      const shipSz = Math.max(7, 0.7 * rWeapon);
+
+      for (const sh of interpShips) {
+        const col = PLAYER_COLORS[sh.owner % PLAYER_COLORS.length];
+
+        // Weapon radius aura (libhaliteviz: alpha = 0.1 + 0.2 * hp / 255)
+        if (sp) {
+          ctx.save();
+          ctx.globalAlpha = 0.10 + 0.22 * (sh.hp / MAX_HP);
+          ctx.drawImage(sp.tinted.aura[col], sh.sx - rWeapon, sh.sy - rWeapon, rWeapon * 2, rWeapon * 2);
+          ctx.restore();
+        }
+
+        // Animated tractor beam when docked / docking / undocking
+        if (sh.dstat !== 0 && sh.pidDock >= 0 && planetsBase.has(sh.pidDock)) {
+          const pb = planetsBase.get(sh.pidDock);
+          const px = offX + pb.x * scale;
+          const py = offY + pb.y * scale;
+          const dx = px - sh.sx;
+          const dy = py - sh.sy;
+          const dist = Math.hypot(dx, dy);
+          const beamLen = Math.max(0, dist - pb.r * scale * 0.85);
+          if (beamLen > 2) {
+            ctx.save();
+            ctx.translate(sh.sx, sh.sy);
+            ctx.rotate(Math.atan2(dy, dx) - Math.PI / 2);
+            if (sp) {
+              const tIdx = Math.floor((tFloat * 8) % sp.tractor.n);
+              ctx.globalAlpha = sh.dstat === 2 ? 0.85 : 0.45;
+              ctx.drawImage(
+                sp.tractor.img,
+                tIdx * sp.tractor.w, 0, sp.tractor.w, sp.tractor.h,
+                -3, 0, 6, beamLen
+              );
+            } else {
+              ctx.strokeStyle = col;
+              ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, beamLen); ctx.stroke();
+            }
+            ctx.restore();
+          }
+        }
+
+        // Thruster exhaust flame when flying
+        if (sp && sh.dstat === 0 && sh.speed > 0.3) {
+          const velFactor = Math.min(1, sh.speed / MAX_SPEED);
+          const ew = Math.max(2.5, 0.28 * rWeapon);
+          const eh = Math.max(6, 0.55 * velFactor * (120 / 11) * ew);
+          ctx.save();
+          ctx.translate(sh.sx, sh.sy);
+          ctx.rotate(sh.ang + Math.PI / 2);
+          ctx.globalAlpha = 0.55 * velFactor;
+          ctx.drawImage(sp.trail, -ew / 2, 0, ew, eh);
+          ctx.restore();
+        }
+      }
+
+      // 5. Ship sprites
+      for (const sh of interpShips) {
+        const col = PLAYER_COLORS[sh.owner % PLAYER_COLORS.length];
+        ctx.save();
+        ctx.translate(sh.sx, sh.sy);
+        ctx.rotate(sh.ang + Math.PI / 2);
+        if (sp) {
+          const sw = shipSz;
+          const shh = shipSz * (16 / 26);
+          ctx.drawImage(sp.tinted.ship[col], -sw / 2, -shh / 2, sw, shh);
+        }
+        ctx.restore();
+      }
+
+      // 6. Battle laser attacks (animated ship-battle.png + glowing laser core)
+      for (const ev of fr.e) {
+        if (ev[0] === "a") {
+          const [, owner, sid, tgts] = ev;
+          const src = shipPos.get(sid);
+          if (!src) continue;
+          const col = PLAYER_COLORS[owner % PLAYER_COLORS.length];
+          for (const tid of tgts) {
+            const dst = shipPos.get(tid);
+            if (!dst) continue;
+            const dx = dst.sx - src.sx;
+            const dy = dst.sy - src.sy;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 1) continue;
+            ctx.save();
+            ctx.translate(src.sx, src.sy);
+            ctx.rotate(Math.atan2(dy, dx));
+            if (sp) {
+              const lIdx = Math.min(sp.laser.n - 1, Math.floor(frac * sp.laser.n));
+              const bh = Math.max(7, dist * 0.28);
+              ctx.globalCompositeOperation = "lighter";
+              ctx.drawImage(
+                sp.laser.img,
+                lIdx * sp.laser.w, 0, sp.laser.w, sp.laser.h,
+                0, -bh / 2, dist, bh
+              );
+            }
+            ctx.strokeStyle = col;
+            ctx.globalAlpha = 0.75;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(dist, 0); ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      // 7. Animated multi-frame explosions (both current frame & trailing glow from previous frame)
+      const drawExplosions = (frameEvents, progress) => {
+        if (!sp || progress < 0 || progress >= 1) return;
+        for (const ev of frameEvents) {
+          if (ev[0] !== "sx" && ev[0] !== "px" && ev[0] !== "x") continue;
+          const [kind, ex, ey, er] = ev;
+          const cx = offX + ex * scale;
+          const cy = offY + ey * scale;
+          const isPlanet = kind === "px" || er > 2.0;
+          const atlas = isPlanet ? sp.planetExp : sp.shipExp;
+          const fi = Math.min(atlas.n - 1, Math.floor(progress * atlas.n));
+          const sz = isPlanet ? Math.max(48, er * scale * 4.5) : Math.max(24, rWeapon * 2.2);
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.drawImage(atlas.img, fi * atlas.w, 0, atlas.w, atlas.h, cx - sz / 2, cy - sz / 2, sz, sz);
+          ctx.restore();
+        }
+      };
+      drawExplosions(fr.e, frac * 0.65);
+      if (fIdx > 0) drawExplosions(data.frames[fIdx - 1].e, 0.55 + frac * 0.45);
+
+      // 8. HUD update
+      hudEl.innerHTML = data.player_names.map((name, i) => {
+        const col = PLAYER_COLORS[i % PLAYER_COLORS.length];
+        return `<span class="hlt-p"><i style="background:${col}"></i><b>${name}</b><span>${shipCounts[i]} ships · ${planetCounts[i]}p</span></span>`;
+      }).join("");
+      scrub.value = String(fIdx);
+      turnEl.textContent = `${fIdx} / ${totalFrames - 1}`;
     }
 
-    // HUD
-    hudEl.innerHTML = data.player_names.map((name, i) => {
-      const col = PLAYER_COLORS[i % PLAYER_COLORS.length];
-      return `<span class="hlt-p"><i style="background:${col}"></i><b>${name}</b><span>${shipCounts[i]} ships · ${planetCounts[i]}p</span></span>`;
-    }).join("");
-    scrub.value = String(idx);
-    turnEl.textContent = `${idx} / ${data.frames.length - 1}`;
-  }
-
-  function loop(now) {
-    if (destroyed) return;
-    const fps = 6 * speeds[speedIdx];
-    if (playing && now - lastTick >= 1000 / fps) {
-      lastTick = now;
-      frameIdx = (frameIdx + 1) % data.frames.length;
-      drawFrame(frameIdx);
+    function loop(now) {
+      if (destroyed) return;
+      const dt = Math.min(0.1, (now - lastNow) / 1000);
+      lastNow = now;
+      if (playing && totalFrames > 1) {
+        const turnsPerSec = 5.0 * speeds[speedIdx];
+        simTime += dt * turnsPerSec;
+        if (simTime >= totalFrames - 1) simTime = 0.0;
+      }
+      draw(simTime, dt);
+      rafId = requestAnimationFrame(loop);
     }
+
+    playBtn.addEventListener("click", () => {
+      playing = !playing;
+      playBtn.textContent = playing ? "Pause" : "Play";
+    });
+    speedBtn.addEventListener("click", () => {
+      speedIdx = (speedIdx + 1) % speeds.length;
+      speedBtn.textContent = `${speeds[speedIdx]}×`;
+    });
+    scrub.addEventListener("input", () => {
+      simTime = Number(scrub.value);
+      draw(simTime, 0);
+    });
+    fsBtn.addEventListener("click", () => {
+      if (document.fullscreenElement === boxEl) document.exitFullscreen().catch(() => {});
+      else if (boxEl.requestFullscreen) boxEl.requestFullscreen().catch(() => {});
+    });
+
+    draw(0, 0);
     rafId = requestAnimationFrame(loop);
+
+    return () => {
+      destroyed = true;
+      cancelAnimationFrame(rafId);
+    };
   }
 
-  playBtn.addEventListener("click", () => {
-    playing = !playing;
-    playBtn.textContent = playing ? "Pause" : "Play";
-  });
-  speedBtn.addEventListener("click", () => {
-    speedIdx = (speedIdx + 1) % speeds.length;
-    speedBtn.textContent = `${speeds[speedIdx]}×`;
-  });
-  scrub.addEventListener("input", () => {
-    frameIdx = Number(scrub.value);
-    drawFrame(frameIdx);
-  });
-
-  drawFrame(0);
-  rafId = requestAnimationFrame(loop);
-
-  return () => {
-    destroyed = true;
-    cancelAnimationFrame(rafId);
-  };
-}
+  window.mountHaliteViewer = mountHaliteViewer;
+})();

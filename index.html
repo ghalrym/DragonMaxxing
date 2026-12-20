@@ -155,6 +155,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .hlt-p i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
 .hlt-p b { color: var(--text); font-weight: 500; }
 .hlt-canvas { width: 100%; height: auto; aspect-ratio: 3 / 2; display: block; background: #0b0c11; }
+.hlt-box:fullscreen { display: flex; flex-direction: column; justify-content: space-between; background: #06070c; }
+.hlt-box:fullscreen .hlt-canvas { max-height: calc(100vh - 96px); width: auto; max-width: 100%; margin: auto; }
 .hlt-controls {
   display: flex;
   align-items: center;
@@ -199,6 +201,180 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .hlt-rchip:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.25); }
 .hlt-rchip.on { color: var(--text); background: var(--surface-2); border-color: var(--accent); }
+
+/* Halite II full-width rankings + modal replay viewer */
+.board.board--single {
+  grid-template-columns: minmax(0, 920px);
+  justify-content: start;
+}
+.hlt-modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(6, 7, 11, 0.84);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.hlt-modal {
+  width: min(1320px, 96vw);
+  height: min(860px, 90vh);
+  background: #121319;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.hlt-mhead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #171820;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+.hlt-mswitch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  flex: 1;
+  min-width: 0;
+  scrollbar-width: thin;
+}
+.hlt-mbot {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font: 500 13px/1 var(--font);
+  color: var(--text-2);
+  white-space: nowrap;
+  flex: none;
+  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+.hlt-mbot .logo { width: 14px; height: 14px; }
+.hlt-mbot b { font: var(--t-meta); color: var(--text-3); }
+.hlt-mbot:hover { color: var(--text); background: rgba(255, 255, 255, 0.08); }
+.hlt-mbot.on { color: var(--text); background: var(--surface-2); border-color: var(--accent); }
+.hlt-mbot.on b { color: var(--accent); }
+.hlt-mclose {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 16px;
+  flex: none;
+}
+.hlt-mclose:hover { background: rgba(255, 255, 255, 0.12); color: var(--text); }
+.hlt-mbody {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+.hlt-mside {
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #14151c;
+}
+.hlt-mside-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 2px 4px 6px;
+  font: var(--t-meta);
+  color: var(--text-3);
+}
+.hlt-mgame {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+  width: 100%;
+  padding: 10px 11px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+.hlt-mgame:hover { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.14); }
+.hlt-mgame.on { background: var(--surface-2); border-color: var(--accent); }
+.hlt-mgame-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--t-meta);
+  color: var(--text-3);
+}
+.hlt-mrank {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-2);
+}
+.hlt-mrank.win { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+.hlt-mgame-opp {
+  font: 500 13.5px/1.3 var(--font);
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hlt-mgame-meta {
+  font: var(--t-meta);
+  color: var(--text-3);
+}
+.hlt-mstage {
+  padding: 16px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.hlt-mstage .hlt-canvas {
+  max-height: calc(90vh - 220px);
+  width: 100%;
+  object-fit: contain;
+}
+.hlt-mplayers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hlt-mpcard {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--surface);
+  font: var(--t-meta);
+  color: var(--text-2);
+}
+.hlt-mpcard b { color: var(--text); }
+.hlt-mpcard.win { border: 1px solid rgba(74, 222, 128, 0.35); }
+@media (max-width: 860px) {
+  .hlt-mbody { grid-template-columns: 1fr; grid-template-rows: 190px minmax(0, 1fr); }
+  .hlt-mside { border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+}
 
 /* song visual tile */
 .song-cover {
@@ -448,6 +624,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 <div class="page" id="app"></div>
 
+<script src="assets/halite2/data.js"></script>
+<script src="assets/halite2/sprites.js"></script>
+<script src="assets/halite2/viewer.js"></script>
 <script>
 // 1) 3D Dragon benchmark entries (all 20 models; renders embedded as base64 data URIs).
 const MODELS = [
@@ -965,47 +1144,25 @@ const SONGS = {
   }
 };
 
-// 3) Halite II Tournament entries (keyed by bot id; ranked by official TrueSkill mu - 3*sigma).
+// 3) Halite II Tournament entries (loaded live from assets/halite2/data.js).
 const HALITE2_EXTRA_BOTS = [
+  { id: "human-fakepsyho", name: "FakePsyho (#2 World)", lab: "human" },
+  { id: "andrew-2026", name: "Andrew (2026 Bot)", lab: "human" },
   { id: "human-areed2017", name: "Andrew (2017 Bot)", lab: "human" },
   { id: "starter-bot", name: "Halite II Starter Bot", lab: "halite" }
 ];
 
-const HALITE2 = {
-  "human-areed2017": {
-    "botName": "ML_V5",
-    "lang": "Python",
-    "rankScore": 17.15,
-    "mu": 33.48,
-    "sigma": 5.44,
-    "wins": 6,
-    "games": 6,
-    "winRate": 100.0,
-    "avgDmg": 997,
-    "replay": "assets/halite2/replays/match_01_2p_1329739352.json.gz",
-    "status": "scored",
-    "date": "2026-12-19"
-  },
-  "starter-bot": {
-    "botName": "Settler",
-    "lang": "Python",
-    "rankScore": 0.19,
-    "mu": 16.52,
-    "sigma": 5.44,
-    "wins": 0,
-    "games": 6,
-    "winRate": 0.0,
-    "avgDmg": 565,
-    "replay": "assets/halite2/replays/match_01_2p_1329739352.json.gz",
-    "status": "scored",
-    "date": "2026-12-19"
-  }
-};
+function getHaliteData() {
+  return window.HALITE2_DATA || { leaderboard: [], replays: [] };
+}
 
-const HALITE2_REPLAYS = [
-  { label: "Andrew vs Starter (2P)", file: "assets/halite2/replays/match_01_2p_1329739352.json.gz" },
-  { label: "Andrew vs Starter #2 (2P)", file: "assets/halite2/replays/match_02_2p_1132445344.json.gz" }
-];
+function botDisplayInfo(id) {
+  const extra = HALITE2_EXTRA_BOTS.find((b) => b.id === id);
+  if (extra) return extra;
+  const m = MODELS.find((x) => x.id === id);
+  if (m) return { id: m.id, name: m.name, lab: m.lab };
+  return { id, name: id, lab: "halite" };
+}
 
 const LOGOS = {
   openai: `<svg fill="currentColor" fill-rule="evenodd" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z"/></svg>`,
@@ -1078,25 +1235,25 @@ function songEntryFor(model) {
 }
 
 function haliteEntryFor(model) {
-  const h = HALITE2[model.id];
+  const hd = getHaliteData();
+  const h = (hd.leaderboard || []).find((x) => x.id === model.id);
   if (h) {
     return {
       id: model.id,
       name: model.name,
       lab: model.lab,
-      botName: h.botName,
-      lang: h.lang,
-      score: h.rankScore,
+      botName: h.bot_name,
+      lang: h.lang || "Python",
+      score: h.rank_score,
       mu: h.mu,
       sigma: h.sigma,
       wins: h.wins,
       games: h.games,
-      winRate: h.winRate,
-      avgDmg: h.avgDmg,
-      replay: h.replay || (HALITE2_REPLAYS[0] && HALITE2_REPLAYS[0].file) || null,
-      time: h.time || null,
-      status: h.status,
-      date: h.date
+      winRate: h.win_rate,
+      avgDmg: Math.round(h.avg_damage || 0),
+      time: null,
+      status: "scored",
+      date: (hd.updated_at || "").slice(0, 10)
     };
   }
   return {
@@ -1112,7 +1269,6 @@ function haliteEntryFor(model) {
     games: 0,
     winRate: null,
     avgDmg: null,
-    replay: null,
     time: null,
     status: "generate",
     date: null
@@ -1252,9 +1408,9 @@ function renderHome(tab = activeTab) {
         <button class="tab" role="tab" data-tab="halite2" aria-selected="${tab === "halite2"}">Halite II</button>
       </div>
     </div>
-    <main class="board">
+    <main class="board${tab === "halite2" ? " board--single" : ""}">
       <div class="rank" role="list" id="rank"></div>
-      <div class="pick" id="pick"></div>
+      ${tab === "halite2" ? "" : `<div class="pick" id="pick"></div>`}
     </main>
     ${boycottSectionHtml()}`;
   bindNav();
@@ -1357,7 +1513,7 @@ function renderHome(tab = activeTab) {
   }
 
   function show(row, force = false, autoPlay = false) {
-    if (!row) return;
+    if (!row || !pickEl) return;
     if (!force && (pinnedRow || isAudioPlaying())) return;
     if (pickEl._row === row) return;
     const prevAudio = pickEl.querySelector("audio");
@@ -1368,10 +1524,8 @@ function renderHome(tab = activeTab) {
     const isScored = row.status === "scored";
     const scoreClass = isLead ? " lead" : (!isScored ? (row.status === "unscored" ? " unscored" : (row.status === "regenerate" ? " regen" : " pending")) : "");
     const scoreText = isScored
-      ? `${tab === "overall" || tab === "halite2" ? row.score.toFixed(2) : fmtScore(row.score)}${tab === "overall" || tab === "halite2" ? "" : durTag(row.time)}`
+      ? `${tab === "overall" ? row.score.toFixed(2) : fmtScore(row.score)}${tab === "overall" ? "" : durTag(row.time)}`
       : `${statusLabel(row.status)}${durTag(row.time)}`;
-
-    if (stopHaliteViewer) { stopHaliteViewer(); stopHaliteViewer = null; }
 
     let mediaInner = "";
     let mediaClass = row.fit || "";
@@ -1390,48 +1544,6 @@ function renderHome(tab = activeTab) {
       } else {
         mediaInner = `<span class="empty">${row.status === "scored" ? "Failed to render" : "Needs to be generated"}</span>`;
       }
-    } else if (tab === "halite2") {
-      const statsPills = row.status === "scored"
-        ? `<div class="spec-row">
-            <span class="spec-pill">TrueSkill ${row.score.toFixed(2)} (μ ${row.mu.toFixed(1)} ±${row.sigma.toFixed(1)})</span>
-            <span class="spec-pill">${row.wins}/${row.games} W (${row.winRate.toFixed(0)}%)</span>
-            <span class="spec-pill">${row.lang}</span>
-            <span class="spec-pill">Avg dmg ${row.avgDmg}</span>
-          </div>`
-        : "";
-      const replayChips = HALITE2_REPLAYS.length
-        ? `<div class="hlt-replay-list">${HALITE2_REPLAYS.map((rp, idx) => `<button type="button" class="hlt-rchip${idx === 0 ? " on" : ""}" data-replay="${rp.file}">${rp.label}</button>`).join("")}</div>`
-        : "";
-      pickEl.innerHTML = `
-        <div class="pick-link" id="pick-link">
-          <div id="hlt-mount"></div>
-          ${replayChips}
-          <span class="who"><span class="logo">${LOGOS[row.lab] || ""}</span>${row.name}<span class="v${scoreClass}">${scoreText}</span></span>
-          ${statsPills}
-        </div>`;
-
-      const mountEl = pickEl.querySelector("#hlt-mount");
-      const loadReplay = (file) => {
-        if (stopHaliteViewer) { stopHaliteViewer(); stopHaliteViewer = null; }
-        import("./assets/halite2/viewer.js")
-          .then((m) => m.mountHaliteViewer(mountEl, file))
-          .then((stopFn) => { stopHaliteViewer = stopFn; })
-          .catch((err) => { mountEl.innerHTML = `<div class="hlt-loading">Viewer error (${err.message})</div>`; });
-      };
-      const initialReplay = row.replay || (HALITE2_REPLAYS[0] && HALITE2_REPLAYS[0].file);
-      if (initialReplay) loadReplay(initialReplay);
-      else mountEl.innerHTML = `<div class="hlt-loading">No replays yet</div>`;
-
-      const rchips = [...pickEl.querySelectorAll(".hlt-rchip")];
-      rchips.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          rchips.forEach((b) => b.classList.toggle("on", b === btn));
-          loadReplay(btn.dataset.replay);
-        });
-      });
-
-      rowEls.forEach((el) => el.classList.toggle("on", el.dataset.id === row.id));
-      return;
     } else if (tab === "overall") {
       mediaInner = row.img
         ? `<img src="${row.img}" alt="${row.dragon || row.name}">`
@@ -1464,6 +1576,21 @@ function renderHome(tab = activeTab) {
 
   rowEls.forEach((el) => {
     const row = all.find((m) => m.id === el.dataset.id);
+    if (tab === "halite2") {
+      if (row && row.status === "scored") {
+        el.addEventListener("click", (e) => {
+          e.preventDefault();
+          openHaliteModal(row.id);
+        });
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openHaliteModal(row.id);
+          }
+        });
+      }
+      return;
+    }
     el.addEventListener("mouseenter", () => {
       if (!pinnedRow && !isAudioPlaying()) show(row);
     });
@@ -1482,11 +1609,120 @@ function renderHome(tab = activeTab) {
       }
     });
   });
-  rankEl.addEventListener("mouseleave", () => {
-    if (!pinnedRow && !isAudioPlaying()) show(scored[0] || all[0]);
-  });
+  if (tab !== "halite2") {
+    rankEl.addEventListener("mouseleave", () => {
+      if (!pinnedRow && !isAudioPlaying()) show(scored[0] || all[0]);
+    });
+    show(scored[0] || all[0], true);
+  }
+}
 
-  show(scored[0] || all[0], true);
+function closeHaliteModal() {
+  if (stopHaliteViewer) { stopHaliteViewer(); stopHaliteViewer = null; }
+  const existing = document.getElementById("hlt-modal-bg");
+  if (existing) existing.remove();
+  document.removeEventListener("keydown", onHaliteModalKey);
+}
+
+function onHaliteModalKey(e) {
+  if (e.key === "Escape") closeHaliteModal();
+}
+
+function openHaliteModal(botId) {
+  closeHaliteModal();
+  const scored = haliteScored();
+  if (!scored.length) return;
+  const hd = getHaliteData();
+  const allReplays = hd.replays || [];
+
+  const bg = document.createElement("div");
+  bg.className = "hlt-modal-bg";
+  bg.id = "hlt-modal-bg";
+  bg.innerHTML = `
+    <div class="hlt-modal" role="dialog" aria-modal="true" aria-label="Halite II Replays">
+      <div class="hlt-mhead">
+        <div class="hlt-mswitch" id="hlt-mswitch"></div>
+        <button type="button" class="hlt-mclose" id="hlt-mclose" aria-label="Close">✕</button>
+      </div>
+      <div class="hlt-mbody">
+        <aside class="hlt-mside" id="hlt-mside"></aside>
+        <section class="hlt-mstage" id="hlt-mstage">
+          <div id="hlt-mount"></div>
+          <div class="hlt-mplayers" id="hlt-mplayers"></div>
+        </section>
+      </div>
+    </div>`;
+  document.body.appendChild(bg);
+
+  const switchEl = bg.querySelector("#hlt-mswitch");
+  const sideEl = bg.querySelector("#hlt-mside");
+  const mountEl = bg.querySelector("#hlt-mount");
+  const playersEl = bg.querySelector("#hlt-mplayers");
+
+  bg.querySelector("#hlt-mclose").addEventListener("click", closeHaliteModal);
+  bg.addEventListener("click", (e) => { if (e.target === bg) closeHaliteModal(); });
+  document.addEventListener("keydown", onHaliteModalKey);
+
+  function selectMatch(match) {
+    if (stopHaliteViewer) { stopHaliteViewer(); stopHaliteViewer = null; }
+    if (!match) {
+      mountEl.innerHTML = `<div class="hlt-loading">No recorded games for this bot yet.</div>`;
+      playersEl.innerHTML = "";
+      return;
+    }
+    sideEl.querySelectorAll(".hlt-mgame").forEach((el) => el.classList.toggle("on", el.dataset.mid === match.id));
+    if (typeof window.mountHaliteViewer === "function") {
+      window.mountHaliteViewer(mountEl, match.file)
+        .then((stopFn) => { stopHaliteViewer = stopFn; })
+        .catch((err) => { mountEl.innerHTML = `<div class="hlt-loading">Viewer error (${err.message})</div>`; });
+    }
+    const sortedPlayers = [...match.players].sort((a, b) => a.rank - b.rank);
+    playersEl.innerHTML = sortedPlayers.map((p) => {
+      const info = botDisplayInfo(p.bot_id);
+      return `<span class="hlt-mpcard${p.rank === 1 ? " win" : ""}"><b>#${p.rank} ${info.name}</b><span>${p.bot_name} · ${p.ships_produced} ships · ${p.damage} dmg</span></span>`;
+    }).join("");
+  }
+
+  function selectBot(activeBotId) {
+    const bot = scored.find((b) => b.id === activeBotId) || scored[0];
+    switchEl.innerHTML = scored.map((b) => `
+      <button type="button" class="hlt-mbot${b.id === bot.id ? " on" : ""}" data-bid="${b.id}">
+        <span class="logo">${LOGOS[b.lab] || ""}</span>
+        <span>${b.name}</span>
+        <b>${b.score.toFixed(2)}</b>
+      </button>`).join("");
+    switchEl.querySelectorAll(".hlt-mbot").forEach((btn) => {
+      btn.addEventListener("click", () => selectBot(btn.dataset.bid));
+    });
+
+    const botGames = allReplays.filter((m) => m.players.some((p) => p.bot_id === bot.id));
+    sideEl.innerHTML = `
+      <div class="hlt-mside-head">
+        <span>${bot.botName || bot.name} · ${bot.wins}/${bot.games}W (${Math.round(bot.winRate)}%)</span>
+        <span>${botGames.length} games</span>
+      </div>
+      ${botGames.map((m) => {
+        const me = m.players.find((p) => p.bot_id === bot.id);
+        const opps = m.players.filter((p) => p.bot_id !== bot.id).map((p) => botDisplayInfo(p.bot_id).name);
+        return `<button type="button" class="hlt-mgame" data-mid="${m.id}">
+          <span class="hlt-mgame-top">
+            <span class="hlt-mrank${me.rank === 1 ? " win" : ""}">#${me.rank}</span>
+            <span>${m.num_players}P · ${m.dims[0]}×${m.dims[1]} · ${m.turns}t</span>
+          </span>
+          <span class="hlt-mgame-opp">vs ${opps.join(", ")}</span>
+          <span class="hlt-mgame-meta">${me.ships_produced} ships · ${me.damage} dmg</span>
+        </button>`;
+      }).join("")}`;
+
+    sideEl.querySelectorAll(".hlt-mgame").forEach((btn) => {
+      const m = botGames.find((x) => x.id === btn.dataset.mid);
+      btn.addEventListener("click", () => selectMatch(m));
+    });
+
+    selectMatch(botGames[0] || null);
+  }
+
+  selectBot(botId);
 }
 
 function renderDetail(id, mode = "dragon") {
