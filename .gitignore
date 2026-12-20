@@ -4,6 +4,16 @@ datasets/
 curate-ai-e1.html
 curate-ai-e1-data.js
 runs/ai-gen/
+runs/ai-gen-v2/
+
+# Halite II upstream clone, compiled engine binary, and raw replay logs
+halite2/Halite-II/
+halite2/halite
+halite2/kit/
+halite2/test_replays/
+halite2/replays/
+runs/halite2/**/*.log
+runs/halite2/**/*.hlt
 
 # Python virtual environments & caches
 .venv*/

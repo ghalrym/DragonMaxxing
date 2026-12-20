@@ -1,0 +1,102 @@
+{
+  "updated_at": "2026-12-19 22:12:15",
+  "total_matches": 6,
+  "leaderboard": [
+    {
+      "id": "human-areed2017",
+      "bot_name": "ML_V5",
+      "rank_score": 17.15,
+      "mu": 33.48,
+      "sigma": 5.44,
+      "games": 6,
+      "wins": 6,
+      "win_rate": 100.0,
+      "games_2p": 6,
+      "wins_2p": 6,
+      "games_4p": 0,
+      "wins_4p": 0,
+      "avg_rank": 1.0,
+      "avg_ships": 42.0,
+      "avg_damage": 997.2,
+      "errors": 0
+    },
+    {
+      "id": "starter-bot",
+      "bot_name": "Settler",
+      "rank_score": 0.19,
+      "mu": 16.52,
+      "sigma": 5.44,
+      "games": 6,
+      "wins": 0,
+      "win_rate": 0.0,
+      "games_2p": 6,
+      "wins_2p": 0,
+      "games_4p": 0,
+      "wins_4p": 0,
+      "avg_rank": 2.0,
+      "avg_ships": 3.0,
+      "avg_damage": 565.2,
+      "errors": 0
+    }
+  ],
+  "replays": [
+    {
+      "file": "assets/halite2/replays/match_01_2p_1329739352.json.gz",
+      "size_kb": 21.3,
+      "num_players": 2,
+      "dims": [
+        360,
+        240
+      ],
+      "seed": 1329739352,
+      "winner": "human-areed2017",
+      "players": [
+        {
+          "bot_id": "starter-bot",
+          "bot_name": "Settler",
+          "rank": 2,
+          "last_frame": 158,
+          "ships_produced": 8,
+          "damage": 2239
+        },
+        {
+          "bot_id": "human-areed2017",
+          "bot_name": "ML_V5",
+          "rank": 1,
+          "last_frame": 159,
+          "ships_produced": 142,
+          "damage": 2847
+        }
+      ]
+    },
+    {
+      "file": "assets/halite2/replays/match_02_2p_1132445344.json.gz",
+      "size_kb": 3.3,
+      "num_players": 2,
+      "dims": [
+        360,
+        240
+      ],
+      "seed": 1132445344,
+      "winner": "human-areed2017",
+      "players": [
+        {
+          "bot_id": "human-areed2017",
+          "bot_name": "ML_V5",
+          "rank": 1,
+          "last_frame": 65,
+          "ships_produced": 26,
+          "damage": 832
+        },
+        {
+          "bot_id": "starter-bot",
+          "bot_name": "Settler",
+          "rank": 2,
+          "last_frame": 64,
+          "ships_produced": 2,
+          "damage": 768
+        }
+      ]
+    }
+  ]
+}

@@ -134,144 +134,71 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .pick-action:hover { color: var(--accent); }
 
-/* ---------- live browser image generator playground ---------- */
-.playground {
-  margin-top: var(--s7);
-  padding: var(--s5);
-  border-radius: 12px;
-  background: var(--surface);
+/* ---------- Halite II live canvas replay viewer ---------- */
+.hlt-box {
+  background: #0b0c11;
+  border-radius: var(--r-media);
+  overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: var(--media-shadow);
 }
-.pg-head {
+.hlt-hud {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--s4);
   flex-wrap: wrap;
-  margin-bottom: var(--s4);
-}
-.pg-title { font: 600 20px/1.2 var(--font); letter-spacing: -0.02em; }
-.pg-sub { margin-top: 6px; font: 400 14px/1.45 var(--font); color: var(--text-2); max-width: 560px; }
-.pg-badge {
+  gap: 8px 14px;
+  padding: 10px 12px;
+  background: #14151c;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   font: var(--t-meta);
-  color: var(--text-2);
+}
+.hlt-p { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); }
+.hlt-p i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.hlt-p b { color: var(--text); font-weight: 500; }
+.hlt-canvas { width: 100%; height: auto; aspect-ratio: 3 / 2; display: block; background: #0b0c11; }
+.hlt-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #14151c;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.hlt-btn {
+  padding: 4px 10px;
+  border-radius: 5px;
   background: var(--surface-2);
-  padding: 5px 10px;
-  border-radius: 6px;
+  color: var(--text);
+  font: var(--t-meta);
   white-space: nowrap;
 }
-.pg-body {
+.hlt-btn:hover { background: var(--accent); color: #fff; }
+.hlt-scrub { flex: 1; accent-color: var(--accent); }
+.hlt-turn { font: var(--t-meta); color: var(--text-3); min-width: 64px; text-align: right; }
+.hlt-loading {
+  aspect-ratio: 3 / 2;
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  gap: var(--s5);
-  align-items: start;
-}
-.pg-stage { display: flex; flex-direction: column; gap: 10px; }
-.pg-canvas {
-  width: 280px;
-  height: 280px;
-  border-radius: 8px;
-  background: #0e0e12;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  image-rendering: pixelated;
-  display: block;
-}
-.pg-progress {
-  height: 4px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.08);
-  overflow: hidden;
-}
-.pg-progress i {
-  display: block;
-  height: 100%;
-  width: 0%;
-  background: var(--accent);
-  transition: width 120ms linear;
-}
-.pg-status-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px;
-}
-.pg-status { font: var(--t-meta); color: var(--text-2); }
-.pg-dl { font: var(--t-meta); color: var(--accent); white-space: nowrap; }
-.pg-dl:hover { text-decoration: underline; }
-.pg-controls { display: flex; flex-direction: column; gap: 14px; }
-.pg-presets { display: flex; flex-wrap: wrap; gap: 6px; }
-.pg-chip {
-  font: 500 12.5px/1 var(--font);
-  color: var(--text-2);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 7px 11px;
-  border-radius: 999px;
-  transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
-}
-.pg-chip:hover { color: var(--text); background: rgba(255, 255, 255, 0.09); }
-.pg-chip.on { color: var(--text); background: var(--surface-2); border-color: var(--accent); }
-.pg-field { display: flex; flex-direction: column; gap: 6px; }
-.pg-label {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px;
+  place-items: center;
+  background: var(--surface);
+  border-radius: var(--r-media);
   font: var(--t-meta);
   color: var(--text-3);
 }
-.pg-label b { color: var(--text); font-weight: 500; }
-.pg-label em { font-style: normal; color: #60a5fa; }
-.pg-label em.custom { color: var(--warn); }
-.pg-field textarea,
-.pg-field input[type="number"] {
-  width: 100%;
-  background: #131318;
-  color: var(--text);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 7px;
-  padding: 9px 11px;
-  font: 400 14px/1.45 var(--font);
-  resize: vertical;
+.hlt-replay-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
 }
-.pg-field textarea:focus,
-.pg-field input[type="number"]:focus { outline: none; border-color: var(--accent); }
-.pg-field input[type="range"] { width: 100%; accent-color: var(--accent); margin-top: 6px; }
-.pg-grid {
-  display: grid;
-  grid-template-columns: 150px 1fr 1fr;
-  gap: 14px;
-  align-items: start;
+.hlt-rchip {
+  font: var(--t-meta);
+  color: var(--text-2);
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 5px 9px;
+  border-radius: 6px;
 }
-.pg-seed-wrap { display: flex; gap: 6px; }
-.pg-seed-wrap button {
-  padding: 0 10px;
-  border-radius: 7px;
-  background: #131318;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 14px;
-}
-.pg-seed-wrap button:hover { border-color: var(--accent); }
-.pg-actions { display: flex; gap: 10px; align-items: center; }
-.pg-run {
-  padding: 11px 22px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: #ffffff;
-  font: 600 14px/1 var(--font);
-  letter-spacing: -0.01em;
-  transition: opacity var(--t-fast);
-}
-.pg-run:hover { opacity: 0.9; }
-.pg-run:disabled { opacity: 0.5; cursor: wait; }
-.pg-run.stop { background: #3b3b46; }
-.pg-loading { font: var(--t-meta); color: var(--text-3); }
-
-@media (max-width: 820px) {
-  .pg-body { grid-template-columns: 1fr; }
-  .pg-canvas { width: 256px; height: 256px; }
-  .pg-grid { grid-template-columns: 1fr; }
-}
+.hlt-rchip:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.25); }
+.hlt-rchip.on { color: var(--text); background: var(--surface-2); border-color: var(--accent); }
 
 /* song visual tile */
 .song-cover {
@@ -1038,8 +965,47 @@ const SONGS = {
   }
 };
 
-// 3) Tiny Image Generator benchmark entries (keyed by model.id).
-const IMAGE_GENS = {};
+// 3) Halite II Tournament entries (keyed by bot id; ranked by official TrueSkill mu - 3*sigma).
+const HALITE2_EXTRA_BOTS = [
+  { id: "human-areed2017", name: "Andrew (2017 Bot)", lab: "human" },
+  { id: "starter-bot", name: "Halite II Starter Bot", lab: "halite" }
+];
+
+const HALITE2 = {
+  "human-areed2017": {
+    "botName": "ML_V5",
+    "lang": "Python",
+    "rankScore": 17.15,
+    "mu": 33.48,
+    "sigma": 5.44,
+    "wins": 6,
+    "games": 6,
+    "winRate": 100.0,
+    "avgDmg": 997,
+    "replay": "assets/halite2/replays/match_01_2p_1329739352.json.gz",
+    "status": "scored",
+    "date": "2026-12-19"
+  },
+  "starter-bot": {
+    "botName": "Settler",
+    "lang": "Python",
+    "rankScore": 0.19,
+    "mu": 16.52,
+    "sigma": 5.44,
+    "wins": 0,
+    "games": 6,
+    "winRate": 0.0,
+    "avgDmg": 565,
+    "replay": "assets/halite2/replays/match_01_2p_1329739352.json.gz",
+    "status": "scored",
+    "date": "2026-12-19"
+  }
+};
+
+const HALITE2_REPLAYS = [
+  { label: "Andrew vs Starter (2P)", file: "assets/halite2/replays/match_01_2p_1329739352.json.gz" },
+  { label: "Andrew vs Starter #2 (2P)", file: "assets/halite2/replays/match_02_2p_1132445344.json.gz" }
+];
 
 const LOGOS = {
   openai: `<svg fill="currentColor" fill-rule="evenodd" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z"/></svg>`,
@@ -1052,11 +1018,14 @@ const LOGOS = {
   zhipu: `<svg fill="currentColor" fill-rule="evenodd" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.671 5.365a1.697 1.697 0 011.099 2.132l-.071.172c-.08.18-.139.37-.139.592-.035.71.47 1.279 1.186 1.314h.366c1.309.053 2.338 1.173 2.286 2.523-.052 1.332-1.152 2.38-2.478 2.327h-.174c-.715.018-1.274.64-1.239 1.368 0 .124.018.23.053.337.209.373.54.658.96.8.75.23 1.517-.125 1.9-.782l.018-.035c.402-.64 1.17-.96 1.92-.711.854.284 1.378 1.226 1.099 2.167a1.661 1.661 0 01-2.077 1.102 1.711 1.711 0 01-.907-.711l-.017-.035c-.2-.323-.463-.58-.851-.711a1.646 1.646 0 00-2.01.728 1.66 1.66 0 01-1.065.764 1.677 1.677 0 01-1.989-1.279c-.209-.906.332-1.83 1.257-2.043h.314c.68-.071 1.151-.622 1.116-1.333a1.307 1.307 0 00-.227-.693 2.515 2.515 0 01-.366-1.403c0-.43.13-.86.366-1.208.14-.195.21-.444.227-.693.018-.71-.506-1.261-1.186-1.332l-.419-.107a1.7 1.7 0 01-1.047-2.114 1.68 1.68 0 012.094-1.101zM12 2a10 10 0 100 20 10 10 0 000-20zm0 1.8a8.2 8.2 0 110 16.4 8.2 8.2 0 010-16.4z"/></svg>`,
   mistral: `<svg fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 3h4v4H2V3zm16 0h4v4h-4V3zM2 7h8v4H2V7zm12 0h8v4h-8V7zM2 11h20v4H2v-4zM2 15h4v4H2v-4zm8 0h4v4h-4v-4zm8 0h4v4h-4v-4zM2 19h8v2H2v-2zm12 0h8v2h-8v-2z"/></svg>`,
   strata: `<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`,
-  meta: `<svg fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M6.915 4.03c-1.968 0-3.683 1.28-4.871 3.113C.704 9.208 0 11.883 0 14.449c0 .706.07 1.369.21 1.973a6.624 6.624 0 0 0 .265.86 5.297 5.297 0 0 0 .371.761c.696 1.159 1.818 1.927 3.593 1.927 1.497 0 2.633-.671 3.965-2.444.76-1.012 1.144-1.626 2.663-4.32l.756-1.339.186-.325c.061.1.121.196.183.3l2.152 3.595c.724 1.21 1.665 2.556 2.47 3.314 1.046.987 1.992 1.22 3.06 1.22 1.075 0 1.876-.355 2.455-.843a3.743 3.743 0 0 0 .81-.973c.542-.939.861-2.127.861-3.745 0-2.72-.681-5.357-2.084-7.45-1.282-1.912-2.957-2.93-4.716-2.93-1.047 0-2.088.467-3.053 1.308-.652.57-1.257 1.29-1.82 2.05-.69-.875-1.335-1.547-1.958-2.056-1.182-.966-2.315-1.303-3.454-1.303zm10.16 2.053c1.147 0 2.188.758 2.992 1.999 1.132 1.748 1.647 4.195 1.647 6.4 0 1.548-.368 2.9-1.839 2.9-.58 0-1.027-.23-1.664-1.004-.496-.601-1.343-1.878-2.832-4.358l-.617-1.028a44.908 44.908 0 0 0-1.255-1.98c.07-.109.141-.224.211-.327 1.12-1.667 2.118-2.602 3.358-2.602zm-10.201.553c1.265 0 2.058.791 2.675 1.446.307.327.737.871 1.234 1.579l-1.02 1.566c-.757 1.163-1.882 3.017-2.837 4.338-1.191 1.649-1.81 1.817-2.486 1.817-.524 0-1.038-.237-1.383-.794-.263-.426-.464-1.13-.464-2.046 0-2.221.63-4.535 1.66-6.088.454-.687.964-1.226 1.533-1.533a2.264 2.264 0 0 1 1.088-.285z"/></svg>`
+  meta: `<svg fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M6.915 4.03c-1.968 0-3.683 1.28-4.871 3.113C.704 9.208 0 11.883 0 14.449c0 .706.07 1.369.21 1.973a6.624 6.624 0 0 0 .265.86 5.297 5.297 0 0 0 .371.761c.696 1.159 1.818 1.927 3.593 1.927 1.497 0 2.633-.671 3.965-2.444.76-1.012 1.144-1.626 2.663-4.32l.756-1.339.186-.325c.061.1.121.196.183.3l2.152 3.595c.724 1.21 1.665 2.556 2.47 3.314 1.046.987 1.992 1.22 3.06 1.22 1.075 0 1.876-.355 2.455-.843a3.743 3.743 0 0 0 .81-.973c.542-.939.861-2.127.861-3.745 0-2.72-.681-5.357-2.084-7.45-1.282-1.912-2.957-2.93-4.716-2.93-1.047 0-2.088.467-3.053 1.308-.652.57-1.257 1.29-1.82 2.05-.69-.875-1.335-1.547-1.958-2.056-1.182-.966-2.315-1.303-3.454-1.303zm10.16 2.053c1.147 0 2.188.758 2.992 1.999 1.132 1.748 1.647 4.195 1.647 6.4 0 1.548-.368 2.9-1.839 2.9-.58 0-1.027-.23-1.664-1.004-.496-.601-1.343-1.878-2.832-4.358l-.617-1.028a44.908 44.908 0 0 0-1.255-1.98c.07-.109.141-.224.211-.327 1.12-1.667 2.118-2.602 3.358-2.602zm-10.201.553c1.265 0 2.058.791 2.675 1.446.307.327.737.871 1.234 1.579l-1.02 1.566c-.757 1.163-1.882 3.017-2.837 4.338-1.191 1.649-1.81 1.817-2.486 1.817-.524 0-1.038-.237-1.383-.794-.263-.426-.464-1.13-.464-2.046 0-2.221.63-4.535 1.66-6.088.454-.687.964-1.226 1.533-1.533a2.264 2.264 0 0 1 1.088-.285z"/></svg>`,
+  human: `<svg fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="7.5" r="4.2"/><path d="M4 20.5c0-4.1 3.6-6.5 8-6.5s8 2.4 8 6.5v.5H4v-.5z"/></svg>`,
+  halite: `<svg fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7"/></svg>`
 };
 
 const root = document.getElementById("app");
-let activeTab = "dragon"; // "overall" | "dragon" | "song" | "imagegen"
+let activeTab = "dragon"; // "overall" | "dragon" | "song" | "halite2"
+let stopHaliteViewer = null;
 
 const fmtDate = (d) => d ? new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
 const ordinal = (n) => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
@@ -1108,55 +1077,53 @@ function songEntryFor(model) {
   };
 }
 
-function imageGenEntryFor(model) {
-  const g = IMAGE_GENS[model.id];
-  if (g) {
+function haliteEntryFor(model) {
+  const h = HALITE2[model.id];
+  if (h) {
     return {
       id: model.id,
       name: model.name,
       lab: model.lab,
-      title: g.title,
-      img: g.img,
-      web: g.web || null,
-      params: g.params,
-      size: g.size,
-      speed: g.speed,
-      curation: g.curation,
-      score: g.score,
-      subscores: g.subscores || null,
-      time: g.time,
-      status: g.status,
-      date: g.date,
-      summary: g.summary
+      botName: h.botName,
+      lang: h.lang,
+      score: h.rankScore,
+      mu: h.mu,
+      sigma: h.sigma,
+      wins: h.wins,
+      games: h.games,
+      winRate: h.winRate,
+      avgDmg: h.avgDmg,
+      replay: h.replay || (HALITE2_REPLAYS[0] && HALITE2_REPLAYS[0].file) || null,
+      time: h.time || null,
+      status: h.status,
+      date: h.date
     };
   }
   return {
     id: model.id,
     name: model.name,
     lab: model.lab,
-    title: null,
-    img: null,
-    web: null,
-    params: null,
-    size: null,
-    speed: null,
-    curation: null,
+    botName: null,
+    lang: null,
     score: null,
-    subscores: null,
+    mu: null,
+    sigma: null,
+    wins: 0,
+    games: 0,
+    winRate: null,
+    avgDmg: null,
+    replay: null,
     time: null,
     status: "generate",
-    date: null,
-    summary: "Needs to be generated."
+    date: null
   };
 }
 
 function overallEntryFor(model) {
   const s = SONGS[model.id];
-  const g = IMAGE_GENS[model.id];
   const tests = [];
   if (model.status === "scored") tests.push({ label: "Dragon", score: model.score });
   if (s && s.status === "scored") tests.push({ label: "Song", score: s.score });
-  if (g && g.status === "scored") tests.push({ label: "Image Gen", score: g.score });
   const total = 2;
   const avg = tests.length ? tests.reduce((acc, t) => acc + t.score, 0) / tests.length : null;
   const breakdown = tests.map((t) => `${t.label} ${fmtScore(t.score)}`).join(" · ");
@@ -1168,7 +1135,6 @@ function overallEntryFor(model) {
     fit: model.fit || "",
     dragon: model.dragon,
     song: s || null,
-    imageGen: g || null,
     count: tests.length,
     total,
     score: avg,
@@ -1191,10 +1157,10 @@ const songScored = () => songAll().filter((m) => m.status === "scored").sort((a,
 const songUnscored = () => songAll().filter((m) => m.status === "unscored");
 const songPending = () => songAll().filter((m) => m.status === "regenerate" || m.status === "generate");
 
-const imageGenAll = () => activeModels().map(imageGenEntryFor);
-const imageGenScored = () => imageGenAll().filter((m) => m.status === "scored").sort((a, b) => b.score - a.score);
-const imageGenUnscored = () => imageGenAll().filter((m) => m.status === "unscored");
-const imageGenPending = () => imageGenAll().filter((m) => m.status === "regenerate" || m.status === "generate");
+const haliteAll = () => [...HALITE2_EXTRA_BOTS, ...activeModels()].map(haliteEntryFor);
+const haliteScored = () => haliteAll().filter((m) => m.status === "scored").sort((a, b) => b.score - a.score);
+const haliteUnscored = () => haliteAll().filter((m) => m.status === "unscored");
+const halitePending = () => haliteAll().filter((m) => m.status === "regenerate" || m.status === "generate");
 
 const overallScored = () => activeModels().map(overallEntryFor).filter((m) => m.status === "scored").sort((a, b) => b.score - a.score);
 
@@ -1250,6 +1216,7 @@ function specPillsHtml(row) {
 }
 
 function renderHome(tab = activeTab) {
+  if (stopHaliteViewer) { stopHaliteViewer(); stopHaliteViewer = null; }
   activeTab = tab;
 
   let scored = [];
@@ -1264,10 +1231,10 @@ function renderHome(tab = activeTab) {
     scored = songScored();
     unscored = songUnscored();
     pending = songPending();
-  } else if (tab === "imagegen") {
-    scored = imageGenScored();
-    unscored = imageGenUnscored();
-    pending = imageGenPending();
+  } else if (tab === "halite2") {
+    scored = haliteScored();
+    unscored = haliteUnscored();
+    pending = halitePending();
   } else {
     scored = overallScored();
   }
@@ -1282,7 +1249,7 @@ function renderHome(tab = activeTab) {
         <button class="tab" role="tab" data-tab="overall" aria-selected="${tab === "overall"}">Overall</button>
         <button class="tab" role="tab" data-tab="dragon" aria-selected="${tab === "dragon"}">3D Dragon</button>
         <button class="tab" role="tab" data-tab="song" aria-selected="${tab === "song"}">30s Song</button>
-        <button class="tab" role="tab" data-tab="imagegen" aria-selected="${tab === "imagegen"}">Image Generator</button>
+        <button class="tab" role="tab" data-tab="halite2" aria-selected="${tab === "halite2"}">Halite II</button>
       </div>
     </div>
     <main class="board">
@@ -1302,12 +1269,29 @@ function renderHome(tab = activeTab) {
   const rankEl = document.getElementById("rank");
   const pickEl = document.getElementById("pick");
 
+  const maxHalite = tab === "halite2" && scored.length ? Math.max(...scored.map((r) => r.score), 1) : 10;
+  const minHalite = tab === "halite2" && scored.length ? Math.min(...scored.map((r) => r.score), 0) : 0;
+
+  function barPct(row) {
+    if (tab === "halite2") {
+      const span = Math.max(1, maxHalite - minHalite);
+      return Math.max(4, Math.min(100, ((row.score - minHalite) / span) * 100));
+    }
+    return row.score * 10;
+  }
+
   function thumbHtml(row, isLead) {
     if (tab === "song") {
       if (row.audio) {
         return `<span class="thumb"><span class="song-dot"><span>♪</span><span>${row.duration || ""}</span></span></span>`;
       }
       return `<span class="thumb"><span class="empty-dot">${row.status === "scored" ? "DNF" : "TODO"}</span></span>`;
+    }
+    if (tab === "halite2") {
+      if (row.status === "scored") {
+        return `<span class="thumb"><span class="song-dot"><span>◆</span><span>${Math.round(row.winRate)}%</span></span></span>`;
+      }
+      return `<span class="thumb"><span class="empty-dot">TODO</span></span>`;
     }
     if (row.img) {
       return `<span class="thumb ${row.fit || ""}"><img src="${row.img}" alt="${row.dragon || row.name}"></span>`;
@@ -1318,7 +1302,7 @@ function renderHome(tab = activeTab) {
   function noteText(row) {
     if (tab === "overall") return `${row.count} of ${row.total}`;
     if (tab === "song") return row.title || "Needs to be generated";
-    if (tab === "imagegen") return row.title || "Needs to be generated";
+    if (tab === "halite2") return row.botName ? `${row.botName} · ${row.lang} · ${row.wins}/${row.games}W` : "Needs bot";
     return row.dragon || (row.status === "regenerate" ? "Needs to be regenerated" : "Needs to be generated");
   }
 
@@ -1327,9 +1311,9 @@ function renderHome(tab = activeTab) {
       ${thumbHtml(row, i === 0)}
       <span class="mid">
         <span class="who"><span class="logo">${LOGOS[row.lab] || ""}</span>${row.name}<span class="note">${noteText(row)}</span></span>
-        <span class="track"><i style="width:${row.score * 10}%;--i:${i}"></i></span>
+        <span class="track"><i style="width:${barPct(row)}%;--i:${i}"></i></span>
       </span>
-      <span class="v">${tab === "overall" ? row.score.toFixed(2) : fmtScore(row.score)}${tab === "overall" ? "" : durTag(row.time)}</span>
+      <span class="v">${tab === "overall" || tab === "halite2" ? row.score.toFixed(2) : fmtScore(row.score)}${tab === "overall" || tab === "halite2" ? "" : durTag(row.time)}</span>
     </a>`).join("");
 
   const unscoredHtml = unscored.length ? `
@@ -1384,8 +1368,10 @@ function renderHome(tab = activeTab) {
     const isScored = row.status === "scored";
     const scoreClass = isLead ? " lead" : (!isScored ? (row.status === "unscored" ? " unscored" : (row.status === "regenerate" ? " regen" : " pending")) : "");
     const scoreText = isScored
-      ? `${tab === "overall" ? row.score.toFixed(2) : fmtScore(row.score)}${tab === "overall" ? "" : durTag(row.time)}`
+      ? `${tab === "overall" || tab === "halite2" ? row.score.toFixed(2) : fmtScore(row.score)}${tab === "overall" || tab === "halite2" ? "" : durTag(row.time)}`
       : `${statusLabel(row.status)}${durTag(row.time)}`;
+
+    if (stopHaliteViewer) { stopHaliteViewer(); stopHaliteViewer = null; }
 
     let mediaInner = "";
     let mediaClass = row.fit || "";
@@ -1404,14 +1390,48 @@ function renderHome(tab = activeTab) {
       } else {
         mediaInner = `<span class="empty">${row.status === "scored" ? "Failed to render" : "Needs to be generated"}</span>`;
       }
-    } else if (tab === "imagegen") {
-      if (row.img) {
-        mediaClass = "img-grid";
-        mediaInner = `<img src="${row.img}" alt="${row.name} — 12 held-out prompts">`;
-        extraBlock = `${specPillsHtml(row)}<a class="pick-action" data-pick-detail="${row.id}">${row.web ? "Try in browser →" : "Full eval grid →"}</a>`;
-      } else {
-        mediaInner = `<span class="empty">Needs to be generated</span>`;
-      }
+    } else if (tab === "halite2") {
+      const statsPills = row.status === "scored"
+        ? `<div class="spec-row">
+            <span class="spec-pill">TrueSkill ${row.score.toFixed(2)} (μ ${row.mu.toFixed(1)} ±${row.sigma.toFixed(1)})</span>
+            <span class="spec-pill">${row.wins}/${row.games} W (${row.winRate.toFixed(0)}%)</span>
+            <span class="spec-pill">${row.lang}</span>
+            <span class="spec-pill">Avg dmg ${row.avgDmg}</span>
+          </div>`
+        : "";
+      const replayChips = HALITE2_REPLAYS.length
+        ? `<div class="hlt-replay-list">${HALITE2_REPLAYS.map((rp, idx) => `<button type="button" class="hlt-rchip${idx === 0 ? " on" : ""}" data-replay="${rp.file}">${rp.label}</button>`).join("")}</div>`
+        : "";
+      pickEl.innerHTML = `
+        <div class="pick-link" id="pick-link">
+          <div id="hlt-mount"></div>
+          ${replayChips}
+          <span class="who"><span class="logo">${LOGOS[row.lab] || ""}</span>${row.name}<span class="v${scoreClass}">${scoreText}</span></span>
+          ${statsPills}
+        </div>`;
+
+      const mountEl = pickEl.querySelector("#hlt-mount");
+      const loadReplay = (file) => {
+        if (stopHaliteViewer) { stopHaliteViewer(); stopHaliteViewer = null; }
+        import("./assets/halite2/viewer.js")
+          .then((m) => m.mountHaliteViewer(mountEl, file))
+          .then((stopFn) => { stopHaliteViewer = stopFn; })
+          .catch((err) => { mountEl.innerHTML = `<div class="hlt-loading">Viewer error (${err.message})</div>`; });
+      };
+      const initialReplay = row.replay || (HALITE2_REPLAYS[0] && HALITE2_REPLAYS[0].file);
+      if (initialReplay) loadReplay(initialReplay);
+      else mountEl.innerHTML = `<div class="hlt-loading">No replays yet</div>`;
+
+      const rchips = [...pickEl.querySelectorAll(".hlt-rchip")];
+      rchips.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          rchips.forEach((b) => b.classList.toggle("on", b === btn));
+          loadReplay(btn.dataset.replay);
+        });
+      });
+
+      rowEls.forEach((el) => el.classList.toggle("on", el.dataset.id === row.id));
+      return;
     } else if (tab === "overall") {
       mediaInner = row.img
         ? `<img src="${row.img}" alt="${row.dragon || row.name}">`
@@ -1434,14 +1454,6 @@ function renderHome(tab = activeTab) {
         ${extraBlock}
       </div>
       ${audioBlock}`;
-
-    const detailBtn = pickEl.querySelector("[data-pick-detail]");
-    if (detailBtn) {
-      detailBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        renderDetail(detailBtn.dataset.pickDetail, "imagegen");
-      });
-    }
 
     if (autoPlay) {
       const nextAudio = pickEl.querySelector("audio");
@@ -1478,14 +1490,12 @@ function renderHome(tab = activeTab) {
 }
 
 function renderDetail(id, mode = "dragon") {
+  if (stopHaliteViewer) { stopHaliteViewer(); stopHaliteViewer = null; }
   const isSong = mode === "song";
-  const isImageGen = mode === "imagegen";
-  const scored = isSong ? songScored() : (isImageGen ? imageGenScored() : dragonScored());
+  const scored = isSong ? songScored() : dragonScored();
   const activeAll = isSong
     ? [...scored, ...songUnscored(), ...songPending()]
-    : (isImageGen
-      ? [...scored, ...imageGenUnscored(), ...imageGenPending()]
-      : [...scored, ...dragonUnscored(), ...dragonPending()]);
+    : [...scored, ...dragonUnscored(), ...dragonPending()];
   const archivedAll = boycottedModels();
   const inArchived = archivedAll.some((m) => m.id === id);
   const all = inArchived ? archivedAll : activeAll;
@@ -1496,7 +1506,7 @@ function renderDetail(id, mode = "dragon") {
   const next = all[idx + 1];
 
   const isScored = r.status === "scored";
-  const titleName = (isSong || isImageGen) ? r.title : r.dragon;
+  const titleName = isSong ? r.title : r.dragon;
   const scoreHtml = isScored
     ? `<div class="score${scoredIdx === 0 ? " lead" : ""}">${fmtScore(r.score)}<small>/ 10${r.time ? ` (${r.time})` : ""}${inArchived ? " · archived" : ""}</small></div>`
     : `<div class="score ${r.status === "regenerate" ? "regen" : "pending"}">${statusLabel(r.status)}${r.time ? `<small>(${r.time})</small>` : ""}</div>`;
@@ -1515,10 +1525,6 @@ function renderDetail(id, mode = "dragon") {
       </div>
       ${r.audio ? `<div class="audio-wrap"><audio controls preload="metadata" src="${r.audio}"></audio></div>` : ""}
     </div>`;
-  } else if (isImageGen) {
-    rightMedia = r.img
-      ? `<a class="media img-grid" href="${r.img}" target="_blank" rel="noopener" title="Open full-size 12-prompt eval grid"><img src="${r.img}" alt="${r.name} — 12 held-out prompts"></a>`
-      : `<div class="media"><span class="empty">Needs to be generated</span></div>`;
   } else {
     rightMedia = `<div class="media ${r.fit || ""}">
       ${r.img ? `<img src="${r.img}" alt="${r.dragon}">` : `<span class="empty">${r.status === "regenerate" ? "Needs to be regenerated" : "Needs to be generated"}</span>`}
@@ -1531,12 +1537,10 @@ function renderDetail(id, mode = "dragon") {
         <div class="who"><span class="logo">${LOGOS[r.lab] || ""}</span>${r.name}</div>
         <div class="test">${titleName ? `${titleName} <span>· ${inArchived ? "#boycot-anthropic (no longer covered)" : (isScored ? `${ordinal(scoredIdx + 1)} of ${scored.length}` : "Awaiting score")}${isSong && r.duration ? ` · ${r.duration}` : ""}</span>` : `<span>Queued</span>`}</div>
         ${scoreHtml}
-        ${isImageGen ? specPillsHtml(r) : ""}
         <p class="meta">${r.id}${r.date ? ` · ${fmtDate(r.date)}` : ""}</p>
       </div>
       ${rightMedia}
     </article>
-    ${isImageGen && r.web ? `<section class="playground" id="playground"></section>` : ""}
     <div class="more">
       <div>${prev ? `<a data-detail="${prev.id}" data-mode="${mode}">← <b>${prev.name}</b> ${prev.status === "scored" ? fmtScore(prev.score) : statusLabel(prev.status)}</a>` : ""}</div>
       <div>${next ? `<a data-detail="${next.id}" data-mode="${mode}"><b>${next.name}</b> ${next.status === "scored" ? fmtScore(next.score) : statusLabel(next.status)} →</a>` : ""}</div>
@@ -1545,14 +1549,6 @@ function renderDetail(id, mode = "dragon") {
   root.querySelectorAll("[data-detail]").forEach((el) => {
     el.addEventListener("click", (e) => { e.preventDefault(); renderDetail(el.dataset.detail, el.dataset.mode); });
   });
-  if (isImageGen && r.web) {
-    const pgEl = document.getElementById("playground");
-    if (pgEl) {
-      import("./assets/ai-gen/playground.js")
-        .then((mod) => mod.mountPlayground(pgEl, r.web))
-        .catch((err) => { pgEl.innerHTML = `<div class="pg-loading">Playground failed to load (${err.message}).</div>`; });
-    }
-  }
 }
 
 renderHome("overall");
