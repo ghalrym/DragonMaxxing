@@ -647,10 +647,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .os-tier {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-columns: 40px minmax(0, 1fr);
   gap: 10px;
   align-items: baseline;
-  padding: 6px 10px;
+  padding: 5px 10px;
   border-radius: 6px;
   font: 400 12.5px/1.35 var(--font);
   color: var(--text-3);
@@ -668,6 +668,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .os-tier.active b {
   color: var(--accent);
+}
+.os-tier.active.neg {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.48);
+}
+.os-tier.active.neg b {
+  color: #f87171;
 }
 .os-tier-name {
   font-weight: 600;
@@ -1625,6 +1632,7 @@ function openSourceEntryFor(model) {
       name: model.name,
       lab: model.lab,
       tier: os.tier,
+      factors: os.factors || [],
       score: os.score,
       time: null,
       status: os.status || "scored",
@@ -1636,6 +1644,7 @@ function openSourceEntryFor(model) {
     name: model.name,
     lab: model.lab,
     tier: "Unclassified",
+    factors: [],
     score: null,
     time: null,
     status: "unscored",
@@ -1993,10 +2002,16 @@ function renderHome(tab = activeTab) {
       }
     } else if (tab === "opensource") {
       mediaClass = "media-auto";
+      const activeFactors = new Set(row.factors || []);
       mediaInner = `<span class="os-cover">
-        <span class="os-head"><span>Open Source Rubric</span><span>${row.status === "scored" ? `${fmtScore(row.score)} / 10` : "Unscored"}</span></span>
+        <span class="os-head"><span>Open Source Rubric (clamped 0–10)</span><span>${row.status === "scored" ? `${fmtScore(row.score)} / 10` : "Unscored"}</span></span>
         <span class="os-rubric">
-          ${OPEN_SOURCE_RUBRIC.map((t) => `<span class="os-tier${row.status === "scored" && row.score === t.score ? " active" : ""}"><b>${t.score}/10</b><span><span class="os-tier-name">${t.tier}</span>${t.description}</span></span>`).join("")}
+          ${OPEN_SOURCE_RUBRIC.map((t) => {
+            const hit = row.status === "scored" && (t.id ? activeFactors.has(t.id) : row.score === t.score);
+            const pts = t.label || (t.points != null ? (t.points > 0 ? `+${t.points}` : `${t.points}`) : `${t.score}/10`);
+            const isNeg = (t.points ?? t.score ?? 0) < 0;
+            return `<span class="os-tier${hit ? (isNeg ? " active neg" : " active") : ""}"><b>${pts}</b><span><span class="os-tier-name">${t.tier}</span>${t.description}</span></span>`;
+          }).join("")}
         </span>
       </span>`;
       whyText = row.summary || "";
