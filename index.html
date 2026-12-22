@@ -1421,6 +1421,13 @@ const SONGS = {
 const WEBSITES = (window.DRAGONMAXING_DATA && window.DRAGONMAXING_DATA.websites) || {};
 const OPEN_SOURCE = (window.DRAGONMAXING_DATA && window.DRAGONMAXING_DATA.openSource) || {};
 const OPEN_SOURCE_RUBRIC = (window.DRAGONMAXING_DATA && window.DRAGONMAXING_DATA.openSourceRubric) || [];
+const OVERALL_WEIGHTS = (window.DRAGONMAXING_DATA && window.DRAGONMAXING_DATA.overallWeights) || {
+  dragon: 3,
+  song: 2,
+  halite2: 2,
+  website: 2,
+  openSource: 1
+};
 const HALITE2_FAILURES = (window.DRAGONMAXING_DATA && window.DRAGONMAXING_DATA.haliteFailures) || {};
 const DEFAULT_SITE = (window.DRAGONMAXING_DATA && window.DRAGONMAXING_DATA.defaultSite) || "original";
 
@@ -1661,13 +1668,14 @@ function overallEntryFor(model) {
   const hasScoredWebsite = Object.values(WEBSITES).some((x) => x && x.status === "scored");
   const hasScoredOpenSource = Object.values(OPEN_SOURCE).some((x) => x && x.status === "scored");
   const tests = [];
-  if (model.status === "scored") tests.push({ label: "Dragon", score: model.score });
-  if (s && s.status === "scored") tests.push({ label: "Song", score: s.score });
-  if (h && h.status === "scored" && h.normScore != null) tests.push({ label: "Halite II", score: h.normScore });
-  if (w && w.status === "scored") tests.push({ label: "Website", score: w.score });
-  if (os && os.status === "scored") tests.push({ label: "Open Source", score: os.score });
+  if (model.status === "scored") tests.push({ label: "Dragon", score: model.score, weight: OVERALL_WEIGHTS.dragon });
+  if (s && s.status === "scored") tests.push({ label: "Song", score: s.score, weight: OVERALL_WEIGHTS.song });
+  if (h && h.status === "scored" && h.normScore != null) tests.push({ label: "Halite II", score: h.normScore, weight: OVERALL_WEIGHTS.halite2 });
+  if (w && w.status === "scored") tests.push({ label: "Website", score: w.score, weight: OVERALL_WEIGHTS.website });
+  if (os && os.status === "scored") tests.push({ label: "Open Source", score: os.score, weight: OVERALL_WEIGHTS.openSource });
   const total = 2 + (hasScoredHalite ? 1 : 0) + (hasScoredWebsite ? 1 : 0) + (hasScoredOpenSource ? 1 : 0);
-  const avg = tests.length ? tests.reduce((acc, t) => acc + t.score, 0) / tests.length : null;
+  const weightSum = tests.reduce((acc, t) => acc + t.weight, 0);
+  const avg = weightSum ? tests.reduce((acc, t) => acc + t.score * t.weight, 0) / weightSum : null;
   const breakdown = tests.map((t) => `${t.label} ${fmtScore(t.score)}`).join(" · ");
   return {
     id: model.id,
@@ -1823,6 +1831,7 @@ function renderHome(tab = activeTab) {
         <button class="tab" role="tab" data-tab="website" aria-selected="${tab === "website"}">Website</button>
         <button class="tab" role="tab" data-tab="opensource" aria-selected="${tab === "opensource"}">Open Source</button>
       </div>
+      ${tab === "overall" ? `<span class="meta">Weights: Dragon 30% · Song 20% · Halite II 20% · Website 20% · Open Source 10%</span>` : ""}
     </div>
     <main class="board${tab === "halite2" ? " board--single" : ""}">
       <div class="rank" role="list" id="rank"></div>

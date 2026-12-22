@@ -879,6 +879,15 @@
     return Math.max(0, Math.min(10, norm));
   }
 
+  // Overall benchmark weights (sum = 10): Dragon 3/10, Song 2/10, Halite II 2/10, Website 2/10, Open Source 1/10.
+  const OVERALL_WEIGHTS = {
+    dragon: 3,
+    song: 2,
+    halite2: 2,
+    website: 2,
+    openSource: 1
+  };
+
   // Default site shown when opening DragonMaxing ("original" or a model id in WEBSITES).
   const DEFAULT_SITE = "original";
 
@@ -892,6 +901,7 @@
     websites: WEBSITES,
     openSource: OPEN_SOURCE,
     openSourceRubric: OPEN_SOURCE_RUBRIC,
+    overallWeights: OVERALL_WEIGHTS,
     haliteScoreOutOf10,
     haliteFailures: HALITE2_FAILURES,
     haliteExtraBots: HALITE2_EXTRA_BOTS,
