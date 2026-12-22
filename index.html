@@ -1165,6 +1165,32 @@ const MODELS = [
     status: "scored",
     date: "2026-12-21",
     summary: "Rearing obsidian-teal wyrm with a ribbed molten-gold belly, translucent ember-red bat wings, swept horns, and a furnace-lit roaring jaw amid drifting embers."
+  },
+  {
+    id: "claude-opus-5-6",
+    name: "Claude Opus 5.6",
+    lab: "anthropic",
+    dragon: null,
+    img: null,
+    fit: "",
+    score: null,
+    time: "",
+    status: "excluded",
+    date: "2026-12-21",
+    summary: "Not covered."
+  },
+  {
+    id: "claude-sonnet-5-6",
+    name: "Claude Sonnet 5.6",
+    lab: "anthropic",
+    dragon: null,
+    img: null,
+    fit: "",
+    score: null,
+    time: "",
+    status: "excluded",
+    date: "2026-12-21",
+    summary: "Not covered."
   }
 ];
 
@@ -1435,7 +1461,7 @@ let stopHaliteViewer = null;
 
 const fmtDate = (d) => d ? new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
 const ordinal = (n) => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
-const statusLabel = (st) => st === "unscored" ? "Needs score" : (st === "regenerate" ? "Regenerate" : "Generate");
+const statusLabel = (st) => st === "excluded" ? "Excluded" : (st === "unscored" ? "Needs score" : (st === "regenerate" ? "Regenerate" : "Generate"));
 const durTag = (t) => t ? `<span class="dur">(${t})</span>` : "";
 const fmtScore = (s) => Math.abs(s * 10 - Math.round(s * 10)) > 1e-6 ? s.toFixed(2) : s.toFixed(1);
 
@@ -1653,10 +1679,18 @@ function overallEntryFor(model) {
   };
 }
 
-const BOYCOTTED_IDS = new Set(["claude-fable-5-2", "claude-haiku-5-5"]);
-const isBoycotted = (m) => BOYCOTTED_IDS.has(m.id);
-const activeModels = () => MODELS.filter((m) => !isBoycotted(m));
-const boycottedModels = () => MODELS.filter(isBoycotted).sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+const EXCLUDED_IDS = new Set((window.DRAGONMAXING_DATA && (window.DRAGONMAXING_DATA.excludedIds || window.DRAGONMAXING_DATA.boycottedIds)) || [
+  "claude-fable-5-2",
+  "claude-haiku-5-5",
+  "claude-opus-5-6",
+  "claude-sonnet-5-6",
+  "kimi-k3",
+  "gpt-5.6-sol",
+  "Qwen4-Surgical-v0.3"
+]);
+const isExcluded = (m) => EXCLUDED_IDS.has(m.id);
+const activeModels = () => MODELS.filter((m) => !isExcluded(m));
+const excludedModels = () => MODELS.filter(isExcluded).sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
 
 const dragonScored = () => activeModels().filter((m) => m.status === "scored").sort((a, b) => b.score - a.score);
 const dragonUnscored = () => activeModels().filter((m) => m.status === "unscored");
@@ -1683,21 +1717,21 @@ const openSourceUnscored = () => openSourceAll().filter((m) => m.status !== "sco
 
 const overallScored = () => activeModels().map(overallEntryFor).filter((m) => m.status === "scored").sort((a, b) => b.score - a.score);
 
-function boycottSectionHtml() {
-  const list = boycottedModels();
+function excludedSectionHtml() {
+  const list = excludedModels();
   if (!list.length) return "";
-  return `<section class="boycott-section" id="boycot-anthropic">
+  return `<section class="boycott-section" id="excluded">
     <div class="boycott-head">
-      <h2 class="boycott-title">#boycot-anthropic</h2>
-      <span class="boycott-note">No longer covered · excluded from leaderboard rankings (${list.length} models)</span>
+      <h2 class="boycott-title">Excluded</h2>
+      <span class="boycott-note">Not covered · excluded from leaderboard rankings (${list.length} models)</span>
     </div>
     <div class="boycott-list">
       ${list.map((m) => `
         <a class="boycott-item" data-detail="${m.id}" data-mode="dragon">
-          <span class="thumb ${m.fit || ""}">${m.img ? `<img src="${m.img}" alt="${m.dragon || m.name}">` : ""}</span>
+          <span class="thumb ${m.fit || ""}">${m.img ? `<img src="${m.img}" alt="${m.dragon || m.name}">` : `<span class="empty-dot">—</span>`}</span>
           <span class="info">
             <span class="who"><span class="logo">${LOGOS[m.lab] || ""}</span>${m.name}</span>
-            <span class="sub">${m.dragon || "No longer covered"}</span>
+            <span class="sub">${m.dragon || "Not covered"}</span>
           </span>
           <span class="tag">${m.status === "scored" ? `Old ${fmtScore(m.score)}` : "Excluded"}</span>
         </a>`).join("")}
@@ -1785,7 +1819,7 @@ function renderHome(tab = activeTab) {
       <div class="rank" role="list" id="rank"></div>
       ${tab === "halite2" ? "" : `<div class="pick" id="pick"></div>`}
     </main>
-    ${boycottSectionHtml()}`;
+    ${excludedSectionHtml()}`;
   bindNav();
   root.querySelectorAll("[data-detail]").forEach((el) => {
     el.addEventListener("click", (e) => { e.preventDefault(); renderDetail(el.dataset.detail, el.dataset.mode); });
@@ -2161,7 +2195,7 @@ function renderDetail(id, mode = "dragon") {
   const activeAll = isSong
     ? [...scored, ...songUnscored(), ...songPending()]
     : [...scored, ...dragonUnscored(), ...dragonPending()];
-  const archivedAll = boycottedModels();
+  const archivedAll = excludedModels();
   const inArchived = archivedAll.some((m) => m.id === id);
   const all = inArchived ? archivedAll : activeAll;
   const idx = all.findIndex((r) => r.id === id);
@@ -2192,7 +2226,7 @@ function renderDetail(id, mode = "dragon") {
     </div>`;
   } else {
     rightMedia = `<div class="media ${r.fit || ""}">
-      ${r.img ? `<img src="${r.img}" alt="${r.dragon}">` : `<span class="empty">${r.status === "regenerate" ? "Needs to be regenerated" : "Needs to be generated"}</span>`}
+      ${r.img ? `<img src="${r.img}" alt="${r.dragon}">` : `<span class="empty">${r.status === "excluded" ? "Not covered" : (r.status === "regenerate" ? "Needs to be regenerated" : "Needs to be generated")}</span>`}
     </div>`;
   }
 
@@ -2200,7 +2234,7 @@ function renderDetail(id, mode = "dragon") {
     <article class="detail">
       <div>
         <div class="who"><span class="logo">${LOGOS[r.lab] || ""}</span>${r.name}</div>
-        <div class="test">${titleName ? `${titleName} <span>· ${inArchived ? "#boycot-anthropic (no longer covered)" : (isScored ? `${ordinal(scoredIdx + 1)} of ${scored.length}` : "Awaiting score")}${isSong && r.duration ? ` · ${r.duration}` : ""}</span>` : `<span>Queued</span>`}</div>
+        <div class="test">${titleName ? `${titleName} <span>· ${inArchived ? "Excluded (not covered)" : (isScored ? `${ordinal(scoredIdx + 1)} of ${scored.length}` : "Awaiting score")}${isSong && r.duration ? ` · ${r.duration}` : ""}</span>` : `<span>${inArchived ? "Excluded (not covered)" : "Queued"}</span>`}</div>
         ${scoreHtml}
         <p class="meta">${r.id}${r.date ? ` · ${fmtDate(r.date)}` : ""}</p>
       </div>
