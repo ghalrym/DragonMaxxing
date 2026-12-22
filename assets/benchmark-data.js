@@ -861,10 +861,10 @@
   const HALITE2_FAILURES = {
     "Qwen4-Surgical-v0.4": {
       "bot_name": "DNF (Failed)",
-      "lang": "Python",
+      "lang": "C++ / Python",
       "time": "17m 24s",
       "date": "2026-12-22",
-      "summary": "Stopped mid-debug after its prototype bot died in 7 frames without producing a working run.sh."
+      "summary": "Failed to produce a working Halite II bot: initial run died in 7 frames without run.sh; re-run died on frame 2 and locked into a 141-turn no-op edit loop."
     }
   };
 
