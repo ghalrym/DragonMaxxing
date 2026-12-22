@@ -557,6 +557,15 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .queue-item .tag { margin-left: auto; font: var(--t-meta); color: var(--text-3); }
 .queue-item.regen .tag { color: var(--warn); }
 
+.weights-footnote {
+  margin-top: var(--s6);
+  font: var(--t-meta);
+  color: var(--text-3);
+}
+.weights-footnote + .boycott-section {
+  margin-top: var(--s5);
+}
+
 .boycott-section {
   margin-top: var(--s8);
   padding-top: var(--s6);
@@ -1831,12 +1840,12 @@ function renderHome(tab = activeTab) {
         <button class="tab" role="tab" data-tab="website" aria-selected="${tab === "website"}">Website</button>
         <button class="tab" role="tab" data-tab="opensource" aria-selected="${tab === "opensource"}">Open Source</button>
       </div>
-      ${tab === "overall" ? `<span class="meta">Weights: Dragon 30% · Song 20% · Halite II 20% · Website 20% · Open Source 10%</span>` : ""}
     </div>
     <main class="board${tab === "halite2" ? " board--single" : ""}">
       <div class="rank" role="list" id="rank"></div>
       ${tab === "halite2" ? "" : `<div class="pick" id="pick"></div>`}
     </main>
+    ${tab === "overall" ? `<p class="weights-footnote">Overall weights: Dragon 30% · Song 20% · Halite II 20% · Website 20% · Open Source 10%</p>` : ""}
     ${excludedSectionHtml()}`;
   bindNav();
   root.querySelectorAll("[data-detail]").forEach((el) => {
