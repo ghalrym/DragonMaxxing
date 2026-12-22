@@ -1,0 +1,22 @@
+[
+ {
+  "Error": {
+   "Message": "ERROR: Bot #0: Timeout reading commands for bot; select() result: 0 (max time: 60000 milliseconds).\nNo input received from bot.",
+   "Turn": 0
+  },
+  "Frames": [
+   null
+  ]
+ },
+ {
+  "Error": {},
+  "Frames": [
+   {
+    "Time": 4,
+    "Turn": 0
+   }
+  ],
+  "PlayerID": 1,
+  "PlayerName": "Vega"
+ }
+]

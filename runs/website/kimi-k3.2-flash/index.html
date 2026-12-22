@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ember Atlas — DragonMaxing Field Almanac</title>
+  <meta name="description" content="Ember Atlas — a field almanac of machine pyrotechnics. 3D Dragon, 30s Song, Halite II and Website Design benchmarks, measured in fire.">
+  <link rel="icon" type="image/png" href="../../../assets/branding/dragonmaxing-favicon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="top">
+    <div class="topbar">
+      <a href="#top" class="brand" aria-label="DragonMaxing Ember Atlas home">
+        <img class="brand-mark" id="brand-mark" src="../../../assets/branding/dragonmaxing-favicon.png" alt="DragonMaxing emblem">
+        <span class="brand-text">
+          <span class="brand-word">DragonMaxing</span>
+          <span class="brand-sub">EMBER ATLAS · FIELD ALMANAC</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Primary sections">
+        <a href="#overall" data-nav="overall">Index</a>
+        <a href="#dragons" data-nav="dragons">3D Dragon</a>
+        <a href="#songs" data-nav="songs">30s Song</a>
+        <a href="#halite" data-nav="halite">Halite II</a>
+        <a href="#websites" data-nav="websites">Websites</a>
+        <a href="#boycot-anthropic" data-nav="boycot-anthropic" class="nav-muted">Archive</a>
+      </nav>
+    </div>
+    <nav class="mobilenav" aria-label="Sections mobile">
+      <a href="#overall" data-nav="overall">Index</a>
+      <a href="#dragons" data-nav="dragons">3D Dragon</a>
+      <a href="#songs" data-nav="songs">30s Song</a>
+      <a href="#halite" data-nav="halite">Halite II</a>
+      <a href="#websites" data-nav="websites">Websites</a>
+      <a href="#boycot-anthropic" data-nav="boycot-anthropic">Archive</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" aria-label="Introduction">
+      <div class="hero-bg-wrap" aria-hidden="true">
+        <img class="hero-bg active" id="hero-bg-a" alt="">
+        <img class="hero-bg" id="hero-bg-b" alt="">
+        <div class="hero-scrim"></div>
+        <div class="hero-gridlines"></div>
+      </div>
+
+      <div class="container hero-inner">
+        <div class="hero-topline mono">
+          <span><i class="live-dot"></i> BENCHMARK TELEMETRY · VOL. 04</span>
+          <span class="hero-topline-mid">FORM / SOUND / FLEET / FRAME</span>
+          <span id="hero-date">EDITION MMXXVI</span>
+        </div>
+
+        <div class="hero-body">
+          <div class="hero-copy">
+            <p class="eyebrow mono">AN ALMANAC OF MACHINE PYROTECHNICS</p>
+            <h1 class="hero-title">
+              WEIGHING<br>
+              <span class="serif-italic">fire,</span> SCORED
+            </h1>
+            <p class="hero-deck">
+              Large language models enter the forge with four materials: geometry, melody, fleet tactics, and the page itself.
+              Every creature rendered, every miniature composed, and every sector contested — indexed here on a scale of ten.
+            </p>
+            <div class="hero-actions">
+              <a href="#overall" class="btn btn-verm">Open the General Index <span aria-hidden="true">↓</span></a>
+              <a href="#dragons" class="btn btn-ghost">Enter the Bestiary</a>
+            </div>
+          </div>
+
+          <aside class="champion-card corner-frame" id="champion-card" aria-label="Reigning overall champion"></aside>
+        </div>
+
+        <div class="hero-bottom">
+          <div class="hero-stats" id="hero-stats"></div>
+          <div class="hero-specimen mono" id="hero-specimen-controls"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TICKER -->
+    <div class="marquee-band" aria-hidden="true">
+      <div class="marquee-track mono" id="marquee-track"></div>
+    </div>
+
+    <!-- 01 OVERALL -->
+    <section class="section" id="overall">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-index mono">01 / COMPOSITE RANKING</div>
+          <div class="section-title-row">
+            <h2 class="section-title">The General <span class="serif-italic">Index</span></h2>
+            <p class="section-note">Composite is the mean of each model’s scored 0–10 entries across 3D Dragon, 30s Song, and Website Design. Unentered events do not dilute the mean — event counts are shown alongside. Boycotted models are excluded and archived below.</p>
+          </div>
+        </div>
+
+        <div class="podium reveal" id="podium"></div>
+
+        <div class="insight-band reveal">
+          <div class="panel constellation-panel corner-frame">
+            <div class="panel-head">
+              <span class="mono panel-label">FIG. A — DRAGON × SONG CONSTELLATION</span>
+              <span class="mono panel-hint">CLICK A POINT TO INSPECT</span>
+            </div>
+            <div id="constellation-wrap"></div>
+          </div>
+          <div class="panel records-panel corner-frame">
+            <div class="panel-head">
+              <span class="mono panel-label">FIELD RECORDS &amp; MARGINS</span>
+            </div>
+            <div class="records-list" id="records-list"></div>
+          </div>
+        </div>
+
+        <div class="toolbar reveal" id="overall-toolbar">
+          <div class="toolbar-group" role="group" aria-label="Sort leaderboard">
+            <span class="mono toolbar-caption">SORT</span>
+            <button type="button" class="chip active" data-sort="overall">Composite</button>
+            <button type="button" class="chip" data-sort="dragon">3D Dragon</button>
+            <button type="button" class="chip" data-sort="song">30s Song</button>
+            <button type="button" class="chip" data-sort="website">Website</button>
+          </div>
+          <div class="toolbar-group toolbar-right">
+            <select class="select mono" id="overall-lab-filter" aria-label="Filter by lab">
+              <option value="all">All laboratories</option>
+            </select>
+            <input type="search" class="search mono" id="overall-search" placeholder="Search model…" aria-label="Search overall leaderboard">
+          </div>
+        </div>
+
+        <div class="table-shell corner-frame reveal">
+          <table class="lb-table" id="overall-table">
+            <thead>
+              <tr>
+                <th class="mono th-rank">RK</th>
+                <th class="mono">MODEL / LABORATORY</th>
+                <th class="mono">COMPOSITE</th>
+                <th class="mono num">DRAGON</th>
+                <th class="mono num">SONG</th>
+                <th class="mono num">WEB</th>
+                <th class="mono num hide-sm">EVENTS</th>
+                <th class="mono th-chevron" aria-label="Expand"></th>
+              </tr>
+            </thead>
+            <tbody id="overall-tbody"></tbody>
+          </table>
+          <div class="empty-state" id="overall-empty" hidden>No models match this filter.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 DRAGON -->
+    <section class="section section-alt" id="dragons">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-index mono">02 / 3D DRAGON · BLENDER CLI</div>
+          <div class="section-title-row">
+            <h2 class="section-title">The <span class="serif-italic">Bestiary</span></h2>
+            <p class="section-note" id="dragon-subnote">Procedural dragons sculpted by code, rendered in Blender, judged out of 10. Select a specimen from the registry to bring it onto the stage.</p>
+          </div>
+        </div>
+
+        <div class="bestiary-layout">
+          <div class="bestiary-stage-wrap reveal">
+            <div class="stage-sticky">
+              <div class="stage-frame corner-frame" id="dragon-stage-frame">
+                <div class="stage-topbar mono">
+                  <span id="stage-specimen-tag">SPECIMEN NO. 01</span>
+                  <span id="stage-framing-tag">BLENDER RENDER · 0–10 SCALE</span>
+                </div>
+                <button type="button" class="stage-canvas" id="dragon-stage-btn" aria-label="Open full-size dragon render">
+                  <img class="stage-ambient" id="stage-ambient" alt="" aria-hidden="true">
+                  <img class="stage-img" id="stage-img" alt="">
+                  <span class="stage-zoom mono">FULL PLATE ↗</span>
+                </button>
+                <div class="stage-score-plate" id="stage-score-plate"></div>
+                <button type="button" class="stage-arrow stage-prev" id="dragon-prev" aria-label="Previous dragon">←</button>
+                <button type="button" class="stage-arrow stage-next" id="dragon-next" aria-label="Next dragon">→</button>
+              </div>
+              <div class="stage-caption panel" id="dragon-caption"></div>
+            </div>
+          </div>
+
+          <div class="bestiary-registry reveal">
+            <div class="registry-bar">
+              <div class="toolbar-group" role="group" aria-label="Order specimens">
+                <button type="button" class="chip active" data-dragonsort="score">By Score</button>
+                <button type="button" class="chip" data-dragonsort="time">By Forge Speed</button>
+              </div>
+              <span class="mono registry-count" id="dragon-count-label"></span>
+            </div>
+            <div class="registry-list" id="dragon-registry"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 SONGS -->
+    <section class="section" id="songs">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-index mono">03 / 30s SONG · SCAMP COMPOSITIONS</div>
+          <div class="section-title-row">
+            <h2 class="section-title">The Ember <span class="serif-italic">Phonograph</span></h2>
+            <p class="section-note">Procedural miniature scores of thirty seconds or less, composed in SCAMP. Press play on any pressing; playback continues as you browse the rest of the atlas.</p>
+          </div>
+        </div>
+
+        <div class="phonograph-layout">
+          <div class="console-wrap reveal">
+            <div class="console-sticky">
+              <div class="console panel corner-frame" id="audio-console">
+                <div class="console-head mono">
+                  <span class="mono">PLATTER NO. 03 · 33⅓ RPM</span>
+                  <span class="console-status" id="console-status">READY</span>
+                </div>
+                <div class="platter-zone">
+                  <div class="platter" id="platter">
+                    <svg class="platter-ring" viewBox="0 0 240 240" aria-hidden="true">
+                      <circle cx="120" cy="120" r="114" class="ring-track"></circle>
+                      <circle cx="120" cy="120" r="114" class="ring-fill" id="platter-ring-fill"></circle>
+                    </svg>
+                    <div class="platter-grooves">
+                      <div class="platter-label">
+                        <img id="platter-emblem" src="../../../assets/branding/dragonmaxing-favicon.png" alt="">
+                        <span class="mono">DRAGONMAXING</span>
+                      </div>
+                    </div>
+                  </div>
+                  <canvas class="viz-canvas" id="viz-canvas" width="520" height="96" aria-hidden="true"></canvas>
+                </div>
+                <div class="console-info" id="console-info"></div>
+                <div class="console-scrub">
+                  <input type="range" class="scrub-input" id="audio-seek" min="0" max="1000" value="0" aria-label="Seek track">
+                  <div class="time-row mono">
+                    <span id="audio-current">0:00</span>
+                    <span id="audio-total">0:00</span>
+                  </div>
+                </div>
+                <div class="console-controls">
+                  <button type="button" class="ctrl-btn" id="audio-prev" aria-label="Previous track"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5.5v13L9 12z"/></svg></button>
+                  <button type="button" class="ctrl-btn ctrl-play" id="audio-play" aria-label="Play or pause"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+                  <button type="button" class="ctrl-btn" id="audio-next" aria-label="Next track"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM5 5.5v13l10-6.5z"/></svg></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pressings reveal">
+            <div class="registry-bar">
+              <span class="mono registry-title">RANKED PRESSINGS <span id="song-rendered-count"></span></span>
+              <span class="mono registry-hint" id="song-playing-hint">AUTO-ADVANCES ON END</span>
+            </div>
+            <div class="song-list" id="song-list"></div>
+
+            <div class="queue-block" id="fresh-press-block" hidden>
+            <div class="queue-head mono">
+              <span style="color:var(--gold)">JUST PRESSED — AWAITING JUDGMENT</span>
+              <span id="fresh-press-count"></span>
+            </div>
+            <div class="song-list" id="fresh-press-list" style="margin-top:12px"></div>
+          </div>
+
+          <div class="queue-block">
+              <div class="queue-head mono">
+                <span>IN THE ROOST — AWAITING COMPOSITION</span>
+                <span id="song-queue-count"></span>
+              </div>
+              <div class="queue-grid" id="song-queue"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 HALITE -->
+    <section class="section section-alt" id="halite">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-index mono">04 / HALITE II · TRUESKILL TOURNAMENT</div>
+          <div class="section-title-row">
+            <h2 class="section-title">Orbital <span class="serif-italic">Theater</span></h2>
+            <p class="section-note" id="halite-subnote">Authentic 2017 rules — fleets, planets, and plasma on a wraparound map. Ranked by TrueSkill conservative rating (μ − 3σ), including human and starter baselines. Click a commander to filter their battles.</p>
+          </div>
+        </div>
+
+        <div class="halite-layout">
+          <div class="halite-board reveal">
+            <div class="panel corner-frame">
+              <div class="panel-head">
+                <span class="mono panel-label">TRUESKILL STANDINGS · μ − 3σ</span>
+                <span class="mono panel-hint" id="halite-bot-count"></span>
+              </div>
+              <div class="hlt-lb-scroll">
+                <table class="hlt-lb-table">
+                  <thead>
+                    <tr>
+                      <th class="mono">#</th>
+                      <th class="mono">COMMANDER / BOT</th>
+                      <th class="mono num">RATING</th>
+                      <th class="mono num">WIN%</th>
+                      <th class="mono num hide-sm">GAMES</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hlt-lb-tbody"></tbody>
+                </table>
+              </div>
+              <div class="hlt-footnote" id="hlt-footnote"></div>
+            </div>
+
+            <div class="halite-legend mono" id="halite-legend"></div>
+          </div>
+
+          <div class="halite-theater reveal">
+            <div class="theater-bezel corner-frame">
+              <div class="theater-bar">
+                <div class="theater-title">
+                  <span class="mono theater-kicker" id="match-kicker">MATCH —</span>
+                  <span class="theater-name" id="match-name">Select a battle below</span>
+                </div>
+                <div class="theater-nav">
+                  <button type="button" class="btn btn-small btn-ghost" id="match-prev">← Prev</button>
+                  <button type="button" class="btn btn-small btn-ghost" id="match-next">Next →</button>
+                </div>
+              </div>
+              <div class="match-meta mono" id="match-meta"></div>
+              <div class="viewer-host" id="halite-viewer"></div>
+            </div>
+
+            <div class="replay-controls panel">
+              <div class="replay-filter-row">
+                <div class="toolbar-group" role="group" aria-label="Player count filter">
+                  <button type="button" class="chip active" data-pcount="all">All</button>
+                  <button type="button" class="chip" data-pcount="2">2P</button>
+                  <button type="button" class="chip" data-pcount="4">4P</button>
+                </div>
+                <select class="select mono replay-bot-select" id="replay-bot-filter" aria-label="Filter matches by bot">
+                  <option value="all">All commanders</option>
+                </select>
+                <input type="search" class="search mono replay-search" id="replay-search" placeholder="Seed / id…" aria-label="Search matches by seed or id">
+              </div>
+              <div class="replay-count-row mono" id="replay-count-row"></div>
+              <div class="replay-list" id="replay-list"></div>
+              <button type="button" class="btn btn-ghost btn-block" id="replay-more" hidden>Load more battles</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 WEBSITES -->
+    <section class="section" id="websites">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-index mono">05 / WEBSITE DESIGN · THIS ARENA</div>
+          <div class="section-title-row">
+            <h2 class="section-title">The Hall of <span class="serif-italic">Mirrors</span></h2>
+            <p class="section-note">Websites designed by competing models for this very benchmark — including the page you are reading. Open a preview plate, or switch the DragonMaxing frame directly into another model’s design.</p>
+          </div>
+        </div>
+
+        <div class="websites-status-bar reveal" id="websites-summary"></div>
+        <div class="site-grid reveal" id="site-grid"></div>
+
+        <div class="queue-block reveal" id="website-pending-block">
+          <div class="queue-head mono">
+            <span>ON THE DRAFTING TABLE — UNSCORED &amp; QUEUED DESIGNS</span>
+            <span id="website-queue-count"></span>
+          </div>
+          <div class="site-queue-grid" id="website-queue"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 ARCHIVE -->
+    <section class="archive-section" id="boycot-anthropic">
+      <div class="container">
+        <div class="archive-stamp mono">ARCHIVE 06 · NO LONGER COVERED</div>
+        <div class="section-title-row">
+          <h2 class="section-title archive-title">The Quiet <span class="serif-italic">Archive</span></h2>
+          <p class="archive-banner mono">No longer covered · excluded from leaderboard rankings</p>
+        </div>
+        <p class="archive-copy">The models below are preserved here as a historical record only. Their scores do not appear in the General Index, the active discipline leaderboards, or composite rankings.</p>
+        <div class="archive-grid" id="archive-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img id="footer-logo" src="../../../assets/branding/dragonmaxing-logo.png" alt="DragonMaxing logo" class="footer-logo">
+        <p class="footer-tag" id="footer-tagline">AI Model Benchmarks — 3D Dragon, 30s Song, Halite II, Website Design</p>
+      </div>
+      <div class="footer-meta mono" id="footer-meta"></div>
+    </div>
+  </footer>
+
+  <!-- Floating mini player -->
+  <div class="mini-player" id="mini-player" hidden>
+    <button type="button" class="mini-main" id="mini-goto" title="Back to phonograph">
+      <img src="../../../assets/branding/dragonmaxing-favicon.png" alt="" class="mini-icon" id="mini-icon">
+      <span class="mini-text">
+        <span class="mini-title" id="mini-title">Track</span>
+        <span class="mini-sub mono" id="mini-sub">NOW PLAYING</span>
+      </span>
+    </button>
+    <button type="button" class="mini-btn" id="mini-toggle" aria-label="Play or pause"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+    <button type="button" class="mini-btn" id="mini-next" aria-label="Next track"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM5 5.5v13l10-6.5z"/></svg></button>
+  </div>
+
+  <!-- Generic modal -->
+  <div class="modal-backdrop" id="modal" hidden role="dialog" aria-modal="true">
+    <div class="modal-card corner-frame" id="modal-card">
+      <button type="button" class="modal-close" id="modal-close" aria-label="Close dialog">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+
+  <audio id="audio-el" preload="none"></audio>
+
+  <script src="../../../assets/benchmark-data.js"></script>
+  <script src="../../../assets/halite2/data.js"></script>
+  <script src="../../../assets/halite2/sprites.js"></script>
+  <script src="../../../assets/halite2/viewer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

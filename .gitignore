@@ -50,6 +50,14 @@ runs/halite2/muse-glimmer-1.5-30b-q4-k/bot
 runs/halite2/grok-4.7/MyBot
 runs/halite2/grok-4.7/StarterBot
 runs/halite2/human-fakepsyho/MyBot
+runs/halite2/kimi-k3.1-pro/KimiAegis
+runs/halite2/kimi-k3.2-flash/bot
+runs/halite2/kimi-k3.2-flash/final_verify/
+runs/halite2/kimi-k3.2-flash/starter_build/
+runs/halite2/kimi-k3.2-flash/variants/
+runs/halite2/kimi-k3.2-flash/versions/
+runs/halite2/kimi-k3.2-flash/reference_py/
+runs/kimi-k3.2-flash/Vaelthor_Dragon_viewport.blend
 
 # Python virtual environments & caches
 .venv*/

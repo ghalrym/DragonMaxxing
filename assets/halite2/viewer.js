@@ -4,6 +4,12 @@
 // animated mining tractor beams, battle lasers, and multi-frame ship/planet explosions.
 // Works identically over file:// (via window.HALITE2_REPLAY_DATA) and http(s):// (via fetch).
 (function () {
+  // Resolve repo root from this script's own URL so replay assets load cleanly
+  // both from root index.html and from nested model sites (e.g. runs/website/<slug>/index.html).
+  const _viewerScript = document.currentScript;
+  const _rootBase = _viewerScript ? new URL("../../", _viewerScript.src).href : "";
+  const _resolveUrl = (u) => (_rootBase && !/^(?:[a-z]+:|\/)/i.test(u)) ? new URL(u, _rootBase).href : u;
+
   // Exact 2017 Two Sigma Halite II player & neutral planet palette (libhaliteviz/src/assets.js)
   const PLAYER_COLORS = ["#bd00db", "#63ceca", "#ffbe00", "#c5ec98"];
   const PLANET_NEUTRAL = "#b7b7b7";
@@ -106,7 +112,7 @@
     window.HALITE2_REPLAY_DATA = window.HALITE2_REPLAY_DATA || {};
     if (!window.HALITE2_REPLAY_DATA[url]) {
       try {
-        await loadScriptOnce(url + ".js");
+        await loadScriptOnce(_resolveUrl(url + ".js"));
       } catch (_) {
         // Fallback to direct fetch (e.g. over HTTP without .js wrappers)
       }
@@ -118,7 +124,7 @@
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       return gunzipBytes(bytes);
     }
-    const res = await fetch(url);
+    const res = await fetch(_resolveUrl(url));
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const bytes = new Uint8Array(await res.arrayBuffer());
     return gunzipBytes(bytes);

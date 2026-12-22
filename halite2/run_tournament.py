@@ -43,12 +43,17 @@ RANK_RE = re.compile(
 REPLAY_RE = re.compile(r"Opening a file at (.+\.hlt)")
 
 
+EXCLUDE_BOTS = {"andrew-2026"}
+
+
 def discover_bots(only: list[str] | None = None):
     bots = []
     if not BOTS_DIR.exists():
         return bots
     for d in sorted(BOTS_DIR.iterdir()):
         if not d.is_dir():
+            continue
+        if d.name in EXCLUDE_BOTS and (not only or d.name not in only):
             continue
         if only and d.name not in only:
             continue

@@ -1,0 +1,102 @@
+[
+ {
+  "Error": {},
+  "Frames": [
+   {
+    "Time": 421,
+    "Turn": 0
+   },
+   {
+    "Commands": [
+     {
+      "angle": 173,
+      "magnitude": 7,
+      "owner": 0,
+      "queue_number": 0,
+      "shipId": 2,
+      "type": "thrust"
+     },
+     {
+      "angle": 80,
+      "magnitude": 7,
+      "owner": 0,
+      "queue_number": 0,
+      "shipId": 1,
+      "type": "thrust"
+     },
+     {
+      "angle": 167,
+      "magnitude": 7,
+      "owner": 0,
+      "queue_number": 0,
+      "shipId": 0,
+      "type": "thrust"
+     }
+    ],
+    "Planets": null,
+    "Ships": [
+     {
+      "cooldown": 0,
+      "docking": {
+       "status": "undocked"
+      },
+      "health": 255,
+      "id": 2,
+      "owner": 0,
+      "vel_x": 0.0,
+      "vel_y": 0.0,
+      "x": 185.05217693851074,
+      "y": 67.853085403836033
+     },
+     {
+      "cooldown": 0,
+      "docking": {
+       "status": "undocked"
+      },
+      "health": 255,
+      "id": 1,
+      "owner": 0,
+      "vel_x": 0.0,
+      "vel_y": 0.0,
+      "x": 193.21553724366851,
+      "y": 67.893654271085452
+     },
+     {
+      "cooldown": 0,
+      "docking": {
+       "status": "undocked"
+      },
+      "health": 255,
+      "id": 0,
+      "owner": 0,
+      "vel_x": 0.0,
+      "vel_y": 0.0,
+      "x": 185.17940954650336,
+      "y": 65.574657380407047
+     }
+    ],
+    "Time": 0,
+    "Turn": 1
+   }
+  ],
+  "PlayerID": 0,
+  "PlayerName": "Wyrm"
+ },
+ {
+  "Error": {
+   "Message": "ERRORED! Got Exception (if any): ERROR: Bot #1: Received invalid character 'Traceback (most recent call last):T'. (at character 1.)\nInput received from bot:\nTraceback (most recent call last):\n^; Response received (if any): Traceback (most recent call last):  File \"/home/andrew/.t3/projects/the-dragon-test/runs/halite2/andrew-2026/MyBot.py\", line 201, in <module>    opponent_ships=opponent_ships,                   ^^^^^^^^^^^^^^NameError: name 'opponent_ships' is not defined",
+   "Turn": 1
+  },
+  "Frames": [
+   {
+    "Time": 48475,
+    "Turn": 0
+   },
+   {
+    "Time": 0
+   }
+  ],
+  "PlayerID": 1,
+  "PlayerName": "Andrew2026"
+ }
+]

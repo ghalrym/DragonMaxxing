@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DragonMaxing — Frontier AI Capability Crucible</title>
+  <meta name="description" content="DragonMaxing AI Model Benchmarks: Procedural 3D Dragons (Blender CLI), 30-Second Chamber & Orchestral Compositions (SCAMP), Halite II Orbital Warfare, and Scratch Website Design.">
+  <link id="site-favicon" rel="icon" type="image/png" href="../../../assets/branding/dragonmaxing-favicon.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Subtle ambient coordinate grid & volcanic ember glow -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-glow ambient-glow-primary"></div>
+    <div class="ambient-glow ambient-glow-secondary"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <!-- Sticky Navigation Bar (keeps top-right 230x64px clear on all viewports for host design switcher) -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-main">
+      <a href="#top" class="brand-anchor" aria-label="DragonMaxing Home">
+        <img
+          id="topbar-logo"
+          class="brand-logo-img"
+          src="../../../assets/branding/dragonmaxing-logo.png"
+          alt="DragonMaxing"
+          width="2172"
+          height="724"
+        >
+      </a>
+
+      <nav class="primary-nav" aria-label="Benchmark Sections">
+        <a href="#leaderboard" class="nav-pill active" data-nav="leaderboard">
+          <span class="nav-idx">01</span>
+          <span>Standings</span>
+          <span class="nav-count" id="nav-count-models">22</span>
+        </a>
+        <a href="#dragons" class="nav-pill" data-nav="dragons">
+          <span class="nav-idx">02</span>
+          <span>3D Dragons</span>
+          <span class="nav-count" id="nav-count-dragons">22</span>
+        </a>
+        <a href="#songs" class="nav-pill" data-nav="songs">
+          <span class="nav-idx">03</span>
+          <span>30s Songs</span>
+          <span class="nav-count" id="nav-count-songs">19</span>
+        </a>
+        <a href="#halite" class="nav-pill" data-nav="halite">
+          <span class="nav-idx">04</span>
+          <span>Halite II</span>
+          <span class="nav-count" id="nav-count-halite">340</span>
+        </a>
+        <a href="#websites" class="nav-pill" data-nav="websites">
+          <span class="nav-idx">05</span>
+          <span>Websites</span>
+          <span class="nav-count" id="nav-count-websites">1</span>
+        </a>
+        <a href="#boycot-anthropic" class="nav-pill nav-pill-muted" data-nav="boycot-anthropic">
+          <span>Archive</span>
+        </a>
+      </nav>
+
+      <!-- Reserved architectural clearance bay for DragonMaxing's floating top-right switcher (~190x36 at top:18px right:26px) -->
+      <div class="host-switcher-clearance" aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <main id="top" class="page-shell">
+    <!-- HERO: PYROMETRIC CRUCIBLE TELEMETRY DECK -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-manifesto">
+            <div class="eyebrow-row">
+              <span class="eyebrow-badge">
+                <span class="live-dot"></span>
+                PYROMETRIC CRUCIBLE · MULTIMODAL EVALUATION
+              </span>
+              <span class="edition-tag">EDITION 2026.12</span>
+            </div>
+
+            <div class="hero-logo-plinth">
+              <img
+                id="hero-logo"
+                src="../../../assets/branding/dragonmaxing-logo.png"
+                alt="DragonMaxing"
+                width="2172"
+                height="724"
+              >
+            </div>
+
+            <h1 class="hero-headline">
+              Four orthogonal trials of spatial craft, musicality, fleet tactics &amp; design taste.
+            </h1>
+
+            <p class="hero-lead">
+              No multiple-choice memorization. Frontier models write headless <strong>Blender Python</strong> to sculpt procedural 3D dragons, compose <strong>&le;30s SCAMP</strong> chamber works, battle World #2 human code in <strong>60 FPS Halite II</strong> space combat, and engineer this very website from scratch.
+            </p>
+
+            <div class="hero-actions">
+              <a href="#leaderboard" class="btn btn-primary">
+                <span>Inspect Composite Standings</span>
+                <span aria-hidden="true">&darr;</span>
+              </a>
+              <button type="button" class="btn btn-secondary" id="hero-play-top-song">
+                <span class="btn-icon" id="hero-play-icon">&#9654;</span>
+                <span id="hero-play-label">Play #1 Song (9.8/10)</span>
+              </button>
+              <button type="button" class="btn btn-ghost" id="hero-watch-halite">
+                <span>Watch #1 Human vs AI Duel</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4-Arena Reigning Sovereigns Bento -->
+          <div class="hero-podium-panel" aria-label="Reigning Arena Leaders">
+            <div class="panel-header-bar">
+              <span class="mono-label">ARENA SOVEREIGNS // LIVE TELEMETRY</span>
+              <span class="mono-subtle" id="hero-active-pillars-note">2 SCORED 0–10 PILLARS + HALITE</span>
+            </div>
+            <div class="podium-bento" id="hero-podium-bento">
+              <!-- Populated dynamically by app.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Telemetry Metric Strip -->
+        <div class="telemetry-ribbon" id="telemetry-ribbon">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 // OVERALL LEADERBOARD & ORTHOGONALITY MATRIX -->
+    <section id="leaderboard" class="arena-section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-title-group">
+            <div class="section-kicker">
+              <span class="kicker-num">01</span>
+              <span class="kicker-sep">//</span>
+              <span>COMPOSITE 0–10 AGGREGATION</span>
+            </div>
+            <h2 class="section-title">Overall Benchmark Standings</h2>
+            <p class="section-desc" id="overall-methodology-text">
+              Aggregating all active frontier models across scored 0–10 creative engineering benchmarks. Click any model row to open its full cross-arena dossier, or audition tracks inline.
+            </p>
+          </div>
+          <div class="section-meta-pills" id="overall-pillar-pills">
+            <!-- Dynamic active/pending pillar badges -->
+          </div>
+        </div>
+
+        <!-- Controls Toolbar -->
+        <div class="controls-bar">
+          <div class="search-field">
+            <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="8.5" cy="8.5" r="5.5"></circle>
+              <path d="M13 13l4 4" stroke-linecap="round"></path>
+            </svg>
+            <input type="search" id="overall-search" placeholder="Search model, lab, dragon, or composition…" autocomplete="off">
+          </div>
+
+          <div class="segmented-toggle" role="group" aria-label="Composite Aggregation Formula">
+            <button type="button" class="seg-btn active" data-agg-mode="suite" title="Divides total points by all active scored benchmarks (rewards full benchmark coverage)">
+              Suite Composite
+            </button>
+            <button type="button" class="seg-btn" data-agg-mode="completed" title="Averages only the benchmarks each model has completed so far">
+              Completed Mean
+            </button>
+          </div>
+        </div>
+
+        <div class="chip-row" id="overall-lab-chips" role="group" aria-label="Filter by AI Lab">
+          <!-- Lab filter pills populated by app.js -->
+        </div>
+
+        <div class="overall-layout">
+          <!-- Standings Table -->
+          <div class="surface-card table-card">
+            <div class="table-scroll">
+              <table class="telemetry-table" id="overall-table">
+                <thead>
+                  <tr>
+                    <th class="col-rank">#</th>
+                    <th class="col-model">
+                      <button type="button" class="th-sort" data-sort="name">Model &amp; Lab</button>
+                    </th>
+                    <th class="col-composite">
+                      <button type="button" class="th-sort active" data-sort="composite">Composite <span class="sort-arrow">&darr;</span></button>
+                    </th>
+                    <th class="col-dragon">
+                      <button type="button" class="th-sort" data-sort="dragon">3D Dragon</button>
+                    </th>
+                    <th class="col-song">
+                      <button type="button" class="th-sort" data-sort="song">30s Song</button>
+                    </th>
+                    <th class="col-website">
+                      <button type="button" class="th-sort" data-sort="website">Website</button>
+                    </th>
+                    <th class="col-halite">
+                      <button type="button" class="th-sort" data-sort="halite" title="Halite II TrueSkill (μ - 3σ) tactical cross-reference">Halite &mu;&minus;3&sigma;</button>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="overall-tbody">
+                  <!-- Populated by app.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Interactive SVG Orthogonality Scatter Plot -->
+          <aside class="surface-card scatter-card">
+            <div class="card-head">
+              <div>
+                <span class="mono-label">CAPABILITY TOPOLOGY</span>
+                <h3 class="card-title">Spatial Geometry vs. Musicality</h3>
+              </div>
+              <span class="legend-ring-hint" title="Outer cyan halo indicates Halite II TrueSkill participation">
+                <i class="halo-dot"></i> Halite Bot
+              </span>
+            </div>
+            <p class="card-sub">
+              Each node plots a model’s <strong>3D Dragon</strong> score (X) against its <strong>30s Song</strong> score (Y). Hover or click any node to inspect cross-domain specialization.
+            </p>
+            <div class="scatter-stage" id="scatter-stage">
+              <!-- Responsive SVG rendered by app.js -->
+            </div>
+            <div class="scatter-insights" id="scatter-insights">
+              <!-- Auto-computed benchmark insights -->
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 // 3D DRAGON BENCHMARK -->
+    <section id="dragons" class="arena-section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-title-group">
+            <div class="section-kicker kicker-dragon">
+              <span class="kicker-num">02</span>
+              <span class="kicker-sep">//</span>
+              <span>BLENDER CLI · PROCEDURAL 3D GEOMETRY</span>
+            </div>
+            <h2 class="section-title">3D Dragon Benchmark</h2>
+            <p class="section-desc">
+              Models write pure Python scripts executed headlessly via Blender CLI to construct, light, texture, and render an original 3D dragon from scratch—scored out of 10 on anatomical craft, material lighting, and composition.
+            </p>
+          </div>
+          <div class="segmented-toggle" role="group" aria-label="Dragon Stage Mode">
+            <button type="button" class="seg-btn active" data-dragon-mode="single">Spotlight Inspector</button>
+            <button type="button" class="seg-btn" data-dragon-mode="compare">A/B Split Compare</button>
+          </div>
+        </div>
+
+        <!-- Interactive Spotlight & A/B Split Wipe Stage -->
+        <div class="surface-card dragon-stage-card" id="dragon-stage-card">
+          <!-- Single Spotlight View -->
+          <div id="dragon-single-view" class="dragon-single-grid">
+            <div class="dragon-viewport" id="dragon-spotlight-viewport">
+              <img id="dragon-spotlight-img" src="" alt="">
+              <div class="viewport-badges-top">
+                <span class="rank-chip" id="dragon-spotlight-rank">#01</span>
+                <span class="dragon-fit-badge" id="dragon-spotlight-fit-tag" hidden>Auto-Framed</span>
+              </div>
+              <div class="viewport-controls-bottom">
+                <button type="button" class="vp-btn" id="dragon-prev-btn" title="Previous Dragon">&larr; Prev</button>
+                <button type="button" class="vp-btn" id="dragon-fit-toggle" title="Toggle Contain / Cover framing">Frame: Auto</button>
+                <button type="button" class="vp-btn" id="dragon-zoom-btn" title="Open Fullscreen Lightbox">&#10530; Fullscreen</button>
+                <button type="button" class="vp-btn" id="dragon-next-btn" title="Next Dragon">Next &rarr;</button>
+              </div>
+            </div>
+
+            <div class="dragon-dossier-pane" id="dragon-spotlight-meta">
+              <!-- Populated by app.js -->
+            </div>
+          </div>
+
+          <!-- A/B Split Wipe Comparison View -->
+          <div id="dragon-compare-view" class="dragon-compare-shell" hidden>
+            <div class="compare-toolbar">
+              <div class="compare-picker">
+                <span class="compare-side-tag side-a">A · LEFT</span>
+                <select id="compare-select-a" aria-label="Left Dragon Contender"></select>
+              </div>
+              <div class="compare-hint mono-subtle">DRAG SLIDER TO COMPARE RENDERS</div>
+              <div class="compare-picker">
+                <span class="compare-side-tag side-b">B · RIGHT</span>
+                <select id="compare-select-b" aria-label="Right Dragon Contender"></select>
+              </div>
+            </div>
+
+            <div class="compare-canvas-wrap" id="compare-canvas-wrap">
+              <div class="compare-layer compare-layer-b">
+                <img id="compare-img-b" src="" alt="">
+                <span class="compare-corner-label label-right" id="compare-label-b"></span>
+              </div>
+              <div class="compare-layer compare-layer-a" id="compare-clip-a">
+                <img id="compare-img-a" src="" alt="">
+                <span class="compare-corner-label label-left" id="compare-label-a"></span>
+              </div>
+              <div class="compare-divider" id="compare-divider" style="left: 50%;">
+                <div class="compare-handle" aria-hidden="true">&harr;</div>
+              </div>
+              <input
+                type="range"
+                id="compare-range"
+                class="compare-range-input"
+                min="2"
+                max="98"
+                value="50"
+                aria-label="Comparison split percentage"
+              >
+            </div>
+
+            <div class="compare-stats-bar" id="compare-stats-bar">
+              <!-- Populated by app.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Gallery Filter & Sort Controls -->
+        <div class="controls-bar dragon-controls">
+          <div class="chip-row" id="dragon-tier-chips" role="group" aria-label="Score Tier Filter">
+            <button type="button" class="filter-chip active" data-tier="all">All Renders (22)</button>
+            <button type="button" class="filter-chip" data-tier="elite">Elite 8.0+</button>
+            <button type="button" class="filter-chip" data-tier="mid">Mid-Tier 4.0–7.9</button>
+            <button type="button" class="filter-chip" data-tier="low">Experimental &lt;4.0</button>
+          </div>
+
+          <div class="controls-right">
+            <label class="select-pill">
+              <span class="mono-subtle">SORT</span>
+              <select id="dragon-sort">
+                <option value="score-desc">Score: High &rarr; Low</option>
+                <option value="time-asc">Build Time: Fastest</option>
+                <option value="time-desc">Build Time: Longest</option>
+                <option value="date-desc">Date: Newest</option>
+                <option value="name-asc">Model: A &rarr; Z</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- 22-Dragon Gallery Grid -->
+        <div class="dragon-grid" id="dragon-grid">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 // 30s SONG BENCHMARK -->
+    <section id="songs" class="arena-section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-title-group">
+            <div class="section-kicker kicker-song">
+              <span class="kicker-num">03</span>
+              <span class="kicker-sep">//</span>
+              <span>SCAMP PROCEDURAL AUDIO · &le;30 SECONDS</span>
+            </div>
+            <h2 class="section-title">30-Second Song Benchmark</h2>
+            <p class="section-desc">
+              Models write Python compositions using SCAMP (Suite for Computer-Assisted Music in Python) rendered directly to MP3—judged out of 10 on harmonic voice-leading, expressive phrasing, orchestration, and emotional arc within 30 seconds.
+            </p>
+          </div>
+          <div class="controls-right">
+            <label class="select-pill">
+              <span class="mono-subtle">SORT</span>
+              <select id="song-sort">
+                <option value="score-desc">Score: High &rarr; Low</option>
+                <option value="time-asc">Compose Time: Fastest</option>
+                <option value="duration-desc">Duration: Longest</option>
+                <option value="title-asc">Title: A &rarr; Z</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- Master Acoustic Waveform Deck -->
+        <div class="surface-card acoustic-deck" id="acoustic-deck">
+          <div class="deck-top">
+            <div class="deck-transport">
+              <button type="button" class="transport-btn" id="deck-prev-btn" title="Previous Track" aria-label="Previous Track">&#9198;</button>
+              <button type="button" class="transport-play-btn" id="deck-play-btn" title="Play / Pause" aria-label="Play or Pause">
+                <span id="deck-play-icon">&#9654;</span>
+              </button>
+              <button type="button" class="transport-btn" id="deck-next-btn" title="Next Track" aria-label="Next Track">&#9197;</button>
+            </div>
+
+            <div class="deck-track-info">
+              <div class="deck-eyebrow">
+                <span class="mono-label" id="deck-status-tag">READY TO AUDITION</span>
+                <span class="deck-meta-dot">&middot;</span>
+                <span class="mono-subtle" id="deck-compose-time">—</span>
+              </div>
+              <h3 class="deck-title" id="deck-track-title">Select a composition</h3>
+              <div class="deck-composer" id="deck-track-composer"></div>
+            </div>
+
+            <div class="deck-score-block">
+              <div class="deck-score-val" id="deck-track-score">—</div>
+              <div class="mono-subtle">/ 10 SCORE</div>
+            </div>
+          </div>
+
+          <div class="deck-waveform-row">
+            <span class="deck-time mono-num" id="deck-time-current">0:00</span>
+            <div class="waveform-scrubber" id="deck-waveform" role="slider" aria-label="Audio Seek Waveform" tabindex="0">
+              <!-- 64 synthesized harmonic bars populated by app.js -->
+            </div>
+            <span class="deck-time mono-num" id="deck-time-total">0:28</span>
+          </div>
+
+          <div class="deck-footer">
+            <p class="deck-summary" id="deck-track-summary"></p>
+            <div class="deck-options">
+              <label class="toggle-check" title="Automatically advance through ranked compositions">
+                <input type="checkbox" id="deck-autoplay-next" checked>
+                <span>Auto-Advance Radio</span>
+              </label>
+              <label class="volume-control" title="Master Volume">
+                <span class="mono-subtle">VOL</span>
+                <input type="range" id="deck-volume" min="0" max="1" step="0.02" value="0.9">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ranked Tracklist -->
+        <div class="song-tracklist" id="song-tracklist">
+          <!-- Populated by app.js -->
+        </div>
+
+        <!-- Generation Queue -->
+        <div class="queue-panel" id="song-queue-panel">
+          <div class="queue-header">
+            <span class="mono-label">GENERATION QUEUE // AWAITING SCAMP RUN</span>
+            <span class="queue-count-pill" id="song-queue-count">0 Models</span>
+          </div>
+          <div class="queue-grid" id="song-queue-grid">
+            <!-- Populated dynamically for models omitted from DRAGONMAXING_DATA.songs -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 // HALITE II TOURNAMENT -->
+    <section id="halite" class="arena-section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-title-group">
+            <div class="section-kicker kicker-halite">
+              <span class="kicker-num">04</span>
+              <span class="kicker-sep">//</span>
+              <span>TWO SIGMA HALITE II · TRUESKILL (&mu; &minus; 3&sigma;)</span>
+            </div>
+            <h2 class="section-title">Halite II Orbital Warfare Tournament</h2>
+            <p class="section-desc">
+              Autonomous C++ and Python bots battle for planetary control across <strong id="halite-total-matches-copy">340</strong> 2-player duels and 4-player free-for-alls—benchmarked directly against 2017 World #2 human grandmaster <strong>FakePsyho</strong>, historical 2017 bot <strong>ML_V5</strong>, and the official starter bot.
+            </p>
+          </div>
+          <div class="section-meta-pills">
+            <span class="meta-pill pill-cyan" id="halite-updated-pill">60 FPS Authentic Visualizer</span>
+          </div>
+        </div>
+
+        <!-- Tactical Replay Theater + 340-Match Browser -->
+        <div class="halite-theater">
+          <!-- Left: 60 FPS Canvas Viewer Card -->
+          <div class="surface-card halite-stage-card">
+            <div class="halite-match-banner" id="halite-match-banner">
+              <!-- Match metadata populated by app.js -->
+            </div>
+
+            <div class="halite-viewer-shell" id="halite-viewer-mount">
+              <div class="hlt-loading">Initializing orbital telemetry…</div>
+            </div>
+
+            <div class="halite-combat-breakdown" id="halite-combat-breakdown">
+              <!-- Per-player color-matched damage & ship production bars -->
+            </div>
+          </div>
+
+          <!-- Right: 340-Match Archive Browser -->
+          <aside class="surface-card halite-browser-card">
+            <div class="card-head">
+              <div>
+                <span class="mono-label">REPLAY ARCHIVE</span>
+                <h3 class="card-title">Browse All <span id="halite-archive-count">340</span> Matches</h3>
+              </div>
+              <button type="button" class="btn btn-xs btn-ghost" id="halite-random-btn" title="Mount a random tournament match">
+                &#9861; Random
+              </button>
+            </div>
+
+            <!-- Curated Highlight Presets -->
+            <div class="preset-chips" id="halite-presets">
+              <!-- Populated by app.js -->
+            </div>
+
+            <!-- Browser Filters -->
+            <div class="halite-filter-stack">
+              <div class="halite-filter-row">
+                <select id="halite-bot-filter" aria-label="Filter matches by bot">
+                  <option value="all">All 17 Contenders</option>
+                </select>
+                <select id="halite-sort-filter" aria-label="Sort matches">
+                  <option value="id-asc">Order: Match #001 &rarr; #340</option>
+                  <option value="damage-desc">Bloodiest: Total Damage</option>
+                  <option value="ships-desc">Armada: Most Ships Built</option>
+                  <option value="turns-desc">Duration: Longest Turns</option>
+                </select>
+              </div>
+
+              <div class="halite-filter-row">
+                <div class="segmented-toggle seg-compact" role="group" aria-label="Match Format">
+                  <button type="button" class="seg-btn active" data-hlt-mode="all">All</button>
+                  <button type="button" class="seg-btn" data-hlt-mode="2">2P Duel</button>
+                  <button type="button" class="seg-btn" data-hlt-mode="4">4P FFA</button>
+                </div>
+                <input type="search" id="halite-search" class="compact-search" placeholder="ID, bot, seed…" autocomplete="off">
+              </div>
+            </div>
+
+            <!-- Paginated Match List -->
+            <div class="halite-match-list" id="halite-match-list" role="listbox" aria-label="Tournament Replays">
+              <!-- Populated by app.js -->
+            </div>
+
+            <div class="halite-pagination">
+              <button type="button" class="btn btn-xs btn-ghost" id="halite-page-prev">&larr; Prev</button>
+              <span class="mono-subtle" id="halite-page-info">1–20 of 340</span>
+              <button type="button" class="btn btn-xs btn-ghost" id="halite-page-next">Next &rarr;</button>
+            </div>
+          </aside>
+        </div>
+
+        <!-- 17-Bot TrueSkill Standings Table -->
+        <div class="surface-card table-card halite-standings-card">
+          <div class="card-head table-card-head">
+            <div>
+              <span class="mono-label">OFFICIAL TRUESKILL RANKINGS</span>
+              <h3 class="card-title">17-Contender Fleet Standings</h3>
+            </div>
+            <span class="mono-subtle">Click any contender’s “Matches” action to filter the replay theater above</span>
+          </div>
+
+          <div class="table-scroll">
+            <table class="telemetry-table halite-table">
+              <thead>
+                <tr>
+                  <th class="col-rank">#</th>
+                  <th>Contender &amp; Bot</th>
+                  <th>Lang</th>
+                  <th>TrueSkill (&mu;&minus;3&sigma;)</th>
+                  <th>Win Rate</th>
+                  <th>2P Record</th>
+                  <th>4P Record</th>
+                  <th>Avg Rank</th>
+                  <th>Avg Ships</th>
+                  <th>Avg Damage</th>
+                  <th>Replays</th>
+                </tr>
+              </thead>
+              <tbody id="halite-tbody">
+                <!-- Populated by app.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 // WEBSITE DESIGN BENCHMARK -->
+    <section id="websites" class="arena-section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-title-group">
+            <div class="section-kicker kicker-website">
+              <span class="kicker-num">05</span>
+              <span class="kicker-sep">//</span>
+              <span>META-ARENA · LIVE DESIGN SWITCHER</span>
+            </div>
+            <h2 class="section-title">Website Design Benchmark</h2>
+            <p class="section-desc">
+              Each AI model is handed only the official DragonMaxing logo and raw benchmark scripts, then tasked with designing and engineering the complete DragonMaxing website from scratch. Flip directly between live model designs below.
+            </p>
+          </div>
+          <div class="section-meta-pills">
+            <button type="button" class="btn btn-secondary btn-sm" id="switch-original-btn">
+              <span>Switch to Original Host Site</span>
+              <span aria-hidden="true">&#8599;</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Viewport Callout -->
+        <div class="current-viewport-banner">
+          <div class="cv-left">
+            <span class="cv-badge">ACTIVE VIEWPORT</span>
+            <div>
+              <strong>Gemini 4 Carbon</strong> &mdash; <em>“Pyrometric Crucible”</em>
+              <span class="cv-sub">You are currently experiencing Gemini 4 Carbon’s scratch-built telemetry observatory.</span>
+            </div>
+          </div>
+          <div class="cv-right mono-subtle" id="website-summary-counts">
+            <!-- Populated by app.js -->
+          </div>
+        </div>
+
+        <!-- Generated / Scored / Ready-to-Score Website Cards -->
+        <div class="website-showcase-grid" id="website-showcase-grid">
+          <!-- Populated from DRAGONMAXING_DATA.websites by app.js -->
+        </div>
+
+        <!-- Website Generation Queue -->
+        <div class="queue-panel" id="website-queue-panel">
+          <div class="queue-header">
+            <span class="mono-label">GENERATION QUEUE // AWAITING WEBSITE BUILD</span>
+            <span class="queue-count-pill" id="website-queue-count">0 Models</span>
+          </div>
+          <div class="queue-grid" id="website-queue-grid">
+            <!-- Populated dynamically for active models omitted from DRAGONMAXING_DATA.websites -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHIVE // #boycot-anthropic -->
+    <section id="boycot-anthropic" class="arena-section archive-section">
+      <div class="container">
+        <div class="archive-box">
+          <div class="archive-header">
+            <div>
+              <div class="archive-kicker">ARCHIVAL RECORD // #boycot-anthropic</div>
+              <h2 class="archive-title">No longer covered &middot; excluded from leaderboard rankings</h2>
+              <p class="archive-desc">
+                The following entries are retained strictly as historical records and are excluded from active composite and per-discipline rankings.
+              </p>
+            </div>
+            <span class="archive-stamp">EXCLUDED · UNRANKED</span>
+          </div>
+
+          <div class="archive-grid" id="boycott-archive-grid">
+            <!-- Populated from DRAGONMAXING_DATA.boycottedIds by app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img
+          id="footer-favicon"
+          src="../../../assets/branding/dragonmaxing-favicon.png"
+          alt="DragonMaxing Emblem"
+          width="34"
+          height="34"
+        >
+        <div>
+          <div class="footer-title">DragonMaxing Benchmark Observatory</div>
+          <div class="footer-sub">Designed &amp; engineered from scratch by <strong>Gemini 4 Carbon</strong> &middot; Offline-ready &amp; zero external dependencies</div>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="#leaderboard">01 Standings</a>
+        <a href="#dragons">02 Dragons</a>
+        <a href="#songs">03 Songs</a>
+        <a href="#halite">04 Halite II</a>
+        <a href="#websites">05 Websites</a>
+        <a href="#boycot-anthropic">Archive</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- STICKY MINI AUDIO PLAYER BAR -->
+  <div class="mini-player" id="mini-player" hidden>
+    <div class="mini-player-progress" id="mini-player-progress"></div>
+    <div class="mini-player-inner">
+      <button type="button" class="mini-play-btn" id="mini-play-btn" aria-label="Play or Pause">&#9654;</button>
+      <div class="mini-track-meta">
+        <div class="mini-track-title" id="mini-track-title">—</div>
+        <div class="mini-track-sub" id="mini-track-sub">—</div>
+      </div>
+      <span class="mini-time mono-num" id="mini-time">0:00 / 0:00</span>
+      <button type="button" class="btn btn-xs btn-ghost" id="mini-next-btn" title="Next Track">Next &#9197;</button>
+      <a href="#songs" class="btn btn-xs btn-ghost">Deck &uarr;</a>
+      <button type="button" class="mini-close-btn" id="mini-close-btn" aria-label="Stop and close mini player">&times;</button>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN DRAGON LIGHTBOX MODAL -->
+  <div class="modal-backdrop" id="lightbox-modal" hidden role="dialog" aria-modal="true" aria-label="Dragon Render Lightbox">
+    <div class="lightbox-dialog">
+      <div class="lightbox-topbar">
+        <div class="lightbox-meta" id="lightbox-meta"></div>
+        <div class="lightbox-actions">
+          <button type="button" class="vp-btn" id="lightbox-prev">&larr; Prev</button>
+          <button type="button" class="vp-btn" id="lightbox-next">Next &rarr;</button>
+          <button type="button" class="vp-btn vp-btn-close" id="lightbox-close">Esc &times;</button>
+        </div>
+      </div>
+      <div class="lightbox-img-stage">
+        <img id="lightbox-img" src="" alt="">
+      </div>
+      <div class="lightbox-caption" id="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <!-- CROSS-BENCHMARK MODEL DOSSIER MODAL -->
+  <div class="modal-backdrop" id="dossier-modal" hidden role="dialog" aria-modal="true" aria-label="Model Benchmark Dossier">
+    <div class="dossier-dialog">
+      <div class="dossier-header">
+        <div id="dossier-title-wrap"></div>
+        <button type="button" class="vp-btn vp-btn-close" id="dossier-close">&times;</button>
+      </div>
+      <div class="dossier-body" id="dossier-body"></div>
+    </div>
+  </div>
+
+  <!-- Canonical Benchmark Scripts (offline file:// + http(s):// compatible) -->
+  <script src="../../../assets/benchmark-data.js"></script>
+  <script src="../../../assets/halite2/data.js"></script>
+  <script src="../../../assets/halite2/sprites.js"></script>
+  <script src="../../../assets/halite2/viewer.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

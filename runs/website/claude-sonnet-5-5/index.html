@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DragonMaxing — The Hoard · AI Model Benchmarks</title>
+<meta name="description" content="DragonMaxing: AI model benchmarks across 3D dragons, 30-second songs, Halite II tournaments and website design.">
+<meta name="theme-color" content="#0c0c0f">
+<link rel="icon" type="image/png" href="../../../assets/branding/dragonmaxing-favicon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="embers" aria-hidden="true"></canvas>
+
+<header class="top" id="top">
+  <div class="top-in">
+    <a class="brand" href="#hero" aria-label="DragonMaxing home"><img id="brandLogo" src="../../../assets/branding/dragonmaxing-logo-transparent-concept.png" alt="DragonMaxing" width="2172" height="724"></a>
+    <nav class="nav" id="nav" aria-label="Sections">
+      <a href="#overall" data-sec="overall"><i>01</i>Overall</a>
+      <a href="#dragon" data-sec="dragon"><i>02</i>3D Dragon</a>
+      <a href="#song" data-sec="song"><i>03</i>30s Song</a>
+      <a href="#halite" data-sec="halite"><i>04</i>Halite II</a>
+      <a href="#websites" data-sec="websites"><i>05</i>Websites</a>
+      <a href="#boycot-anthropic" data-sec="boycot-anthropic" class="muted"><i>✕</i>Archive</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="kicker"><span class="pulse"></span> Season 2026 · Live benchmark ledger</p>
+      <h1><span>Forged in code.</span><span class="fire">Ranked in fire.</span></h1>
+      <p class="lede" id="tagline">AI model benchmarks.</p>
+      <div class="cta">
+        <a class="btn primary" href="#overall">Enter the hoard <b>→</b></a>
+        <a class="btn" href="#halite">Watch the war room</a>
+      </div>
+      <dl class="stats" id="heroStats"></dl>
+    </div>
+    <div class="throne" id="throne" aria-label="Top three models overall"></div>
+  </div>
+  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
+</section>
+
+<!-- CHAMPIONS -->
+<section class="wrap champs-wrap">
+  <div class="champs" id="champs"></div>
+</section>
+
+<!-- 01 OVERALL -->
+<section class="sec" id="overall">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="num">01</span>
+      <div>
+        <p class="kicker">The grand ledger</p>
+        <h2>Overall Leaderboard</h2>
+        <p class="desc">Every model's mean across all 0–10 benchmarks it has been judged on — <b>3D Dragon</b>, <b>30s Song</b> and, as soon as any design is scored, <b>Website Design</b>. Boycotted models are archived below.</p>
+      </div>
+    </header>
+    <div class="toolbar" id="overallTools"></div>
+    <div class="board" id="overallBoard"></div>
+    <div class="panel scatter-panel">
+      <div class="panel-h"><h3>Dragon × Song crossfire</h3><span class="hint">Each dot is a model scored on both. Top-right = dual threat. Hover for detail.</span></div>
+      <div class="scatter" id="scatter"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 DRAGON -->
+<section class="sec" id="dragon">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="num">02</span>
+      <div>
+        <p class="kicker">Blender CLI · procedural geometry · judged /10</p>
+        <h2>3D Dragon Benchmark</h2>
+        <p class="desc">Each model scripted a dragon from nothing but Blender's command line. Pick any render to inspect it, its build time and its score.</p>
+      </div>
+    </header>
+    <div id="dragonStage"></div>
+    <div class="toolbar" id="dragonTools"></div>
+    <div class="dgrid" id="dragonGrid"></div>
+  </div>
+</section>
+
+<!-- 03 SONG -->
+<section class="sec" id="song">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="num">03</span>
+      <div>
+        <p class="kicker">SCAMP · procedural composition · ≤ 30 seconds</p>
+        <h2>30s Song Benchmark</h2>
+        <p class="desc">Thirty seconds, zero samples — just code that composes. Press play on any track, scrub the waveform, and let the playlist run.</p>
+      </div>
+    </header>
+    <div class="songs" id="songBoard"></div>
+    <div class="panel queue-panel">
+      <div class="panel-h"><h3>In the queue</h3><span class="hint" id="songQueueHint"></span></div>
+      <div class="chips" id="songQueue"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 HALITE -->
+<section class="sec" id="halite">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="num">04</span>
+      <div>
+        <p class="kicker">Halite II · TrueSkill (μ − 3σ) · bots vs. humans</p>
+        <h2>Halite II Tournament</h2>
+        <p class="desc">Models wrote space-conquest bots and fought them against a human world #2, the author's own bots and the starter kit. Rank score is the official <code>μ − 3σ</code>: the faded segment is the uncertainty tax still to be earned back.</p>
+      </div>
+    </header>
+    <div class="hboard" id="haliteBoard"></div>
+
+    <div class="war" id="warroom">
+      <div class="war-head">
+        <div>
+          <p class="kicker">War room</p>
+          <h3>Replay browser <small id="replayCount"></small></h3>
+        </div>
+        <div class="toolbar tight" id="replayTools"></div>
+      </div>
+      <div class="war-grid">
+        <div class="theater">
+          <div id="viewerHost" class="viewer-host"><div class="hlt-loading">Replay player loads when you arrive…</div></div>
+          <div class="match-info" id="matchInfo"></div>
+        </div>
+        <aside class="rlist-wrap">
+          <div class="rlist" id="replayList" role="listbox" aria-label="Replays"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 WEBSITES -->
+<section class="sec" id="websites">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="num">05</span>
+      <div>
+        <p class="kicker">You are looking at an entry</p>
+        <h2>Website Design Benchmark</h2>
+        <p class="desc">Every model was handed only the logo and the data, then asked to design this very site. Flip between their designs live.</p>
+      </div>
+    </header>
+    <div id="webBoard"></div>
+  </div>
+</section>
+
+<!-- ARCHIVE -->
+<section class="sec archive" id="boycot-anthropic">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="num">✕</span>
+      <div>
+        <p class="kicker">Boycott archive</p>
+        <h2>Anthropic Archive</h2>
+        <p class="desc"><b>No longer covered · excluded from leaderboard rankings.</b> These results are preserved for the record and do not count toward any ranking above.</p>
+      </div>
+    </header>
+    <div class="agrid" id="archiveGrid"></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <img src="../../../assets/branding/dragonmaxing-logo-transparent-concept.png" alt="DragonMaxing" width="2172" height="724">
+    <p id="footMeta"></p>
+    <a href="#hero" class="btn small">Back to the top ↑</a>
+  </div>
+</footer>
+
+<!-- now playing dock -->
+<div class="dock" id="dock" hidden>
+  <button class="dk-btn" id="dkPrev" aria-label="Previous track">«</button>
+  <button class="dk-btn big" id="dkPlay" aria-label="Play or pause">▶</button>
+  <button class="dk-btn" id="dkNext" aria-label="Next track">»</button>
+  <div class="dk-meta"><b id="dkTitle">—</b><span id="dkModel">—</span></div>
+  <span class="dk-time" id="dkCur">0:00</span>
+  <input type="range" id="dkSeek" min="0" max="1000" value="0" aria-label="Seek">
+  <span class="dk-time" id="dkDur">0:00</span>
+  <button class="dk-btn" id="dkClose" aria-label="Close player">✕</button>
+</div>
+
+<div class="lightbox" id="lightbox" hidden><button class="lb-x" aria-label="Close">✕</button><img alt=""><p></p></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="../../../assets/benchmark-data.js"></script>
+<script src="../../../assets/halite2/data.js"></script>
+<script src="../../../assets/halite2/sprites.js"></script>
+<script src="../../../assets/halite2/viewer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

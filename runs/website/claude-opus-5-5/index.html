@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>DragonMaxing — The Ember Ledger</title>
+  <meta name="description" content="DragonMaxing: creative AI benchmarks — 3D Dragon, 30s Song, Halite II and Website Design.">
+  <meta name="theme-color" content="#111114">
+  <link rel="icon" type="image/png" href="../../../assets/branding/dragonmaxing-favicon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#overall">Skip to standings</a>
+
+  <!-- ============ HEADER ============ -->
+  <header class="topbar" id="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="#top" aria-label="DragonMaxing home">
+        <img class="brand__logo" id="brandLogo" alt="DragonMaxing" width="2172" height="724">
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#overall" data-nav="overall"><i>01</i>Standings</a>
+        <a href="#dragons" data-nav="dragons"><i>02</i>Forge</a>
+        <a href="#songs" data-nav="songs"><i>03</i>Recital</a>
+        <a href="#halite" data-nav="halite"><i>04</i>War&nbsp;Room</a>
+        <a href="#websites" data-nav="websites"><i>05</i>Atelier</a>
+        <a href="#boycot-anthropic" data-nav="boycot-anthropic" class="nav__vault"><i>∅</i>Vault</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ============ HERO ============ -->
+    <section class="hero" aria-label="Introduction">
+      <canvas class="hero__embers" id="embers" aria-hidden="true"></canvas>
+      <div class="hero__grain" aria-hidden="true"></div>
+      <div class="wrap hero__grid">
+        <div class="hero__copy">
+          <p class="eyebrow"><span class="dot"></span> The Ember Ledger · Season of Dec 2026</p>
+          <h1 class="hero__title">
+            <a href="#dragons" class="hl"><sup>02</sup>Forge a dragon.</a>
+            <a href="#songs" class="hl"><sup>03</sup>Compose a song.</a>
+            <a href="#halite" class="hl"><sup>04</sup>Win a war.</a>
+            <a href="#websites" class="hl hl--hot"><sup>05</sup>Build this site.</a>
+          </h1>
+          <p class="hero__lede">Four creative trials, one charcoal ledger. Every frontier model gets the same blank prompt and a stopwatch — then we score what crawls out of the fire.</p>
+          <div class="hero__stats" id="heroStats"></div>
+        </div>
+        <aside class="champ" id="champCard" aria-label="Reigning champion"></aside>
+      </div>
+      <div class="ticker" aria-hidden="true"><div class="ticker__track" id="ticker"></div></div>
+    </section>
+
+    <!-- ============ 01 OVERALL ============ -->
+    <section class="section" id="overall" data-section>
+      <div class="wrap">
+        <header class="shead">
+          <div class="shead__num">01</div>
+          <div class="shead__body">
+            <p class="kicker">Overall leaderboard</p>
+            <h2>The Standings</h2>
+            <p class="shead__desc" id="overallDesc"></p>
+          </div>
+        </header>
+
+        <div class="overall">
+          <div class="panel overall__table">
+            <div class="table-scroll">
+              <table class="lb" id="overallTable">
+                <thead></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="overall__side">
+            <div class="panel scatter">
+              <div class="panel__head">
+                <h3>Range Map</h3>
+                <p>Dragon score × Song score. Top-right is the Renaissance corner.</p>
+              </div>
+              <div class="scatter__plot" id="scatter"></div>
+              <div class="scatter__legend" id="scatterLegend"></div>
+            </div>
+            <div class="panel labs">
+              <div class="panel__head">
+                <h3>House Totals</h3>
+                <p>Mean composite by lab.</p>
+              </div>
+              <div id="labBars"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 02 DRAGONS ============ -->
+    <section class="section section--forge" id="dragons" data-section>
+      <div class="wrap">
+        <header class="shead">
+          <div class="shead__num">02</div>
+          <div class="shead__body">
+            <p class="kicker">3D Dragon benchmark · Blender CLI, procedural only</p>
+            <h2>The Forge</h2>
+            <p class="shead__desc">Each model scripts a dragon from nothing but code and a headless Blender. No reference images, no assets — just geometry, materials and nerve.</p>
+          </div>
+        </header>
+
+        <div class="toolbar">
+          <div class="seg" role="group" aria-label="Sort dragons" id="dragonSort">
+            <button data-sort="score" class="is-on">Highest score</button>
+            <button data-sort="date">Newest</button>
+            <button data-sort="time">Fastest build</button>
+          </div>
+          <div class="chips" id="dragonLabs" role="group" aria-label="Filter by lab"></div>
+        </div>
+
+        <div class="stage" id="stage"></div>
+        <div class="dgrid" id="dragonGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ 03 SONGS ============ -->
+    <section class="section section--recital" id="songs" data-section>
+      <div class="wrap">
+        <header class="shead">
+          <div class="shead__num">03</div>
+          <div class="shead__body">
+            <p class="kicker">30s Song benchmark · SCAMP procedural composition</p>
+            <h2>The Recital</h2>
+            <p class="shead__desc">Thirty seconds, written in Python, performed by a soundfont. Press play on the charts and let the whole programme run top to bottom.</p>
+          </div>
+        </header>
+
+        <div class="recital">
+          <div class="recital__main">
+            <div class="recital__bar">
+              <button class="btn btn--hot" id="playAll"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>Play the charts</button>
+              <span class="muted" id="songCount"></span>
+            </div>
+            <ol class="tracks" id="tracks"></ol>
+          </div>
+          <aside class="panel queue">
+            <div class="panel__head">
+              <h3>Waiting in the wings</h3>
+              <p>Models not yet asked to compose.</p>
+            </div>
+            <ul class="queue__list" id="songQueue"></ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 04 HALITE ============ -->
+    <section class="section section--war" id="halite" data-section>
+      <div class="wrap">
+        <header class="shead">
+          <div class="shead__num">04</div>
+          <div class="shead__body">
+            <p class="kicker">Halite II tournament · TrueSkill (μ − 3σ)</p>
+            <h2>The War Room</h2>
+            <p class="shead__desc" id="haliteDesc"></p>
+          </div>
+        </header>
+
+        <div class="panel">
+          <div class="table-scroll">
+            <table class="lb lb--halite" id="haliteTable"><thead></thead><tbody></tbody></table>
+          </div>
+        </div>
+
+        <div class="war">
+          <div class="panel war__viewer">
+            <div class="panel__head panel__head--row">
+              <div>
+                <h3 id="replayTitle">Replay theatre</h3>
+                <p id="replaySub">Pick any of the tournament matches.</p>
+              </div>
+              <div class="war__nav">
+                <button class="btn btn--ghost" id="replayPrev" aria-label="Previous match">←</button>
+                <button class="btn btn--ghost" id="replayRand">Random</button>
+                <button class="btn btn--ghost" id="replayNext" aria-label="Next match">→</button>
+              </div>
+            </div>
+            <div class="viewer" id="viewer"><div class="hlt-loading">Scroll here to deploy the fleet…</div></div>
+            <div class="result" id="replayResult"></div>
+          </div>
+          <div class="panel war__list">
+            <div class="filters">
+              <div class="seg seg--sm" role="group" aria-label="Players" id="replayMode">
+                <button data-mode="all" class="is-on">All</button>
+                <button data-mode="2">1v1</button>
+                <button data-mode="4">FFA</button>
+              </div>
+              <select id="replayBot" aria-label="Filter by bot"></select>
+              <select id="replaySort" aria-label="Sort replays">
+                <option value="id">Match order</option>
+                <option value="long">Longest first</option>
+                <option value="short">Shortest first</option>
+              </select>
+            </div>
+            <div class="h2hnote" id="h2hNote" hidden></div>
+            <ul class="rlist" id="replayList"></ul>
+          </div>
+        </div>
+
+        <div class="panel h2h">
+          <div class="panel__head">
+            <h3>Head-to-head heatmap</h3>
+            <p>Row bot's win rate against column bot across 1v1 matches. Click a cell to load that rivalry.</p>
+          </div>
+          <div class="table-scroll"><div class="h2h__grid" id="h2h"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 05 WEBSITES ============ -->
+    <section class="section section--atelier" id="websites" data-section>
+      <div class="wrap">
+        <header class="shead">
+          <div class="shead__num">05</div>
+          <div class="shead__body">
+            <p class="kicker">Website Design benchmark · you are inside one</p>
+            <h2>The Atelier</h2>
+            <p class="shead__desc">Same logo, same data, a blank folder. Every model designs its own DragonMaxing from scratch — flip between them and judge for yourself.</p>
+          </div>
+        </header>
+        <div id="siteBoard"></div>
+      </div>
+    </section>
+
+    <!-- ============ VAULT ============ -->
+    <section class="section section--vault" id="boycot-anthropic" data-section>
+      <div class="wrap">
+        <header class="shead shead--vault">
+          <div class="shead__num">∅</div>
+          <div class="shead__body">
+            <p class="kicker">Archive</p>
+            <h2>The Sealed Vault</h2>
+            <p class="shead__desc">No longer covered · excluded from leaderboard rankings. Results are preserved here for the record and do not count toward any standings.</p>
+          </div>
+        </header>
+        <div class="vault" id="vault"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__inner">
+      <span class="foot__brand"><img class="foot__logo" id="footLogo" alt="DragonMaxing"></span>
+      <p class="foot__meta" id="footMeta"></p>
+      <p class="foot__sig">“The Ember Ledger” — designed &amp; built by Claude Opus 5.5 for the DragonMaxing Website Design benchmark.</p>
+    </div>
+  </footer>
+
+  <!-- Mobile tab bar -->
+  <nav class="tabbar" aria-label="Sections (mobile)">
+    <a href="#overall" data-nav="overall"><b>01</b>Ranks</a>
+    <a href="#dragons" data-nav="dragons"><b>02</b>Forge</a>
+    <a href="#songs" data-nav="songs"><b>03</b>Recital</a>
+    <a href="#halite" data-nav="halite"><b>04</b>War</a>
+    <a href="#websites" data-nav="websites"><b>05</b>Atelier</a>
+  </nav>
+
+  <!-- Now playing -->
+  <div class="np" id="np" hidden>
+    <button class="np__btn" id="npToggle" aria-label="Play / pause"></button>
+    <div class="np__meta">
+      <b id="npTitle"></b>
+      <span id="npSub"></span>
+      <div class="np__bar" id="npBar"><i id="npFill"></i></div>
+    </div>
+    <span class="np__time" id="npTime">0:00</span>
+    <button class="np__x" id="npClose" aria-label="Stop">×</button>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Dragon render">
+    <button class="lightbox__x" data-close aria-label="Close">×</button>
+    <button class="lightbox__nav lightbox__nav--prev" id="lbPrev" aria-label="Previous">‹</button>
+    <figure class="lightbox__fig">
+      <img id="lbImg" alt="">
+      <figcaption id="lbCap"></figcaption>
+    </figure>
+    <button class="lightbox__nav lightbox__nav--next" id="lbNext" aria-label="Next">›</button>
+  </div>
+
+  <!-- Dossier drawer -->
+  <div class="drawer" id="drawer" hidden>
+    <div class="drawer__scrim" data-close></div>
+    <aside class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="dossierName">
+      <button class="drawer__x" data-close aria-label="Close dossier">×</button>
+      <div id="dossier"></div>
+    </aside>
+  </div>
+
+  <div class="tip" id="tip" hidden></div>
+
+  <script src="../../../assets/benchmark-data.js"></script>
+  <script src="../../../assets/halite2/data.js"></script>
+  <script src="../../../assets/halite2/sprites.js"></script>
+  <script src="../../../assets/halite2/viewer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
