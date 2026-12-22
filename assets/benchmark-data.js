@@ -733,9 +733,9 @@
           "title": "The Emberworks",
           "url": "runs/website/qwen4-surgical-v0.4/index.html",
           "preview": "assets/websites/qwen4_surgical_v0_4.jpg",
-          "score": null,
+          "score": 8.3,
           "time": "6h 23m",
-          "status": "unscored",
+          "status": "scored",
           "date": "2026-12-22",
           "summary": "A molten-forge aesthetic where every AI model is a specimen tempered in the dragon's crucible — charcoal-and-vermilion palette, a live rising-ember particle canvas, forged-metal cards with heat-ramp score rings, and mono-spaced readouts."
       }
