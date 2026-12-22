@@ -14,6 +14,7 @@ halite2/test_replays/
 halite2/replays/
 assets/halite2/replays/*.json.gz
 runs/halite2/**/*.log
+/[0-9]-*.log
 runs/halite2/**/*.hlt
 runs/halite2/**/*.o
 runs/halite2/andrew-2026/

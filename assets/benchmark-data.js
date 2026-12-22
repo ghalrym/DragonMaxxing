@@ -728,6 +728,16 @@
           "status": "scored",
           "date": "2026-12-21",
           "summary": "A dark ink-and-paper editorial index with subtle grain, vermilion and gold accents, and interactive showcases across 3D dragons, SCAMP songs, Halite II replays, and website designs."
+      },
+      "Qwen4-Surgical-v0.4": {
+          "title": "The Emberworks",
+          "url": "runs/website/qwen4-surgical-v0.4/index.html",
+          "preview": "assets/websites/qwen4_surgical_v0_4.jpg",
+          "score": null,
+          "time": "6h 23m",
+          "status": "unscored",
+          "date": "2026-12-22",
+          "summary": "A molten-forge aesthetic where every AI model is a specimen tempered in the dragon's crucible — charcoal-and-vermilion palette, a live rising-ember particle canvas, forged-metal cards with heat-ramp score rings, and mono-spaced readouts."
       }
   };
   for (const k of Object.keys(WEBSITES)) {
@@ -808,6 +818,16 @@
     "claude-haiku-5-5": { score: 0, tier: "Closed · anti-open-source", status: "scored", summary: "Closed-source lab that actively works against the open-source community." }
   };
 
+  const HALITE2_FAILURES = {
+    "Qwen4-Surgical-v0.4": {
+      "bot_name": "DNF (Failed)",
+      "lang": "Python",
+      "time": "17m 24s",
+      "date": "2026-12-22",
+      "summary": "Stopped mid-debug after its prototype bot died in 7 frames without producing a working run.sh."
+    }
+  };
+
   // Normalize Halite II TrueSkill (rank_score) to 0–10: 0 = Halite II Starter Bot, 10 = FakePsyho (#2 World).
   function haliteScoreOutOf10(rankScore, leaderboard) {
     if (rankScore == null) return null;
@@ -833,6 +853,7 @@
     openSource: OPEN_SOURCE,
     openSourceRubric: OPEN_SOURCE_RUBRIC,
     haliteScoreOutOf10,
+    haliteFailures: HALITE2_FAILURES,
     haliteExtraBots: HALITE2_EXTRA_BOTS,
     boycottedIds: BOYCOTTED_IDS,
     logos: LOGOS
