@@ -1049,10 +1049,10 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
         <label for="voter-name">Rater</label>
         <input id="voter-name" class="voter-input" type="text" placeholder="Your name" maxlength="40" autocomplete="off">
       </div>
-      <button id="btn-blind" class="btn" type="button" title="Hide model names and lab logos so you can rate purely on output quality">
-        Blind Mode
+      <button id="btn-blind" class="btn is-active" type="button" title="Toggle blind test mode (hides model names, lab logos, and identifying details)">
+        Blind Test: ON
       </button>
-      <button id="btn-prefill" class="btn" type="button" title="Pre-place items in this category using the current site scores">
+      <button id="btn-prefill" class="btn" type="button" title="Pre-place items in this category using the current site scores" hidden>
         Load Current
       </button>
       <button id="btn-combine" class="btn" type="button" title="Load friends' JSON ballots and average all scores">
@@ -1231,7 +1231,8 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
     return;
   }
 
-  const STORAGE_KEY = "dragonmaxing:tier-scorer:v1";
+  const STORAGE_KEY = "dragonmaxing:tier-scorer:v2";
+  const LEGACY_STORAGE_KEY = "dragonmaxing:tier-scorer:v1";
 
   const TIERS = [
     { score: 10, tag: "God Tier",   color: "#ff7f7f" },
@@ -1379,9 +1380,12 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
   function makeEmptyCategoryState(cat) {
     const tiers = {};
     for (const t of TIERS) tiers[String(t.score)] = [];
+    const shuffledIds = [...cat.items]
+      .sort((a, b) => (blindIndexMap[cat.id][a.id] || 0) - (blindIndexMap[cat.id][b.id] || 0))
+      .map((it) => it.id);
     return {
       tiers,
-      unranked: cat.items.map((it) => it.id)
+      unranked: shuffledIds
     };
   }
 
@@ -1391,7 +1395,7 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
     return {
       voter: "",
       activeCat: "dragon",
-      blindMode: false,
+      blindMode: true,
       dockInline: false,
       dockCollapsed: false,
       boards
@@ -1434,16 +1438,32 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
     const def = makeDefaultState();
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return def;
-      const parsed = JSON.parse(raw);
-      def.voter = typeof parsed.voter === "string" ? parsed.voter : "";
-      if (parsed.activeCat && catById[parsed.activeCat]) def.activeCat = parsed.activeCat;
-      def.blindMode = !!parsed.blindMode;
-      def.dockInline = !!parsed.dockInline;
-      def.dockCollapsed = !!parsed.dockCollapsed;
-      if (parsed.boards && typeof parsed.boards === "object") {
-        for (const cat of CATEGORIES) {
-          def.boards[cat.id] = reconcileBoard(cat, parsed.boards[cat.id]);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        def.voter = typeof parsed.voter === "string" ? parsed.voter : "";
+        if (parsed.activeCat && catById[parsed.activeCat]) def.activeCat = parsed.activeCat;
+        def.blindMode = parsed.blindMode !== undefined ? !!parsed.blindMode : true;
+        def.dockInline = !!parsed.dockInline;
+        def.dockCollapsed = !!parsed.dockCollapsed;
+        if (parsed.boards && typeof parsed.boards === "object") {
+          for (const cat of CATEGORIES) {
+            def.boards[cat.id] = reconcileBoard(cat, parsed.boards[cat.id]);
+          }
+        }
+        return def;
+      }
+      const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacy) {
+        const parsed = JSON.parse(legacy);
+        def.voter = typeof parsed.voter === "string" ? parsed.voter : "";
+        if (parsed.activeCat && catById[parsed.activeCat]) def.activeCat = parsed.activeCat;
+        def.blindMode = true;
+        def.dockInline = !!parsed.dockInline;
+        def.dockCollapsed = !!parsed.dockCollapsed;
+        if (parsed.boards && typeof parsed.boards === "object") {
+          for (const cat of CATEGORIES) {
+            def.boards[cat.id] = reconcileBoard(cat, parsed.boards[cat.id]);
+          }
         }
       }
     } catch (_) {}
@@ -1659,10 +1679,14 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
         </div>
       </div>`;
     } else {
+      const blindOsDetail = (item.factors || []).map((fid) => {
+        const f = rubricById[fid];
+        return f ? `${f.label} ${f.tier}` : fid;
+      }).join(" · ") || "Closed / unreleased weights";
       mediaHtml = `<div class="card-media">
         <div class="card-os-bg">
           <span class="os-badge ${osBadgeClass(item.title, item.factors)}">${escapeHtml(item.title)}</span>
-          <span class="os-mini-summary">${escapeHtml(item.summary)}</span>
+          <span class="os-mini-summary">${escapeHtml(state.blindMode ? blindOsDetail : item.summary)}</span>
         </div>
       </div>`;
     }
@@ -1832,7 +1856,8 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
     document.getElementById("voter-name").value = state.voter;
     const blindBtn = document.getElementById("btn-blind");
     blindBtn.classList.toggle("is-active", state.blindMode);
-    blindBtn.textContent = state.blindMode ? "Blind Mode: ON" : "Blind Mode";
+    blindBtn.textContent = state.blindMode ? "Blind Test: ON" : "Blind Test: OFF";
+    document.getElementById("btn-prefill").hidden = state.blindMode;
 
     document.body.classList.toggle("dock-inline", state.dockInline);
     document.body.classList.toggle("dock-collapsed", state.dockCollapsed && !state.dockInline);
@@ -2143,7 +2168,7 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
         <div class="inspect-stage">
           <div class="inspect-os-box">
             <span class="os-badge ${osBadgeClass(item.title, item.factors)}" style="font-size:12px;padding:5px 10px;">${escapeHtml(item.title)}</span>
-            <p class="inspect-desc" style="color:var(--text);">${escapeHtml(item.summary)}</p>
+            ${!state.blindMode ? `<p class="inspect-desc" style="color:var(--text);">${escapeHtml(item.summary)}</p>` : ""}
             ${factorPills ? `<div class="os-factor-list">${factorPills}</div>` : `<span class="meta">No positive rubric factors applied</span>`}
           </div>
         </div>
@@ -2690,7 +2715,7 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
     state.blindMode = !state.blindMode;
     saveState();
     renderAll();
-    showToast(state.blindMode ? "Blind Mode enabled — model names hidden" : "Blind Mode disabled");
+    showToast(state.blindMode ? "Blind Test ON — model names hidden" : "Blind Test OFF — model names revealed");
   });
 
   document.getElementById("btn-prefill").addEventListener("click", () => {

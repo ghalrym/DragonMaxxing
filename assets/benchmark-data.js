@@ -792,6 +792,8 @@
   const EXCLUDED_IDS = [
     "claude-fable-5-2",
     "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5",
     "claude-opus-5-6",
     "claude-sonnet-5-6",
     "kimi-k3",
