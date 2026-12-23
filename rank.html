@@ -2734,14 +2734,15 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
       }
     }
 
-    // Attach sub-criterion averages onto every composite section entry
+    // Attach sub-criterion averages onto every composite section entry (for multi-criterion sections)
     for (const sec of SECTIONS) {
+      if (sec.subCats.length <= 1) continue;
       for (const item of sec.items) {
         const comp = averagedScores[sec.id][item.id];
         if (!comp) continue;
         const subAvg = {};
         for (const sub of sec.subCats) {
-          subAvg[sub.subKey] = flatScores[sub.id][item.id] ?? null;
+          subAvg[sub.subKey] = (flatScores[sub.id] && flatScores[sub.id][item.id]) ?? null;
         }
         comp.subAvg = subAvg;
       }
