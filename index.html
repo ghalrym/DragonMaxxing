@@ -95,6 +95,24 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   background: var(--surface-2);
   color: var(--text);
 }
+.rank-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font: 500 13.5px/1 var(--font);
+  color: var(--text-2);
+  transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+  white-space: nowrap;
+}
+.rank-link:hover {
+  background: var(--surface-2);
+  border-color: rgba(255, 74, 28, 0.45);
+  color: var(--text);
+}
 
 .meta { font: var(--t-meta); color: var(--text-3); letter-spacing: 0.01em; }
 .logo { display: inline-flex; width: 16px; height: 16px; color: var(--text); flex: none; }
@@ -1840,6 +1858,7 @@ function renderHome(tab = activeTab) {
         <button class="tab" role="tab" data-tab="website" aria-selected="${tab === "website"}">Website</button>
         <button class="tab" role="tab" data-tab="opensource" aria-selected="${tab === "opensource"}">Open Source</button>
       </div>
+      <a class="rank-link" href="rank.html" title="Drag-and-drop 1–10 tier list scorer & JSON ballot combiner">1–10 Tier Scorer ↗</a>
     </div>
     <main class="board${tab === "halite2" ? " board--single" : ""}">
       <div class="rank" role="list" id="rank"></div>

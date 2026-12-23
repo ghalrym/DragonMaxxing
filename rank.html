@@ -1,0 +1,2752 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>DragonMaxing — 1–10 Tier List Scorer</title>
+<link rel="icon" type="image/png" href="assets/branding/dragonmaxing-favicon.png">
+<style>
+:root {
+  --bg: #111114;
+  --surface: #18181d;
+  --surface-2: #222229;
+  --surface-3: #2b2b34;
+  --lane: #151519;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #f3f1ec;
+  --text-2: #a6a39b;
+  --text-3: #76736c;
+  --accent: #ff4a1c;
+  --accent-soft: rgba(255, 74, 28, 0.16);
+  --ok: #4ade80;
+  --warn: #f59e0b;
+
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-fast: 140ms;
+  --gutter: clamp(16px, 3vw, 40px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg); }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 400 14px/1.45 var(--font);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 1;
+  min-height: 100vh;
+  padding-bottom: 240px;
+}
+body.dock-inline { padding-bottom: 64px; }
+body.dock-collapsed { padding-bottom: 84px; }
+body.is-dragging { user-select: none; -webkit-user-select: none; cursor: grabbing !important; }
+body.is-dragging * { cursor: grabbing !important; }
+
+a { color: inherit; text-decoration: none; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+.page {
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: 20px var(--gutter) 32px;
+}
+
+/* ---------- Header ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.wordmark {
+  display: inline-flex;
+  width: 188px;
+  flex: none;
+}
+.wordmark img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: lighten;
+}
+.page-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font: 500 12px/1 var(--mono);
+  color: var(--text-2);
+  letter-spacing: 0.02em;
+}
+.page-badge b { color: var(--text); font-weight: 600; }
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.voter-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.voter-wrap label {
+  font: 500 11px/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+  user-select: none;
+}
+.voter-input {
+  background: transparent;
+  border: 0;
+  width: 126px;
+  font: 500 13px/1 var(--font);
+  color: var(--text);
+  outline: none;
+}
+.voter-input::placeholder { color: var(--text-3); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font: 500 13px/1 var(--font);
+  color: var(--text);
+  white-space: nowrap;
+  transition: background var(--t-fast), border-color var(--t-fast), transform var(--t-fast), opacity var(--t-fast);
+}
+.btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: #fff;
+}
+.btn-primary:hover { background: #ff5b31; border-color: transparent; }
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-2);
+}
+.btn-ghost:hover { color: var(--text); background: var(--surface); }
+.btn-sm { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 7px; }
+.btn.is-active {
+  background: var(--accent-soft);
+  border-color: rgba(255, 74, 28, 0.5);
+  color: #ff9c82;
+}
+.btn-danger:hover {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+
+/* ---------- Category Bar ---------- */
+.subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  flex-wrap: wrap;
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border-radius: 7px;
+  font: 500 13.5px/1 var(--font);
+  color: var(--text-2);
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.tab:hover { color: var(--text); }
+.tab[aria-selected="true"] {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.tab-count {
+  font: 500 11px/1 var(--mono);
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-3);
+}
+.tab[aria-selected="true"] .tab-count { color: var(--text-2); }
+.tab-count.is-done {
+  background: rgba(74, 222, 128, 0.16);
+  color: var(--ok);
+}
+
+.subbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.halite-note {
+  font: 400 12px/1 var(--mono);
+  color: var(--text-3);
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed var(--border);
+}
+
+/* ---------- Progress / Hint Strip ---------- */
+.status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.progress-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.progress-bar {
+  width: 140px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  width: 0%;
+  transition: width 220ms var(--ease);
+}
+.hint-text {
+  font: 400 12px/1.3 var(--mono);
+  color: var(--text-3);
+}
+.hint-text kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  color: var(--text-2);
+  font: 500 11px/1.2 var(--mono);
+}
+
+/* ---------- Tier Board (TierMaker style 10 -> 1) ---------- */
+.tier-board {
+  margin-top: 14px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid #09090b;
+  background: #09090b;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.tier-row {
+  display: grid;
+  grid-template-columns: 94px minmax(0, 1fr) 52px;
+  min-height: 98px;
+  background: var(--lane);
+  transition: background var(--t-fast);
+}
+.tier-row.is-drop-target {
+  background: #202029;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.tier-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 6px;
+  color: #141418;
+  text-align: center;
+  user-select: none;
+  background: var(--tier-color, #ff7f7f);
+}
+.tier-num {
+  font: 800 28px/1 var(--font);
+  letter-spacing: -0.03em;
+}
+.tier-tag {
+  font: 700 10px/1.1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.72;
+}
+
+.tier-lane {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  min-height: 98px;
+  position: relative;
+}
+.tier-lane-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-left: 16px;
+  font: 400 12px/1 var(--mono);
+  color: rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+  user-select: none;
+}
+
+.tier-side {
+  background: #0b0b0e;
+  border-left: 2px solid #09090b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 4px;
+}
+.tier-count {
+  font: 600 12px/1 var(--mono);
+  color: var(--text-3);
+}
+.tier-count.has-items { color: var(--text-2); }
+.tier-clear-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-3);
+  opacity: 0.45;
+  transition: opacity var(--t-fast), background var(--t-fast), color var(--t-fast);
+}
+.tier-row:hover .tier-clear-btn { opacity: 1; }
+.tier-clear-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+.tier-clear-btn[hidden] { display: none; }
+
+/* ---------- Item Cards ---------- */
+.item-card {
+  position: relative;
+  width: 148px;
+  border-radius: 7px;
+  background: var(--surface-2);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transition: transform 120ms var(--ease), border-color var(--t-fast), box-shadow var(--t-fast), opacity var(--t-fast);
+  flex: none;
+}
+.item-card:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+  transform: translateY(-1px);
+}
+.item-card.is-source-dragging {
+  opacity: 0.25;
+  transform: scale(0.97);
+}
+.item-card.is-playing {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 8px 22px rgba(255, 74, 28, 0.22);
+}
+
+.card-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0e0e12;
+  overflow: hidden;
+}
+.card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+.card-media.contain-sun img { object-fit: contain; background: #021728; }
+.card-media.contain-shard img { object-fit: contain; background: #17103c; }
+.card-media.contain-dark img { object-fit: contain; background: #000; }
+
+/* Song card visual */
+.card-song-bg {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 22% 20%, rgba(255, 74, 28, 0.22), transparent 65%), #14141a;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 7px 8px 6px;
+  position: relative;
+}
+.card-song-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.song-play-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(255, 74, 28, 0.35);
+  transition: transform 110ms var(--ease), background var(--t-fast);
+  flex: none;
+}
+.song-play-btn:hover { transform: scale(1.08); background: #ff5b31; }
+.song-dur {
+  font: 500 10.5px/1 var(--mono);
+  color: var(--text-2);
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+}
+.song-waves {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 26px;
+  padding: 0 2px;
+}
+.song-waves i {
+  flex: 1;
+  border-radius: 2px;
+  background: rgba(243, 241, 236, 0.32);
+  transition: background var(--t-fast);
+}
+.item-card.is-playing .song-waves i {
+  background: rgba(255, 114, 76, 0.85);
+}
+.song-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.song-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 100ms linear;
+}
+
+/* Open Source card visual */
+.card-os-bg {
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(145deg, #1b1b23 0%, #121217 100%);
+}
+.os-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 3px 7px;
+  border-radius: 5px;
+  font: 600 10px/1.1 var(--mono);
+  letter-spacing: 0.02em;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+.os-badge.tier-open { background: rgba(74, 222, 128, 0.18); color: #86efac; }
+.os-badge.tier-delayed { background: rgba(251, 191, 36, 0.18); color: #fde68a; }
+.os-badge.tier-closed { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+.os-badge.tier-anti { background: rgba(248, 113, 113, 0.2); color: #fca5a5; }
+.os-mini-summary {
+  font-size: 10.5px;
+  line-height: 1.25;
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-foot {
+  padding: 6px 8px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--surface-2);
+}
+.card-title {
+  font: 600 11.5px/1.2 var(--font);
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.card-logo {
+  width: 12px;
+  height: 12px;
+  display: inline-flex;
+  flex: none;
+  color: var(--text-2);
+}
+.card-logo svg { width: 100%; height: 100%; }
+.card-sub {
+  font: 400 10.5px/1.2 var(--mono);
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-inspect-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: rgba(12, 12, 15, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--t-fast), background var(--t-fast);
+  z-index: 2;
+}
+.item-card:hover .card-inspect-btn,
+.item-card:focus-within .card-inspect-btn { opacity: 1; }
+.card-inspect-btn:hover { background: var(--accent); border-color: transparent; }
+
+/* Insertion marker during drag */
+.drop-indicator {
+  width: 4px;
+  height: 112px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 12px rgba(255, 74, 28, 0.8);
+  flex: none;
+  pointer-events: none;
+}
+
+/* Floating drag ghost */
+.drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 5000;
+  pointer-events: none;
+  transform-origin: center center;
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.65), 0 0 0 2px var(--accent);
+  border-radius: 8px;
+  opacity: 0.96;
+}
+
+/* ---------- Unranked Tray (Sticky bottom dock or Inline) ---------- */
+.unranked-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 900;
+  background: rgba(17, 17, 21, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border-strong);
+  box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.55);
+  transition: transform 200ms var(--ease);
+}
+body.dock-inline .unranked-dock {
+  position: static;
+  margin-top: 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  backdrop-filter: none;
+  box-shadow: none;
+  background: var(--surface);
+}
+.unranked-inner {
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: 10px var(--gutter) 12px;
+}
+body.dock-inline .unranked-inner {
+  padding: 12px 14px 16px;
+}
+.unranked-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.unranked-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 600 13px/1 var(--font);
+}
+.unranked-pill {
+  font: 600 11px/1 var(--mono);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+.unranked-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.now-playing-bar {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid rgba(255, 74, 28, 0.35);
+  max-width: 420px;
+}
+.now-playing-bar.is-visible { display: inline-flex; }
+.np-title {
+  font: 500 12px/1 var(--font);
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
+}
+.np-scrub {
+  width: 100px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.np-time {
+  font: 500 11px/1 var(--mono);
+  color: var(--text-2);
+  min-width: 48px;
+  text-align: right;
+}
+
+.unranked-lane {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  gap: 9px;
+  padding: 4px 2px 8px;
+  min-height: 130px;
+  border-radius: 8px;
+  transition: background var(--t-fast), box-shadow var(--t-fast);
+}
+body.dock-inline .unranked-lane {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  min-height: 136px;
+}
+body.dock-collapsed:not(.dock-inline) .unranked-lane {
+  display: none;
+}
+.unranked-lane.is-drop-target {
+  background: rgba(255, 74, 28, 0.08);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.unranked-empty {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 112px;
+  font: 500 13px/1 var(--mono);
+  color: var(--ok);
+  border: 1px dashed rgba(74, 222, 128, 0.3);
+  border-radius: 8px;
+  background: rgba(74, 222, 128, 0.04);
+}
+
+/* ---------- Modals ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: rgba(8, 8, 11, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-backdrop[hidden] { display: none; }
+
+.modal {
+  width: min(1040px, 100%);
+  max-height: 92vh;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal.modal-wide { width: min(1200px, 100%); }
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  background: #141419;
+}
+.modal-title {
+  font: 600 16px/1.2 var(--font);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.modal-sub {
+  font: 400 12px/1 var(--mono);
+  color: var(--text-3);
+  margin-top: 3px;
+}
+.modal-body {
+  padding: 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.modal-foot {
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  background: #141419;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Inspector modal */
+.inspect-stage {
+  position: relative;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0b0b0e;
+  border: 1px solid var(--border);
+}
+.inspect-stage img {
+  width: 100%;
+  max-height: 58vh;
+  object-fit: contain;
+  display: block;
+  background: #0b0b0e;
+}
+.inspect-iframe {
+  width: 100%;
+  height: 58vh;
+  border: 0;
+  background: #111114;
+  display: block;
+}
+.inspect-audio-box {
+  padding: 28px 24px;
+  background: radial-gradient(circle at 20% 20%, rgba(255, 74, 28, 0.18), transparent 60%), #131318;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.inspect-audio-box audio {
+  width: 100%;
+}
+.inspect-os-box {
+  padding: 22px;
+  background: #131318;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.os-factor-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.os-factor-pill {
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font: 500 12px/1.2 var(--mono);
+  color: var(--text);
+}
+.inspect-desc {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+.quick-tier-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.quick-tier-label {
+  font: 500 11.5px/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-3);
+  margin-right: 4px;
+}
+.qt-btn {
+  min-width: 38px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font: 700 14px/1 var(--font);
+  color: #121216;
+  background: var(--tier-color, #444);
+  opacity: 0.82;
+  transition: transform 100ms var(--ease), opacity var(--t-fast), box-shadow var(--t-fast);
+}
+.qt-btn:hover { opacity: 1; transform: translateY(-1px); }
+.qt-btn.is-current {
+  opacity: 1;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent);
+}
+.qt-btn-unranked {
+  background: var(--surface-3);
+  color: var(--text-2);
+  font: 500 12px/1 var(--mono);
+  border: 1px solid var(--border-strong);
+}
+
+/* Export / Combine forms */
+.json-box {
+  width: 100%;
+  min-height: 220px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: #0d0d11;
+  border: 1px solid var(--border-strong);
+  font: 400 12px/1.5 var(--mono);
+  color: #e4e1da;
+  resize: vertical;
+}
+.json-box.compact { min-height: 120px; }
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+.summary-stat {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.summary-stat-k { font: 500 11px/1 var(--mono); color: var(--text-3); text-transform: uppercase; }
+.summary-stat-v { font: 700 18px/1.2 var(--font); margin-top: 4px; }
+
+.dropzone {
+  padding: 16px;
+  border-radius: 10px;
+  border: 1.5px dashed var(--border-strong);
+  background: rgba(255, 255, 255, 0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dropzone.is-dragover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.voter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.voter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  font: 500 12.5px/1 var(--font);
+}
+.voter-chip small {
+  font: 400 11px/1 var(--mono);
+  color: var(--text-3);
+}
+.voter-chip button {
+  color: var(--text-3);
+  font-size: 14px;
+  line-height: 1;
+}
+.voter-chip button:hover { color: #fca5a5; }
+
+.avg-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.avg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.avg-table th, .avg-table td {
+  padding: 9px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.avg-table th {
+  font: 500 11px/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-3);
+  background: #131318;
+}
+.avg-table tr:last-child td { border-bottom: 0; }
+.avg-score-cell {
+  font: 700 15px/1 var(--mono);
+  color: var(--text);
+}
+.avg-score-cell.is-top { color: var(--accent); }
+.avg-votes-cell {
+  font: 400 11.5px/1.3 var(--mono);
+  color: var(--text-2);
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-16px);
+  z-index: 6000;
+  padding: 9px 15px;
+  border-radius: 9px;
+  background: #1e1e26;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  font: 500 13px/1 var(--font);
+  color: var(--text);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+}
+.toast.is-shown {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 720px) {
+  .tier-row { grid-template-columns: 64px minmax(0, 1fr) 40px; min-height: 86px; }
+  .tier-num { font-size: 22px; }
+  .tier-tag { font-size: 9px; }
+  .item-card { width: 128px; }
+  .hint-text { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header class="topbar">
+    <div class="brand-group">
+      <a class="wordmark" href="index.html" title="Back to DragonMaxing Leaderboard">
+        <img src="assets/branding/dragonmaxing-logo.png" width="2172" height="724" alt="DragonMaxing">
+      </a>
+      <span class="page-badge"><b>1–10</b> Tier Scorer</span>
+      <a class="btn btn-ghost btn-sm" href="index.html">← Leaderboard</a>
+    </div>
+
+    <div class="header-controls">
+      <div class="voter-wrap" title="Your name appears in your exported JSON ballot">
+        <label for="voter-name">Rater</label>
+        <input id="voter-name" class="voter-input" type="text" placeholder="Your name" maxlength="40" autocomplete="off">
+      </div>
+      <button id="btn-blind" class="btn" type="button" title="Hide model names and lab logos so you can rate purely on output quality">
+        Blind Mode
+      </button>
+      <button id="btn-prefill" class="btn" type="button" title="Pre-place items in this category using the current site scores">
+        Load Current
+      </button>
+      <button id="btn-combine" class="btn" type="button" title="Load friends' JSON ballots and average all scores">
+        Combine / Average
+      </button>
+      <button id="btn-export" class="btn btn-primary" type="button">
+        Export JSON
+      </button>
+    </div>
+  </header>
+
+  <div class="subbar">
+    <div class="tabs" id="cat-tabs" role="tablist" aria-label="Rankable Benchmarks"></div>
+    <div class="subbar-right">
+      <span class="halite-note">Halite II excluded (algorithmic TrueSkill)</span>
+      <button id="btn-shuffle" class="btn btn-ghost btn-sm" type="button" title="Randomize order of unranked items">Shuffle Unranked</button>
+      <button id="btn-clear-cat" class="btn btn-ghost btn-sm btn-danger" type="button" title="Move all items in this category back to Unranked">Reset Tab</button>
+    </div>
+  </div>
+
+  <div class="status-strip">
+    <div class="progress-group">
+      <strong id="progress-label">0 / 0 ranked</strong>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <span id="overall-progress" class="meta"></span>
+    </div>
+    <div class="hint-text">
+      Drag cards into tiers 10–1 · Click a card to inspect full-size · Keys <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>=10, <kbd>←</kbd><kbd>→</kbd> in inspector
+    </div>
+  </div>
+
+  <main class="tier-board" id="tier-board" aria-label="1 to 10 Tier Board"></main>
+</div>
+
+<!-- Unranked Tray -->
+<section class="unranked-dock" id="unranked-dock" aria-label="Unranked Items">
+  <div class="unranked-inner">
+    <div class="unranked-head">
+      <div class="unranked-title">
+        <span>Unranked Pool</span>
+        <span class="unranked-pill" id="unranked-count">0 left</span>
+        <div class="now-playing-bar" id="now-playing-bar">
+          <button type="button" id="np-toggle" class="btn btn-sm" style="height:24px;padding:0 8px;">Pause</button>
+          <span class="np-title" id="np-title">—</span>
+          <input type="range" id="np-scrub" class="np-scrub" min="0" max="100" value="0" step="0.1" aria-label="Seek audio">
+          <span class="np-time" id="np-time">0:00</span>
+        </div>
+      </div>
+      <div class="unranked-actions">
+        <button id="btn-dock-mode" class="btn btn-ghost btn-sm" type="button">Move Below Board</button>
+        <button id="btn-dock-collapse" class="btn btn-ghost btn-sm" type="button">Collapse</button>
+      </div>
+    </div>
+    <div class="unranked-lane" id="unranked-lane" data-drop-tier="unranked"></div>
+  </div>
+</section>
+
+<!-- Item Inspector Modal -->
+<div class="modal-backdrop" id="inspect-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="inspect-title">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="inspect-title">—</div>
+        <div class="modal-sub" id="inspect-sub"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button type="button" class="btn btn-ghost btn-sm" id="inspect-prev">← Prev</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="inspect-next">Next →</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="inspect-close">Close</button>
+      </div>
+    </div>
+    <div class="modal-body" id="inspect-body"></div>
+    <div class="modal-foot">
+      <div class="quick-tier-bar" id="inspect-tier-bar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Export / Import Ballot Modal -->
+<div class="modal-backdrop" id="export-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="export-title">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="export-title">Export / Import Your Score Ballot (JSON)</div>
+        <div class="modal-sub">Share this JSON with Andrew or paste it into Combine / Average with your friends.</div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="export-close">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="summary-grid" id="export-summary"></div>
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:13px;">Your Ballot JSON</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-copy-json">Copy JSON</button>
+            <button type="button" class="btn btn-sm" id="btn-download-json">Download .json</button>
+          </div>
+        </div>
+        <textarea id="export-textarea" class="json-box" readonly spellcheck="false"></textarea>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:13px;">Load / Restore a Saved Ballot JSON</strong>
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+            Upload .json
+            <input type="file" id="import-ballot-file" accept=".json,application/json" hidden>
+          </label>
+        </div>
+        <textarea id="import-textarea" class="json-box compact" placeholder="Paste a previously exported ballot JSON here to restore it onto your board..." spellcheck="false"></textarea>
+        <div style="margin-top:8px;display:flex;justify-content:flex-end;">
+          <button type="button" class="btn btn-sm" id="btn-apply-import">Load Onto My Board</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Combine & Average Modal -->
+<div class="modal-backdrop" id="combine-modal" hidden>
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="combine-title">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="combine-title">Combine &amp; Average Friends' Ballots</div>
+        <div class="modal-sub">Drop or paste JSON ballots from you and your friends to compute averaged 1–10 scores.</div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="combine-close">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="dropzone" id="combine-dropzone">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="combine-include-self" checked style="accent-color:var(--accent);width:15px;height:15px;">
+            <span>Include my current board (<strong id="combine-self-name">Anonymous</strong>)</span>
+          </label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <label class="btn btn-sm" style="cursor:pointer;">
+              Add .json Files
+              <input type="file" id="combine-file-input" accept=".json,application/json" multiple hidden>
+            </label>
+            <button type="button" class="btn btn-ghost btn-sm" id="combine-clear-friends">Clear Friends</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:flex-start;">
+          <textarea id="combine-paste" class="json-box compact" style="min-height:76px;" placeholder="Paste one or more friend JSON objects (or a JSON array of ballots) here, then click Add Pasted JSON..." spellcheck="false"></textarea>
+          <button type="button" class="btn btn-sm" id="combine-add-paste" style="height:36px;">Add Pasted JSON</button>
+        </div>
+        <div class="voter-chips" id="combine-voter-chips"></div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div class="tabs" id="combine-cat-tabs"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-copy-combined">Copy Averaged JSON</button>
+          <button type="button" class="btn btn-sm" id="btn-download-combined">Download Averaged .json</button>
+        </div>
+      </div>
+
+      <div class="avg-table-wrap" id="combine-table-wrap"></div>
+
+      <div>
+        <strong style="font-size:12.5px;color:var(--text-2);display:block;margin-bottom:6px;">Combined &amp; Averaged JSON (give this directly to update the site)</strong>
+        <textarea id="combine-output" class="json-box compact" readonly spellcheck="false"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/benchmark-data.js"></script>
+<script>
+(function () {
+  const DATA = window.DRAGONMAXING_DATA;
+  if (!DATA) {
+    document.body.innerHTML = "<div style='padding:40px;font-family:sans-serif;color:#f3f1ec;'>Failed to load assets/benchmark-data.js.</div>";
+    return;
+  }
+
+  const STORAGE_KEY = "dragonmaxing:tier-scorer:v1";
+
+  const TIERS = [
+    { score: 10, tag: "God Tier",   color: "#ff7f7f" },
+    { score: 9,  tag: "Elite",      color: "#ffa46b" },
+    { score: 8,  tag: "Great",      color: "#ffc66e" },
+    { score: 7,  tag: "Strong",     color: "#ffe47a" },
+    { score: 6,  tag: "Solid",      color: "#dff27c" },
+    { score: 5,  tag: "Mid",        color: "#b3f08c" },
+    { score: 4,  tag: "Below Avg",  color: "#86e6b6" },
+    { score: 3,  tag: "Weak",       color: "#7dd4f5" },
+    { score: 2,  tag: "Rough",      color: "#9cb5ff" },
+    { score: 1,  tag: "Bottom",     color: "#c39eff" }
+  ];
+
+  const excludedSet = new Set(DATA.excludedIds || DATA.boycottedIds || []);
+  const activeModels = (DATA.models || []).filter((m) => !excludedSet.has(m.id));
+  const modelById = Object.fromEntries(activeModels.map((m) => [m.id, m]));
+  const rubricById = Object.fromEntries((DATA.openSourceRubric || []).map((r) => [r.id, r]));
+
+  const CATEGORIES = [
+    {
+      id: "dragon",
+      label: "3D Dragon",
+      noun: "Dragon",
+      items: activeModels
+        .filter((m) => !!m.img)
+        .map((m) => ({
+          id: m.id,
+          name: m.name,
+          lab: m.lab,
+          title: m.dragon || m.name,
+          img: m.img,
+          fit: m.fit || "",
+          currentScore: typeof m.score === "number" ? m.score : null,
+          time: m.time || "",
+          summary: m.summary || ""
+        }))
+    },
+    {
+      id: "song",
+      label: "30s Song",
+      noun: "Track",
+      items: activeModels
+        .filter((m) => DATA.songs && DATA.songs[m.id] && DATA.songs[m.id].audio)
+        .map((m) => {
+          const s = DATA.songs[m.id];
+          return {
+            id: m.id,
+            name: m.name,
+            lab: m.lab,
+            title: s.title || m.name,
+            audio: s.audio,
+            duration: s.duration || "",
+            currentScore: typeof s.score === "number" ? s.score : null,
+            time: s.time || "",
+            summary: s.summary || ""
+          };
+        })
+    },
+    {
+      id: "website",
+      label: "Website Design",
+      noun: "Website",
+      items: activeModels
+        .filter((m) => DATA.websites && DATA.websites[m.id] && (DATA.websites[m.id].preview || DATA.websites[m.id].url))
+        .map((m) => {
+          const w = DATA.websites[m.id];
+          return {
+            id: m.id,
+            name: m.name,
+            lab: m.lab,
+            title: w.title || m.name,
+            preview: w.preview || "",
+            url: w.url || "",
+            currentScore: typeof w.score === "number" ? w.score : null,
+            time: w.time || "",
+            summary: w.summary || ""
+          };
+        })
+    },
+    {
+      id: "openSource",
+      label: "Open Source",
+      noun: "Policy",
+      items: activeModels
+        .filter((m) => DATA.openSource && DATA.openSource[m.id])
+        .map((m) => {
+          const o = DATA.openSource[m.id];
+          return {
+            id: m.id,
+            name: m.name,
+            lab: m.lab,
+            title: o.tier || m.name,
+            factors: o.factors || [],
+            currentScore: typeof o.score === "number" ? o.score : null,
+            summary: o.summary || ""
+          };
+        })
+    }
+  ];
+
+  const catById = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
+
+  // Deterministic blind codes per category (shuffled once per session or deterministic hash)
+  const blindIndexMap = {};
+  for (const cat of CATEGORIES) {
+    const sorted = [...cat.items].sort((a, b) => hashStr(cat.id + ":" + a.id) - hashStr(cat.id + ":" + b.id));
+    blindIndexMap[cat.id] = Object.fromEntries(sorted.map((it, idx) => [it.id, idx + 1]));
+  }
+
+  function hashStr(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+    return h >>> 0;
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function waveBars(seedStr) {
+    let h = 2166136261;
+    for (let i = 0; i < seedStr.length; i++) h = Math.imul(h ^ seedStr.charCodeAt(i), 16777619);
+    const out = [];
+    for (let i = 0; i < 22; i++) {
+      h = Math.imul(h ^ (i + 19), 16777619);
+      const pct = 20 + (Math.abs(h) % 80);
+      out.push(`<i style="height:${pct}%"></i>`);
+    }
+    return out.join("");
+  }
+
+  function osBadgeClass(tierStr, factors) {
+    if ((factors || []).includes("anti_open")) return "tier-anti";
+    if ((factors || []).includes("delayed_release")) return "tier-delayed";
+    if ((factors || []).includes("open_weights")) return "tier-open";
+    return "tier-closed";
+  }
+
+  // ---------- Persistent State ----------
+  function makeEmptyCategoryState(cat) {
+    const tiers = {};
+    for (const t of TIERS) tiers[String(t.score)] = [];
+    return {
+      tiers,
+      unranked: cat.items.map((it) => it.id)
+    };
+  }
+
+  function makeDefaultState() {
+    const boards = {};
+    for (const cat of CATEGORIES) boards[cat.id] = makeEmptyCategoryState(cat);
+    return {
+      voter: "",
+      activeCat: "dragon",
+      blindMode: false,
+      dockInline: false,
+      dockCollapsed: false,
+      boards
+    };
+  }
+
+  function reconcileBoard(cat, rawBoard) {
+    const validIds = new Set(cat.items.map((it) => it.id));
+    const seen = new Set();
+    const tiers = {};
+    for (const t of TIERS) {
+      const k = String(t.score);
+      const list = rawBoard && rawBoard.tiers && Array.isArray(rawBoard.tiers[k]) ? rawBoard.tiers[k] : [];
+      tiers[k] = [];
+      for (const id of list) {
+        if (validIds.has(id) && !seen.has(id)) {
+          tiers[k].push(id);
+          seen.add(id);
+        }
+      }
+    }
+    const unranked = [];
+    const rawUnranked = rawBoard && Array.isArray(rawBoard.unranked) ? rawBoard.unranked : [];
+    for (const id of rawUnranked) {
+      if (validIds.has(id) && !seen.has(id)) {
+        unranked.push(id);
+        seen.add(id);
+      }
+    }
+    for (const it of cat.items) {
+      if (!seen.has(it.id)) {
+        unranked.push(it.id);
+        seen.add(it.id);
+      }
+    }
+    return { tiers, unranked };
+  }
+
+  function loadState() {
+    const def = makeDefaultState();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return def;
+      const parsed = JSON.parse(raw);
+      def.voter = typeof parsed.voter === "string" ? parsed.voter : "";
+      if (parsed.activeCat && catById[parsed.activeCat]) def.activeCat = parsed.activeCat;
+      def.blindMode = !!parsed.blindMode;
+      def.dockInline = !!parsed.dockInline;
+      def.dockCollapsed = !!parsed.dockCollapsed;
+      if (parsed.boards && typeof parsed.boards === "object") {
+        for (const cat of CATEGORIES) {
+          def.boards[cat.id] = reconcileBoard(cat, parsed.boards[cat.id]);
+        }
+      }
+    } catch (_) {}
+    return def;
+  }
+
+  const state = loadState();
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  // Friend ballots loaded in Combiner (session memory)
+  let friendBallots = [];
+  let combineActiveCat = "dragon";
+
+  // ---------- Audio Player (shared across song cards) ----------
+  const audioEl = new Audio();
+  audioEl.preload = "metadata";
+  let playingSongId = null;
+
+  const npBar = document.getElementById("now-playing-bar");
+  const npToggle = document.getElementById("np-toggle");
+  const npTitle = document.getElementById("np-title");
+  const npScrub = document.getElementById("np-scrub");
+  const npTime = document.getElementById("np-time");
+
+  function fmtSec(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return "0:00";
+    const s = Math.floor(sec);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }
+
+  function getItem(catId, itemId) {
+    return catById[catId].items.find((x) => x.id === itemId);
+  }
+
+  function displayLabel(catId, item) {
+    if (state.blindMode) {
+      const n = String(blindIndexMap[catId][item.id] || 0).padStart(2, "0");
+      return {
+        primary: `${catById[catId].noun} #${n}`,
+        secondary: catId === "openSource" ? item.title : "Blind Mode",
+        showLogo: false
+      };
+    }
+    return {
+      primary: item.name,
+      secondary: item.title !== item.name ? item.title : "",
+      showLogo: true
+    };
+  }
+
+  function updateAudioUI() {
+    const isPlaying = playingSongId && !audioEl.paused && !audioEl.ended;
+    if (playingSongId) {
+      const item = getItem("song", playingSongId);
+      npBar.classList.add("is-visible");
+      npTitle.textContent = item ? (state.blindMode ? displayLabel("song", item).primary : `${item.name} — ${item.title}`) : playingSongId;
+      npToggle.textContent = isPlaying ? "Pause" : "Play";
+      const pct = audioEl.duration ? (audioEl.currentTime / audioEl.duration) * 100 : 0;
+      npScrub.value = String(pct);
+      npTime.textContent = `${fmtSec(audioEl.currentTime)} / ${fmtSec(audioEl.duration || 0)}`;
+    } else {
+      npBar.classList.remove("is-visible");
+    }
+
+    document.querySelectorAll(".item-card[data-cat='song']").forEach((card) => {
+      const id = card.dataset.itemId;
+      const active = id === playingSongId && isPlaying;
+      card.classList.toggle("is-playing", active);
+      const btn = card.querySelector(".song-play-btn");
+      if (btn) btn.innerHTML = active ? pauseIconSvg() : playIconSvg();
+      const bar = card.querySelector(".song-progress-bar");
+      if (bar) {
+        const pct = id === playingSongId && audioEl.duration ? (audioEl.currentTime / audioEl.duration) * 100 : 0;
+        bar.style.width = `${pct}%`;
+      }
+    });
+  }
+
+  function toggleSongPlayback(itemId) {
+    const item = getItem("song", itemId);
+    if (!item || !item.audio) return;
+    if (playingSongId === itemId) {
+      if (audioEl.paused) audioEl.play().catch(() => {});
+      else audioEl.pause();
+    } else {
+      playingSongId = itemId;
+      audioEl.src = item.audio;
+      audioEl.currentTime = 0;
+      audioEl.play().catch(() => {});
+    }
+    updateAudioUI();
+  }
+
+  function stopSongPlayback() {
+    audioEl.pause();
+    playingSongId = null;
+    updateAudioUI();
+  }
+
+  audioEl.addEventListener("timeupdate", updateAudioUI);
+  audioEl.addEventListener("play", updateAudioUI);
+  audioEl.addEventListener("pause", updateAudioUI);
+  audioEl.addEventListener("ended", () => {
+    audioEl.currentTime = 0;
+    updateAudioUI();
+  });
+  npToggle.addEventListener("click", () => {
+    if (!playingSongId) return;
+    if (audioEl.paused) audioEl.play().catch(() => {});
+    else audioEl.pause();
+  });
+  npScrub.addEventListener("input", () => {
+    if (audioEl.duration) audioEl.currentTime = (Number(npScrub.value) / 100) * audioEl.duration;
+  });
+
+  function playIconSvg() {
+    return `<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5l10 5.5-10 5.5z"/></svg>`;
+  }
+  function pauseIconSvg() {
+    return `<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2.5" width="3.5" height="11" rx="1"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="1"/></svg>`;
+  }
+  function expandIconSvg() {
+    return `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5H13.5V6.5M13.5 2.5L8.8 7.2M6.5 13.5H2.5V9.5M2.5 13.5L7.2 8.8"/></svg>`;
+  }
+  function clearRowSvg() {
+    return `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5H10a3.5 3.5 0 0 1 0 7H7"/><path d="M6 4L3.5 6.5L6 9"/></svg>`;
+  }
+
+  // ---------- Toast ----------
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("is-shown");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("is-shown"), 2200);
+  }
+
+  // ---------- Board Helpers ----------
+  function findItemTier(catId, itemId) {
+    const board = state.boards[catId];
+    for (const t of TIERS) {
+      if (board.tiers[String(t.score)].includes(itemId)) return t.score;
+    }
+    return null;
+  }
+
+  function moveItem(catId, itemId, targetTier, insertIndex = null) {
+    const board = state.boards[catId];
+    for (const t of TIERS) {
+      const k = String(t.score);
+      const idx = board.tiers[k].indexOf(itemId);
+      if (idx !== -1) board.tiers[k].splice(idx, 1);
+    }
+    const uIdx = board.unranked.indexOf(itemId);
+    if (uIdx !== -1) board.unranked.splice(uIdx, 1);
+
+    const dest = targetTier === "unranked" || targetTier == null
+      ? board.unranked
+      : board.tiers[String(targetTier)];
+    if (!dest) return;
+
+    if (insertIndex == null || insertIndex < 0 || insertIndex >= dest.length) {
+      dest.push(itemId);
+    } else {
+      dest.splice(insertIndex, 0, itemId);
+    }
+    saveState();
+  }
+
+  function countRanked(catId) {
+    const board = state.boards[catId];
+    let n = 0;
+    for (const t of TIERS) n += board.tiers[String(t.score)].length;
+    return n;
+  }
+
+  // ---------- Render Card HTML ----------
+  function renderCardEl(catId, itemId) {
+    const item = getItem(catId, itemId);
+    if (!item) return null;
+    const lbl = displayLabel(catId, item);
+    const card = document.createElement("div");
+    card.className = "item-card";
+    card.dataset.cat = catId;
+    card.dataset.itemId = itemId;
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("aria-label", `${lbl.primary} — drag to rank or click to inspect`);
+
+    let mediaHtml = "";
+    if (catId === "dragon") {
+      mediaHtml = `<div class="card-media ${escapeHtml(item.fit)}">
+        <img src="${escapeHtml(item.img)}" alt="${escapeHtml(lbl.primary)}" loading="lazy" draggable="false">
+      </div>`;
+    } else if (catId === "website") {
+      mediaHtml = `<div class="card-media">
+        ${item.preview ? `<img src="${escapeHtml(item.preview)}" alt="${escapeHtml(lbl.primary)}" loading="lazy" draggable="false">` : `<div class="card-os-bg"><span class="os-badge">Live Site</span></div>`}
+      </div>`;
+    } else if (catId === "song") {
+      const isPlaying = playingSongId === item.id && !audioEl.paused;
+      if (isPlaying) card.classList.add("is-playing");
+      mediaHtml = `<div class="card-media">
+        <div class="card-song-bg">
+          <div class="card-song-top">
+            <button type="button" class="song-play-btn" data-play-song="${escapeHtml(item.id)}" aria-label="Play ${escapeHtml(lbl.primary)}">${isPlaying ? pauseIconSvg() : playIconSvg()}</button>
+            <span class="song-dur">${escapeHtml(item.duration || "0:25")}</span>
+          </div>
+          <div class="song-waves">${waveBars(item.id + item.title)}</div>
+          <div class="song-progress"><div class="song-progress-bar"></div></div>
+        </div>
+      </div>`;
+    } else {
+      mediaHtml = `<div class="card-media">
+        <div class="card-os-bg">
+          <span class="os-badge ${osBadgeClass(item.title, item.factors)}">${escapeHtml(item.title)}</span>
+          <span class="os-mini-summary">${escapeHtml(item.summary)}</span>
+        </div>
+      </div>`;
+    }
+
+    const logoHtml = lbl.showLogo && DATA.logos && DATA.logos[item.lab]
+      ? `<span class="card-logo">${DATA.logos[item.lab]}</span>`
+      : "";
+
+    card.innerHTML = `
+      <button type="button" class="card-inspect-btn" data-inspect="${escapeHtml(item.id)}" title="Inspect full size">${expandIconSvg()}</button>
+      ${mediaHtml}
+      <div class="card-foot">
+        <div class="card-title">${logoHtml}<span>${escapeHtml(lbl.primary)}</span></div>
+        <div class="card-sub">${escapeHtml(lbl.secondary || "Click to inspect")}</div>
+      </div>
+    `;
+
+    const playBtn = card.querySelector("[data-play-song]");
+    if (playBtn) {
+      playBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+      playBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleSongPlayback(item.id);
+      });
+    }
+
+    const inspectBtn = card.querySelector("[data-inspect]");
+    if (inspectBtn) {
+      inspectBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+      inspectBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openInspector(catId, item.id);
+      });
+    }
+
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openInspector(catId, item.id);
+      }
+    });
+
+    attachCardDrag(card, catId, itemId);
+    return card;
+  }
+
+  // ---------- Full Render ----------
+  function renderTabs() {
+    const tabsEl = document.getElementById("cat-tabs");
+    tabsEl.innerHTML = CATEGORIES.map((cat) => {
+      const r = countRanked(cat.id);
+      const total = cat.items.length;
+      const done = r === total && total > 0;
+      return `<button type="button" class="tab" role="tab" data-cat="${cat.id}" aria-selected="${state.activeCat === cat.id}">
+        <span>${escapeHtml(cat.label)}</span>
+        <span class="tab-count${done ? " is-done" : ""}">${r}/${total}</span>
+      </button>`;
+    }).join("");
+
+    tabsEl.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (state.activeCat !== btn.dataset.cat) {
+          state.activeCat = btn.dataset.cat;
+          saveState();
+          renderAll();
+        }
+      });
+    });
+  }
+
+  function renderProgress() {
+    const cat = catById[state.activeCat];
+    const ranked = countRanked(cat.id);
+    const total = cat.items.length;
+    document.getElementById("progress-label").textContent = `${ranked} / ${total} ${cat.label} ranked`;
+    document.getElementById("progress-fill").style.width = total ? `${(ranked / total) * 100}%` : "0%";
+
+    let allRanked = 0;
+    let allTotal = 0;
+    for (const c of CATEGORIES) {
+      allRanked += countRanked(c.id);
+      allTotal += c.items.length;
+    }
+    document.getElementById("overall-progress").textContent = `Total across all 4 categories: ${allRanked} / ${allTotal}`;
+  }
+
+  function renderBoard() {
+    const catId = state.activeCat;
+    const board = state.boards[catId];
+    const boardEl = document.getElementById("tier-board");
+    boardEl.innerHTML = "";
+
+    for (const t of TIERS) {
+      const k = String(t.score);
+      const ids = board.tiers[k];
+
+      const row = document.createElement("div");
+      row.className = "tier-row";
+      row.dataset.dropTier = k;
+
+      const label = document.createElement("div");
+      label.className = "tier-label";
+      label.style.setProperty("--tier-color", t.color);
+      label.innerHTML = `<span class="tier-num">${t.score}</span><span class="tier-tag">${t.tag}</span>`;
+
+      const lane = document.createElement("div");
+      lane.className = "tier-lane";
+      lane.dataset.dropTier = k;
+
+      if (ids.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "tier-lane-empty";
+        empty.textContent = `Drop tier ${t.score} cards here`;
+        lane.appendChild(empty);
+      } else {
+        for (const id of ids) {
+          const card = renderCardEl(catId, id);
+          if (card) lane.appendChild(card);
+        }
+      }
+
+      const side = document.createElement("div");
+      side.className = "tier-side";
+      side.innerHTML = `<span class="tier-count${ids.length ? " has-items" : ""}">${ids.length}</span>`;
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "tier-clear-btn";
+      clearBtn.title = `Send tier ${t.score} items back to Unranked`;
+      clearBtn.innerHTML = clearRowSvg();
+      if (ids.length === 0) clearBtn.hidden = true;
+      clearBtn.addEventListener("click", () => {
+        if (board.tiers[k].length === 0) return;
+        board.unranked.push(...board.tiers[k]);
+        board.tiers[k] = [];
+        saveState();
+        renderAll();
+        showToast(`Cleared tier ${t.score}`);
+      });
+      side.appendChild(clearBtn);
+
+      row.append(label, lane, side);
+      boardEl.appendChild(row);
+    }
+
+    // Unranked lane
+    const unrankedEl = document.getElementById("unranked-lane");
+    unrankedEl.innerHTML = "";
+    const uIds = board.unranked;
+    document.getElementById("unranked-count").textContent = `${uIds.length} left`;
+
+    if (uIds.length === 0) {
+      const done = document.createElement("div");
+      done.className = "unranked-empty";
+      done.textContent = `All ${catById[catId].items.length} ${catById[catId].label} items ranked!`;
+      unrankedEl.appendChild(done);
+    } else {
+      for (const id of uIds) {
+        const card = renderCardEl(catId, id);
+        if (card) unrankedEl.appendChild(card);
+      }
+    }
+
+    updateAudioUI();
+  }
+
+  function applyChromeState() {
+    document.getElementById("voter-name").value = state.voter;
+    const blindBtn = document.getElementById("btn-blind");
+    blindBtn.classList.toggle("is-active", state.blindMode);
+    blindBtn.textContent = state.blindMode ? "Blind Mode: ON" : "Blind Mode";
+
+    document.body.classList.toggle("dock-inline", state.dockInline);
+    document.body.classList.toggle("dock-collapsed", state.dockCollapsed && !state.dockInline);
+    document.getElementById("btn-dock-mode").textContent = state.dockInline ? "Pin to Bottom" : "Move Below Board";
+    const collapseBtn = document.getElementById("btn-dock-collapse");
+    collapseBtn.hidden = state.dockInline;
+    collapseBtn.textContent = state.dockCollapsed ? "Expand" : "Collapse";
+  }
+
+  function renderAll() {
+    applyChromeState();
+    renderTabs();
+    renderProgress();
+    renderBoard();
+  }
+
+  // ---------- Pointer-based Drag and Drop (Mouse + Touch) ----------
+  let dragState = null;
+  let autoScrollRaf = null;
+
+  function findDropLaneAt(x, y) {
+    const lanes = [
+      ...document.querySelectorAll(".tier-row"),
+      document.getElementById("unranked-lane")
+    ];
+    for (const el of lanes) {
+      const r = el.getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+        const tier = el.dataset.dropTier;
+        const laneEl = el.classList.contains("tier-row") ? el.querySelector(".tier-lane") : el;
+        return { container: el, laneEl, tier };
+      }
+    }
+    return null;
+  }
+
+  function computeInsertIndex(laneEl, x, y, draggedId) {
+    const cards = [...laneEl.querySelectorAll(".item-card")].filter((c) => c.dataset.itemId !== draggedId);
+    if (cards.length === 0) return { index: 0, beforeNode: null };
+
+    // Group cards by visual rows (within 24px vertical band)
+    let bestCard = null;
+    let insertAfter = false;
+    let bestDist = Infinity;
+
+    for (const c of cards) {
+      const r = c.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const dy = Math.abs(y - cy);
+      const dx = Math.abs(x - cx);
+      const score = dy * 3 + dx;
+      if (score < bestDist) {
+        bestDist = score;
+        bestCard = c;
+        insertAfter = x > cx;
+      }
+    }
+
+    if (!bestCard) return { index: cards.length, beforeNode: null };
+    const idx = cards.indexOf(bestCard);
+    if (insertAfter) {
+      return { index: idx + 1, beforeNode: cards[idx + 1] || null };
+    }
+    return { index: idx, beforeNode: bestCard };
+  }
+
+  function clearDropIndicators() {
+    document.querySelectorAll(".is-drop-target").forEach((el) => el.classList.remove("is-drop-target"));
+    document.querySelectorAll(".drop-indicator").forEach((el) => el.remove());
+  }
+
+  function runAutoScroll() {
+    if (!dragState || !dragState.active) {
+      autoScrollRaf = null;
+      return;
+    }
+    const y = dragState.lastY;
+    const vh = window.innerHeight;
+    const dockH = (!state.dockInline && !state.dockCollapsed) ? 180 : 56;
+    const topZone = 76;
+    const bottomZone = vh - dockH - 40;
+    let dy = 0;
+    if (y < topZone) dy = -Math.ceil((topZone - y) / 6);
+    else if (y > bottomZone && y < vh - dockH + 20) dy = Math.ceil((y - bottomZone) / 6);
+
+    if (dy !== 0) {
+      window.scrollBy(0, dy);
+      updateDragTarget(dragState.lastX, dragState.lastY);
+    }
+    autoScrollRaf = requestAnimationFrame(runAutoScroll);
+  }
+
+  function updateDragTarget(x, y) {
+    if (!dragState || !dragState.active) return;
+    clearDropIndicators();
+    const hit = findDropLaneAt(x, y);
+    dragState.target = null;
+    if (!hit) return;
+
+    hit.container.classList.add("is-drop-target");
+    const pos = computeInsertIndex(hit.laneEl, x, y, dragState.itemId);
+    const ind = document.createElement("div");
+    ind.className = "drop-indicator";
+    if (pos.beforeNode) hit.laneEl.insertBefore(ind, pos.beforeNode);
+    else hit.laneEl.appendChild(ind);
+
+    dragState.target = { tier: hit.tier, index: pos.index };
+  }
+
+  function attachCardDrag(card, catId, itemId) {
+    card.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      const rect = card.getBoundingClientRect();
+      dragState = {
+        pointerId: e.pointerId,
+        catId,
+        itemId,
+        sourceCard: card,
+        startX: e.clientX,
+        startY: e.clientY,
+        lastX: e.clientX,
+        lastY: e.clientY,
+        offsetX: e.clientX - rect.left,
+        offsetY: e.clientY - rect.top,
+        width: rect.width,
+        active: false,
+        ghost: null,
+        target: null
+      };
+      card.setPointerCapture(e.pointerId);
+    });
+
+    card.addEventListener("pointermove", (e) => {
+      if (!dragState || dragState.pointerId !== e.pointerId) return;
+      dragState.lastX = e.clientX;
+      dragState.lastY = e.clientY;
+
+      if (!dragState.active) {
+        const dist = Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY);
+        if (dist < 6) return;
+
+        dragState.active = true;
+        document.body.classList.add("is-dragging");
+        card.classList.add("is-source-dragging");
+
+        const ghost = card.cloneNode(true);
+        ghost.classList.remove("is-source-dragging");
+        ghost.classList.add("drag-ghost");
+        ghost.style.width = `${dragState.width}px`;
+        document.body.appendChild(ghost);
+        dragState.ghost = ghost;
+
+        if (!autoScrollRaf) autoScrollRaf = requestAnimationFrame(runAutoScroll);
+      }
+
+      if (dragState.ghost) {
+        const gx = e.clientX - dragState.offsetX;
+        const gy = e.clientY - dragState.offsetY;
+        dragState.ghost.style.transform = `translate3d(${gx}px, ${gy}px, 0) scale(1.04) rotate(1deg)`;
+      }
+      updateDragTarget(e.clientX, e.clientY);
+    });
+
+    const finishDrag = (e, cancelled) => {
+      if (!dragState || dragState.pointerId !== e.pointerId) return;
+      const ds = dragState;
+      dragState = null;
+
+      if (autoScrollRaf) {
+        cancelAnimationFrame(autoScrollRaf);
+        autoScrollRaf = null;
+      }
+
+      if (!ds.active) {
+        // Treat as a click -> open inspector!
+        if (!cancelled) openInspector(ds.catId, ds.itemId);
+        return;
+      }
+
+      document.body.classList.remove("is-dragging");
+      ds.sourceCard.classList.remove("is-source-dragging");
+      if (ds.ghost) ds.ghost.remove();
+      clearDropIndicators();
+
+      if (!cancelled && ds.target) {
+        const targetTier = ds.target.tier === "unranked" ? "unranked" : Number(ds.target.tier);
+        moveItem(ds.catId, ds.itemId, targetTier, ds.target.index);
+        renderAll();
+      }
+    };
+
+    card.addEventListener("pointerup", (e) => finishDrag(e, false));
+    card.addEventListener("pointercancel", (e) => finishDrag(e, true));
+  }
+
+  // ---------- Inspector Modal ----------
+  const inspectModal = document.getElementById("inspect-modal");
+  let inspectCtx = null; // { catId, itemId, webViewMode: "live" | "shot" }
+
+  function openInspector(catId, itemId, webViewMode = "shot") {
+    const item = getItem(catId, itemId);
+    if (!item) return;
+    inspectCtx = { catId, itemId, webViewMode };
+    renderInspector();
+    inspectModal.hidden = false;
+  }
+
+  function closeInspector() {
+    inspectModal.hidden = true;
+    inspectCtx = null;
+    // Pause modal audio if any
+    inspectModal.querySelectorAll("audio").forEach((a) => a.pause());
+    inspectModal.querySelectorAll("iframe").forEach((f) => { f.src = "about:blank"; });
+  }
+
+  function orderedCategoryIds(catId) {
+    const board = state.boards[catId];
+    const list = [];
+    for (const t of TIERS) list.push(...board.tiers[String(t.score)]);
+    list.push(...board.unranked);
+    return list;
+  }
+
+  function stepInspector(delta) {
+    if (!inspectCtx) return;
+    const ids = orderedCategoryIds(inspectCtx.catId);
+    const idx = ids.indexOf(inspectCtx.itemId);
+    if (idx === -1) return;
+    const nextIdx = (idx + delta + ids.length) % ids.length;
+    openInspector(inspectCtx.catId, ids[nextIdx], inspectCtx.webViewMode);
+  }
+
+  function renderInspector() {
+    if (!inspectCtx) return;
+    const { catId, itemId, webViewMode } = inspectCtx;
+    const item = getItem(catId, itemId);
+    const lbl = displayLabel(catId, item);
+    const curTier = findItemTier(catId, itemId);
+    const ids = orderedCategoryIds(catId);
+    const posStr = `${ids.indexOf(itemId) + 1} of ${ids.length}`;
+
+    const logoHtml = lbl.showLogo && DATA.logos && DATA.logos[item.lab]
+      ? `<span class="card-logo" style="width:18px;height:18px;">${DATA.logos[item.lab]}</span>`
+      : "";
+    document.getElementById("inspect-title").innerHTML = `${logoHtml}<span>${escapeHtml(lbl.primary)}</span>`;
+    document.getElementById("inspect-sub").textContent = [
+      catById[catId].label,
+      posStr,
+      !state.blindMode && item.title && item.title !== item.name ? item.title : "",
+      !state.blindMode && item.time ? item.time : "",
+      curTier ? `Currently Tier ${curTier}` : "Unranked"
+    ].filter(Boolean).join(" · ");
+
+    const body = document.getElementById("inspect-body");
+    if (catId === "dragon") {
+      body.innerHTML = `
+        <div class="inspect-stage">
+          <img src="${escapeHtml(item.img)}" alt="${escapeHtml(lbl.primary)}">
+        </div>
+        ${!state.blindMode && item.summary ? `<p class="inspect-desc">${escapeHtml(item.summary)}</p>` : ""}
+      `;
+    } else if (catId === "song") {
+      stopSongPlayback();
+      body.innerHTML = `
+        <div class="inspect-stage">
+          <div class="inspect-audio-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <strong style="font-size:18px;">${escapeHtml(state.blindMode ? lbl.primary : item.title)}</strong>
+              <span class="song-dur">${escapeHtml(item.duration || "")}</span>
+            </div>
+            <audio controls autoplay preload="auto" src="${escapeHtml(item.audio)}"></audio>
+          </div>
+        </div>
+        ${!state.blindMode && item.summary ? `<p class="inspect-desc">${escapeHtml(item.summary)}</p>` : ""}
+      `;
+    } else if (catId === "website") {
+      const isLive = webViewMode === "live" && item.url;
+      body.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div class="tabs" style="padding:3px;">
+            <button type="button" class="tab" id="web-mode-shot" aria-selected="${!isLive}" style="padding:6px 12px;font-size:12.5px;">Screenshot</button>
+            <button type="button" class="tab" id="web-mode-live" aria-selected="${isLive}" style="padding:6px 12px;font-size:12.5px;">Live Interactive Preview</button>
+          </div>
+          ${!state.blindMode && item.url ? `<a class="btn btn-ghost btn-sm" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">Open Site in New Tab ↗</a>` : ""}
+        </div>
+        <div class="inspect-stage">
+          ${isLive
+            ? `<iframe class="inspect-iframe" src="${escapeHtml(item.url)}" title="${escapeHtml(lbl.primary)}"></iframe>`
+            : `<img src="${escapeHtml(item.preview)}" alt="${escapeHtml(lbl.primary)}">`}
+        </div>
+        ${!state.blindMode && item.summary ? `<p class="inspect-desc">${escapeHtml(item.summary)}</p>` : ""}
+      `;
+      body.querySelector("#web-mode-shot").addEventListener("click", () => {
+        inspectCtx.webViewMode = "shot";
+        renderInspector();
+      });
+      body.querySelector("#web-mode-live").addEventListener("click", () => {
+        inspectCtx.webViewMode = "live";
+        renderInspector();
+      });
+    } else {
+      const factorPills = (item.factors || []).map((fid) => {
+        const f = rubricById[fid];
+        return `<span class="os-factor-pill">${escapeHtml(f ? `${f.label} ${f.tier}` : fid)}</span>`;
+      }).join("");
+      body.innerHTML = `
+        <div class="inspect-stage">
+          <div class="inspect-os-box">
+            <span class="os-badge ${osBadgeClass(item.title, item.factors)}" style="font-size:12px;padding:5px 10px;">${escapeHtml(item.title)}</span>
+            <p class="inspect-desc" style="color:var(--text);">${escapeHtml(item.summary)}</p>
+            ${factorPills ? `<div class="os-factor-list">${factorPills}</div>` : `<span class="meta">No positive rubric factors applied</span>`}
+          </div>
+        </div>
+      `;
+    }
+
+    // Quick 10 -> 1 tier picker
+    const bar = document.getElementById("inspect-tier-bar");
+    bar.innerHTML = `<span class="quick-tier-label">Assign Tier:</span>` +
+      TIERS.map((t) => `<button type="button" class="qt-btn${curTier === t.score ? " is-current" : ""}" data-qt="${t.score}" style="--tier-color:${t.color}">${t.score}</button>`).join("") +
+      `<button type="button" class="qt-btn qt-btn-unranked${curTier == null ? " is-current" : ""}" data-qt="unranked">Unranked</button>`;
+
+    bar.querySelectorAll("[data-qt]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.qt === "unranked" ? "unranked" : Number(btn.dataset.qt);
+        moveItem(catId, itemId, val);
+        renderAll();
+        renderInspector();
+        showToast(val === "unranked" ? "Moved to Unranked" : `Ranked Tier ${val}`);
+      });
+    });
+  }
+
+  document.getElementById("inspect-prev").addEventListener("click", () => stepInspector(-1));
+  document.getElementById("inspect-next").addEventListener("click", () => stepInspector(1));
+  document.getElementById("inspect-close").addEventListener("click", closeInspector);
+  inspectModal.addEventListener("click", (e) => { if (e.target === inspectModal) closeInspector(); });
+
+  document.addEventListener("keydown", (e) => {
+    if (inspectModal.hidden) return;
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    if (e.key === "Escape") { closeInspector(); return; }
+    if (e.key === "ArrowLeft") { e.preventDefault(); stepInspector(-1); return; }
+    if (e.key === "ArrowRight") { e.preventDefault(); stepInspector(1); return; }
+    if (e.key >= "1" && e.key <= "9") {
+      const score = Number(e.key);
+      moveItem(inspectCtx.catId, inspectCtx.itemId, score);
+      renderAll();
+      renderInspector();
+      showToast(`Ranked Tier ${score}`);
+    } else if (e.key === "0") {
+      moveItem(inspectCtx.catId, inspectCtx.itemId, 10);
+      renderAll();
+      renderInspector();
+      showToast("Ranked Tier 10");
+    } else if (e.key === "Backspace" || e.key.toLowerCase() === "u") {
+      moveItem(inspectCtx.catId, inspectCtx.itemId, "unranked");
+      renderAll();
+      renderInspector();
+      showToast("Moved to Unranked");
+    }
+  });
+
+  // ---------- Ballot Export & Import ----------
+  function buildBallotObject() {
+    const scores = {};
+    const tiers = {};
+    for (const cat of CATEGORIES) {
+      scores[cat.id] = {};
+      tiers[cat.id] = {};
+      const b = state.boards[cat.id];
+      for (const t of TIERS) {
+        const k = String(t.score);
+        if (b.tiers[k].length > 0) {
+          tiers[cat.id][k] = [...b.tiers[k]];
+          for (const id of b.tiers[k]) scores[cat.id][id] = t.score;
+        }
+      }
+    }
+    return {
+      schema: "dragonmaxing-tier-ballot/v1",
+      voter: (state.voter || "").trim() || "Anonymous",
+      exportedAt: new Date().toISOString(),
+      blindMode: state.blindMode,
+      scale: { min: 1, max: 10 },
+      scores,
+      tiers
+    };
+  }
+
+  function normalizeBallotInput(obj) {
+    if (!obj || typeof obj !== "object") return null;
+    // Support combined file's ballots array too
+    if (Array.isArray(obj.ballots)) {
+      return obj.ballots.map(normalizeBallotInput).filter(Boolean);
+    }
+    if (!obj.scores && !obj.tiers) return null;
+    const voter = typeof obj.voter === "string" && obj.voter.trim() ? obj.voter.trim() : "Anonymous";
+    const scores = {};
+    for (const cat of CATEGORIES) {
+      scores[cat.id] = {};
+      const validIds = new Set(cat.items.map((x) => x.id));
+      const catScores = obj.scores && obj.scores[cat.id];
+      if (catScores && typeof catScores === "object") {
+        for (const [id, val] of Object.entries(catScores)) {
+          const num = Number(val);
+          if (validIds.has(id) && Number.isFinite(num) && num >= 1 && num <= 10) {
+            scores[cat.id][id] = num;
+          }
+        }
+      } else if (obj.tiers && obj.tiers[cat.id]) {
+        for (const [tierStr, arr] of Object.entries(obj.tiers[cat.id])) {
+          const num = Number(tierStr);
+          if (!Array.isArray(arr) || !Number.isFinite(num) || num < 1 || num > 10) continue;
+          for (const id of arr) {
+            if (validIds.has(id)) scores[cat.id][id] = num;
+          }
+        }
+      }
+    }
+    return {
+      schema: obj.schema || "dragonmaxing-tier-ballot/v1",
+      voter,
+      exportedAt: obj.exportedAt || null,
+      scores,
+      tiers: obj.tiers || null
+    };
+  }
+
+  function parseMultipleJsonObjects(rawText) {
+    const text = (rawText || "").trim();
+    if (!text) return [];
+    // Try direct JSON.parse first
+    try {
+      const parsed = JSON.parse(text);
+      return Array.isArray(parsed) ? parsed : [parsed];
+    } catch (_) {}
+
+    // Fallback: parse concatenated JSON objects { ... } { ... }
+    const results = [];
+    let depth = 0;
+    let inStr = false;
+    let esc = false;
+    let start = -1;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inStr) {
+        if (esc) esc = false;
+        else if (ch === "\\") esc = true;
+        else if (ch === "\"") inStr = false;
+        continue;
+      }
+      if (ch === "\"") { inStr = true; continue; }
+      if (ch === "{") {
+        if (depth === 0) start = i;
+        depth++;
+      } else if (ch === "}") {
+        depth--;
+        if (depth === 0 && start !== -1) {
+          results.push(JSON.parse(text.slice(start, i + 1)));
+          start = -1;
+        }
+      }
+    }
+    if (results.length === 0) throw new Error("Could not parse valid JSON.");
+    return results;
+  }
+
+  function applyBallotToBoard(ballot) {
+    const norm = normalizeBallotInput(ballot);
+    if (!norm || Array.isArray(norm)) throw new Error("Expected a single ballot JSON object.");
+    if (norm.voter && norm.voter !== "Anonymous") state.voter = norm.voter;
+
+    for (const cat of CATEGORIES) {
+      const empty = makeEmptyCategoryState(cat);
+      const validIds = new Set(cat.items.map((x) => x.id));
+      const placed = new Set();
+
+      if (norm.tiers && norm.tiers[cat.id]) {
+        for (const t of TIERS) {
+          const k = String(t.score);
+          const list = norm.tiers[cat.id][k];
+          if (Array.isArray(list)) {
+            for (const id of list) {
+              if (validIds.has(id) && !placed.has(id)) {
+                empty.tiers[k].push(id);
+                placed.add(id);
+              }
+            }
+          }
+        }
+      }
+      for (const [id, score] of Object.entries(norm.scores[cat.id] || {})) {
+        if (validIds.has(id) && !placed.has(id)) {
+          const clamped = Math.max(1, Math.min(10, Math.round(score)));
+          empty.tiers[String(clamped)].push(id);
+          placed.add(id);
+        }
+      }
+      empty.unranked = cat.items.map((x) => x.id).filter((id) => !placed.has(id));
+      state.boards[cat.id] = empty;
+    }
+    saveState();
+    renderAll();
+  }
+
+  function slugify(str) {
+    return (str || "anonymous").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "anonymous";
+  }
+
+  function downloadJsonFile(filename, obj) {
+    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  async function copyText(text, okMsg) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(okMsg);
+    } catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      showToast(okMsg);
+    }
+  }
+
+  const exportModal = document.getElementById("export-modal");
+  function openExportModal() {
+    const ballot = buildBallotObject();
+    document.getElementById("export-summary").innerHTML = CATEGORIES.map((cat) => {
+      const r = countRanked(cat.id);
+      return `<div class="summary-stat">
+        <div class="summary-stat-k">${escapeHtml(cat.label)}</div>
+        <div class="summary-stat-v">${r} <span style="font-size:13px;color:var(--text-3);font-weight:500;">/ ${cat.items.length}</span></div>
+      </div>`;
+    }).join("");
+    document.getElementById("export-textarea").value = JSON.stringify(ballot, null, 2);
+    document.getElementById("import-textarea").value = "";
+    exportModal.hidden = false;
+  }
+
+  document.getElementById("btn-export").addEventListener("click", openExportModal);
+  document.getElementById("export-close").addEventListener("click", () => { exportModal.hidden = true; });
+  exportModal.addEventListener("click", (e) => { if (e.target === exportModal) exportModal.hidden = true; });
+
+  document.getElementById("btn-copy-json").addEventListener("click", () => {
+    copyText(document.getElementById("export-textarea").value, "Ballot JSON copied to clipboard");
+  });
+  document.getElementById("btn-download-json").addEventListener("click", () => {
+    const ballot = buildBallotObject();
+    const date = new Date().toISOString().slice(0, 10);
+    downloadJsonFile(`dragonmaxing-scores-${slugify(ballot.voter)}-${date}.json`, ballot);
+    showToast("Downloaded ballot JSON");
+  });
+
+  document.getElementById("import-ballot-file").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      document.getElementById("import-textarea").value = text;
+      applyBallotToBoard(JSON.parse(text));
+      exportModal.hidden = true;
+      showToast("Loaded ballot onto your board");
+    } catch (err) {
+      showToast(`Invalid JSON: ${err.message}`);
+    }
+    e.target.value = "";
+  });
+
+  document.getElementById("btn-apply-import").addEventListener("click", () => {
+    const raw = document.getElementById("import-textarea").value.trim();
+    if (!raw) return;
+    try {
+      applyBallotToBoard(JSON.parse(raw));
+      exportModal.hidden = true;
+      showToast("Loaded ballot onto your board");
+    } catch (err) {
+      showToast(`Invalid JSON: ${err.message}`);
+    }
+  });
+
+  // ---------- Combine & Average Modal ----------
+  const combineModal = document.getElementById("combine-modal");
+  const combineIncludeSelf = document.getElementById("combine-include-self");
+
+  function ballotVoteCount(b) {
+    let n = 0;
+    for (const cat of CATEGORIES) n += Object.keys((b.scores && b.scores[cat.id]) || {}).length;
+    return n;
+  }
+
+  function activeBallotsForCombine() {
+    const list = [];
+    if (combineIncludeSelf.checked) {
+      const mine = buildBallotObject();
+      if (ballotVoteCount(mine) > 0) list.push(mine);
+    }
+    for (const fb of friendBallots) list.push(fb);
+    return list;
+  }
+
+  function computeCombinedObject() {
+    const ballots = activeBallotsForCombine();
+    // Make voter names unique if duplicates appear
+    const nameCounts = {};
+    const namedBallots = ballots.map((b) => {
+      const base = b.voter || "Anonymous";
+      nameCounts[base] = (nameCounts[base] || 0) + 1;
+      const label = nameCounts[base] > 1 ? `${base} #${nameCounts[base]}` : base;
+      return { ...b, voterLabel: label };
+    });
+
+    const averagedScores = {};
+    const flatScores = {};
+
+    for (const cat of CATEGORIES) {
+      averagedScores[cat.id] = {};
+      flatScores[cat.id] = {};
+      for (const item of cat.items) {
+        const votes = {};
+        const nums = [];
+        for (const b of namedBallots) {
+          const val = b.scores && b.scores[cat.id] ? b.scores[cat.id][item.id] : undefined;
+          if (typeof val === "number" && Number.isFinite(val)) {
+            votes[b.voterLabel] = val;
+            nums.push(val);
+          }
+        }
+        if (nums.length > 0) {
+          const sum = nums.reduce((a, x) => a + x, 0);
+          const avg = Math.round((sum / nums.length) * 100) / 100;
+          averagedScores[cat.id][item.id] = {
+            avg,
+            count: nums.length,
+            min: Math.min(...nums),
+            max: Math.max(...nums),
+            votes
+          };
+          flatScores[cat.id][item.id] = avg;
+        }
+      }
+    }
+
+    return {
+      schema: "dragonmaxing-averaged-scores/v1",
+      generatedAt: new Date().toISOString(),
+      voterCount: namedBallots.length,
+      voters: namedBallots.map((b) => b.voterLabel),
+      flatScores,
+      averagedScores,
+      ballots: namedBallots.map(({ voterLabel, ...rest }) => ({ ...rest, voter: voterLabel }))
+    };
+  }
+
+  function renderCombineModal() {
+    document.getElementById("combine-self-name").textContent = (state.voter || "").trim() || "Anonymous";
+
+    // Voter chips
+    const chipsEl = document.getElementById("combine-voter-chips");
+    const mine = buildBallotObject();
+    const mineCount = ballotVoteCount(mine);
+    let chipsHtml = "";
+    if (combineIncludeSelf.checked) {
+      chipsHtml += `<span class="voter-chip" style="border-color:rgba(255,74,28,0.45);">
+        <span>${escapeHtml(mine.voter)} (you)</span>
+        <small>${mineCount} scores</small>
+      </span>`;
+    }
+    friendBallots.forEach((fb, idx) => {
+      chipsHtml += `<span class="voter-chip">
+        <span>${escapeHtml(fb.voter)}</span>
+        <small>${ballotVoteCount(fb)} scores</small>
+        <button type="button" data-rm-friend="${idx}" title="Remove voter">×</button>
+      </span>`;
+    });
+    if (!chipsHtml) {
+      chipsHtml = `<span class="meta">No ballots loaded yet. Rank items on your board or add friends' JSON files.</span>`;
+    }
+    chipsEl.innerHTML = chipsHtml;
+    chipsEl.querySelectorAll("[data-rm-friend]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        friendBallots.splice(Number(btn.dataset.rmFriend), 1);
+        renderCombineModal();
+      });
+    });
+
+    const combined = computeCombinedObject();
+
+    // Category tabs
+    const tabsEl = document.getElementById("combine-cat-tabs");
+    tabsEl.innerHTML = CATEGORIES.map((cat) => {
+      const cnt = Object.keys(combined.averagedScores[cat.id]).length;
+      return `<button type="button" class="tab" data-combine-cat="${cat.id}" aria-selected="${combineActiveCat === cat.id}">
+        <span>${escapeHtml(cat.label)}</span>
+        <span class="tab-count">${cnt}</span>
+      </button>`;
+    }).join("");
+    tabsEl.querySelectorAll("[data-combine-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        combineActiveCat = btn.dataset.combineCat;
+        renderCombineModal();
+      });
+    });
+
+    // Averaged table
+    const cat = catById[combineActiveCat];
+    const entries = Object.entries(combined.averagedScores[combineActiveCat])
+      .map(([id, info]) => ({ id, item: getItem(combineActiveCat, id), ...info }))
+      .sort((a, b) => b.avg - a.avg || b.count - a.count || a.item.name.localeCompare(b.item.name));
+
+    const tableWrap = document.getElementById("combine-table-wrap");
+    if (entries.length === 0) {
+      tableWrap.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-3);font-family:var(--mono);font-size:12px;">No votes in ${escapeHtml(cat.label)} yet.</div>`;
+    } else {
+      tableWrap.innerHTML = `<table class="avg-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Model</th>
+            <th>Average</th>
+            <th>Votes</th>
+            <th>Range</th>
+            <th>Breakdown</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${entries.map((row, idx) => {
+            const breakdown = Object.entries(row.votes).map(([v, s]) => `${v}: ${s}`).join(" · ");
+            return `<tr>
+              <td style="font-family:var(--mono);color:var(--text-3);">${idx + 1}</td>
+              <td><strong>${escapeHtml(row.item ? row.item.name : row.id)}</strong>${row.item && row.item.title !== row.item.name ? ` <span style="color:var(--text-3);font-size:12px;">· ${escapeHtml(row.item.title)}</span>` : ""}</td>
+              <td class="avg-score-cell${idx === 0 ? " is-top" : ""}">${row.avg.toFixed(2)}</td>
+              <td style="font-family:var(--mono);color:var(--text-2);">${row.count}</td>
+              <td style="font-family:var(--mono);color:var(--text-3);">${row.min}–${row.max}</td>
+              <td class="avg-votes-cell">${escapeHtml(breakdown)}</td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table>`;
+    }
+
+    document.getElementById("combine-output").value = JSON.stringify(combined, null, 2);
+  }
+
+  function addRawBallotsText(text) {
+    const objs = parseMultipleJsonObjects(text);
+    let added = 0;
+    for (const o of objs) {
+      const norm = normalizeBallotInput(o);
+      if (Array.isArray(norm)) {
+        friendBallots.push(...norm);
+        added += norm.length;
+      } else if (norm) {
+        friendBallots.push(norm);
+        added += 1;
+      }
+    }
+    if (added === 0) throw new Error("No valid ballot scores found in JSON.");
+    return added;
+  }
+
+  document.getElementById("btn-combine").addEventListener("click", () => {
+    combineActiveCat = state.activeCat;
+    renderCombineModal();
+    combineModal.hidden = false;
+  });
+  document.getElementById("combine-close").addEventListener("click", () => { combineModal.hidden = true; });
+  combineModal.addEventListener("click", (e) => { if (e.target === combineModal) combineModal.hidden = true; });
+  combineIncludeSelf.addEventListener("change", renderCombineModal);
+
+  document.getElementById("combine-add-paste").addEventListener("click", () => {
+    const ta = document.getElementById("combine-paste");
+    const raw = ta.value.trim();
+    if (!raw) return;
+    try {
+      const n = addRawBallotsText(raw);
+      ta.value = "";
+      renderCombineModal();
+      showToast(`Added ${n} ballot${n === 1 ? "" : "s"}`);
+    } catch (err) {
+      showToast(`Could not add JSON: ${err.message}`);
+    }
+  });
+
+  document.getElementById("combine-file-input").addEventListener("change", async (e) => {
+    const files = [...(e.target.files || [])];
+    let added = 0;
+    for (const f of files) {
+      try {
+        added += addRawBallotsText(await f.text());
+      } catch (err) {
+        showToast(`${f.name}: ${err.message}`);
+      }
+    }
+    if (added > 0) {
+      renderCombineModal();
+      showToast(`Added ${added} ballot${added === 1 ? "" : "s"}`);
+    }
+    e.target.value = "";
+  });
+
+  const dropzone = document.getElementById("combine-dropzone");
+  dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("is-dragover"); });
+  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("is-dragover"));
+  dropzone.addEventListener("drop", async (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("is-dragover");
+    const files = [...(e.dataTransfer.files || [])];
+    let added = 0;
+    for (const f of files) {
+      try { added += addRawBallotsText(await f.text()); } catch (_) {}
+    }
+    if (added > 0) {
+      renderCombineModal();
+      showToast(`Added ${added} ballot${added === 1 ? "" : "s"}`);
+    }
+  });
+
+  document.getElementById("combine-clear-friends").addEventListener("click", () => {
+    friendBallots = [];
+    renderCombineModal();
+    showToast("Cleared friend ballots");
+  });
+
+  document.getElementById("btn-copy-combined").addEventListener("click", () => {
+    copyText(document.getElementById("combine-output").value, "Averaged JSON copied to clipboard");
+  });
+  document.getElementById("btn-download-combined").addEventListener("click", () => {
+    const combined = computeCombinedObject();
+    const date = new Date().toISOString().slice(0, 10);
+    downloadJsonFile(`dragonmaxing-averaged-scores-${date}.json`, combined);
+    showToast("Downloaded averaged JSON");
+  });
+
+  // ---------- Header & Toolbar Controls ----------
+  document.getElementById("voter-name").addEventListener("input", (e) => {
+    state.voter = e.target.value;
+    saveState();
+  });
+
+  document.getElementById("btn-blind").addEventListener("click", () => {
+    state.blindMode = !state.blindMode;
+    saveState();
+    renderAll();
+    showToast(state.blindMode ? "Blind Mode enabled — model names hidden" : "Blind Mode disabled");
+  });
+
+  document.getElementById("btn-prefill").addEventListener("click", () => {
+    const cat = catById[state.activeCat];
+    const empty = makeEmptyCategoryState(cat);
+    const placed = new Set();
+    const sorted = [...cat.items].sort((a, b) => (b.currentScore ?? -1) - (a.currentScore ?? -1));
+    for (const it of sorted) {
+      if (it.currentScore != null) {
+        const tier = Math.max(1, Math.min(10, Math.round(it.currentScore)));
+        empty.tiers[String(tier)].push(it.id);
+        placed.add(it.id);
+      }
+    }
+    empty.unranked = cat.items.map((x) => x.id).filter((id) => !placed.has(id));
+    state.boards[cat.id] = empty;
+    saveState();
+    renderAll();
+    showToast(`Loaded current ${cat.label} scores (rounded 1–10)`);
+  });
+
+  document.getElementById("btn-shuffle").addEventListener("click", () => {
+    const u = state.boards[state.activeCat].unranked;
+    for (let i = u.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [u[i], u[j]] = [u[j], u[i]];
+    }
+    saveState();
+    renderBoard();
+    showToast("Shuffled unranked pool");
+  });
+
+  document.getElementById("btn-clear-cat").addEventListener("click", () => {
+    const cat = catById[state.activeCat];
+    if (countRanked(cat.id) === 0) return;
+    if (!confirm(`Reset all ${cat.label} rankings back to Unranked?`)) return;
+    state.boards[cat.id] = makeEmptyCategoryState(cat);
+    saveState();
+    renderAll();
+    showToast(`Reset ${cat.label}`);
+  });
+
+  document.getElementById("btn-dock-mode").addEventListener("click", () => {
+    state.dockInline = !state.dockInline;
+    saveState();
+    applyChromeState();
+  });
+
+  document.getElementById("btn-dock-collapse").addEventListener("click", () => {
+    state.dockCollapsed = !state.dockCollapsed;
+    saveState();
+    applyChromeState();
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
