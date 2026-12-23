@@ -1368,20 +1368,12 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
       items: songItems,
       subCats: [
         {
-          id: "songGameCutscene",
-          subKey: "gameCutscene",
-          shortLabel: "In-Game / Cutscene",
-          label: "Song · In-Game / Cutscene",
-          prompt: "Rank 1–10 if you would use this track in a game or cutscene.",
-          promptNote: "Averaged equally across In-Game/Cutscene & Background/Relax for your Song score"
-        },
-        {
-          id: "songRelax",
-          subKey: "relax",
-          shortLabel: "Background / Relax",
-          label: "Song · Background / Relax",
-          prompt: "Rank 1–10 how well this track works as relaxing background music.",
-          promptNote: "Averaged equally across In-Game/Cutscene & Background/Relax for your Song score"
+          id: "songAesthetic",
+          subKey: "aesthetic",
+          shortLabel: "Aesthetic",
+          label: "Song · Aesthetic",
+          prompt: "Rank 1–10 on how much you like this track aesthetically.",
+          promptNote: "Click Play on any card to listen while dragging"
         }
       ]
     },
@@ -1917,7 +1909,7 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
       allRanked += countRanked(c.id);
       allTotal += c.items.length;
     }
-    document.getElementById("overall-progress").textContent = `Total across all 7 rating boards: ${allRanked} / ${allTotal}`;
+    document.getElementById("overall-progress").textContent = `Total across all ${CATEGORIES.length} rating boards: ${allRanked} / ${allTotal}`;
   }
 
   function renderBoard() {
@@ -2243,7 +2235,7 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
         <span style="font:600 13.5px/1.3 var(--font);color:var(--text);">${escapeHtml(cat.prompt)}</span>
         <div class="section-sub-pills">
           ${subVals.map((s) => `<button type="button" class="section-sub-pill${s.cid === catId ? " is-active" : ""}" data-switch-subcat="${s.cid}" title="Rate ${escapeHtml(s.label)}">${escapeHtml(s.label)}: <strong>${s.score != null ? s.score : "—"}</strong></button>`).join("")}
-          <span class="section-sub-pill is-avg">${escapeHtml(sec.label)} Avg: <strong>${secAvg}</strong></span>
+          ${sec.subCats.length > 1 ? `<span class="section-sub-pill is-avg">${escapeHtml(sec.label)} Avg: <strong>${secAvg}</strong></span>` : ""}
         </div>
       `;
       topBar.querySelectorAll("[data-switch-subcat]").forEach((btn) => {
@@ -2668,12 +2660,12 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
   const COMBINE_CATS = [
     ...SECTIONS.map((sec) => ({
       id: sec.id,
-      label: `${sec.label} (Avg)`,
+      label: sec.subCats.length > 1 ? `${sec.label} (Avg)` : `${sec.label} · ${sec.subCats[0].shortLabel}`,
       items: sec.items,
       section: sec,
       isComposite: true
     })),
-    ...CATEGORIES.map((cat) => ({
+    ...CATEGORIES.filter((cat) => sectionById[cat.sectionId].subCats.length > 1).map((cat) => ({
       id: cat.id,
       label: cat.label,
       items: cat.items,
@@ -2828,7 +2820,8 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
     if (entries.length === 0) {
       tableWrap.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-3);font-family:var(--mono);font-size:12px;">No votes in ${escapeHtml(cat.label)} yet.</div>`;
     } else {
-      const subHeader = cat.isComposite
+      const showSubCols = cat.isComposite && cat.section.subCats.length > 1;
+      const subHeader = showSubCols
         ? cat.section.subCats.map((s) => s.shortLabel).join(" / ")
         : "";
       tableWrap.innerHTML = `<table class="avg-table">
@@ -2837,7 +2830,7 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
             <th>#</th>
             <th>Model</th>
             <th>Average</th>
-            ${cat.isComposite ? `<th>${escapeHtml(subHeader)}</th>` : ""}
+            ${showSubCols ? `<th>${escapeHtml(subHeader)}</th>` : ""}
             <th>Voters</th>
             <th>Range</th>
             <th>Per-Voter Breakdown</th>
@@ -2846,14 +2839,14 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
         <tbody>
           ${entries.map((row, idx) => {
             const breakdown = Object.entries(row.votes).map(([v, s]) => `${v}: ${fmtNum(s)}`).join(" · ");
-            const subValsStr = cat.isComposite
+            const subValsStr = showSubCols
               ? cat.section.subCats.map((s) => fmtNum(row.subAvg && row.subAvg[s.subKey])).join(" / ")
               : "";
             return `<tr>
               <td style="font-family:var(--mono);color:var(--text-3);">${idx + 1}</td>
               <td><strong>${escapeHtml(row.item ? row.item.name : row.id)}</strong>${row.item && row.item.title !== row.item.name ? ` <span style="color:var(--text-3);font-size:12px;">· ${escapeHtml(row.item.title)}</span>` : ""}</td>
               <td class="avg-score-cell${idx === 0 ? " is-top" : ""}">${row.avg.toFixed(2)}</td>
-              ${cat.isComposite ? `<td style="font-family:var(--mono);color:var(--text-2);font-size:12px;">${escapeHtml(subValsStr)}</td>` : ""}
+              ${showSubCols ? `<td style="font-family:var(--mono);color:var(--text-2);font-size:12px;">${escapeHtml(subValsStr)}</td>` : ""}
               <td style="font-family:var(--mono);color:var(--text-2);">${row.count}</td>
               <td style="font-family:var(--mono);color:var(--text-3);">${fmtNum(row.min)}–${fmtNum(row.max)}</td>
               <td class="avg-votes-cell">${escapeHtml(breakdown)}</td>
