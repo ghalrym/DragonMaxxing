@@ -146,6 +146,7 @@ button { background: none; border: 0; cursor: pointer; }
   white-space: nowrap;
   transition: background var(--t-fast), border-color var(--t-fast), transform var(--t-fast), opacity var(--t-fast);
 }
+.btn[hidden] { display: none; }
 .btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
 .btn:active { transform: translateY(1px); }
 .btn-primary {
@@ -217,6 +218,75 @@ button { background: none; border: 0; cursor: pointer; }
 .tab-count.is-done {
   background: rgba(74, 222, 128, 0.16);
   color: var(--ok);
+}
+.tab-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border-strong);
+  margin: 0 4px;
+  align-self: center;
+}
+
+.prompt-banner {
+  margin-top: 12px;
+  padding: 11px 14px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, rgba(255, 74, 28, 0.12) 0%, rgba(24, 24, 29, 0.9) 55%);
+  border: 1px solid rgba(255, 74, 28, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.prompt-banner-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.prompt-pill {
+  font: 600 10.5px/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: var(--accent);
+  color: #fff;
+}
+.prompt-question {
+  font: 600 14px/1.3 var(--font);
+  color: var(--text);
+}
+.prompt-note {
+  font: 400 12px/1.3 var(--mono);
+  color: var(--text-2);
+}
+.dragon-sub-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.dragon-sub-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font: 500 11.5px/1 var(--mono);
+  color: var(--text-2);
+}
+.dragon-sub-pill.is-active {
+  border-color: rgba(255, 74, 28, 0.55);
+  color: var(--text);
+}
+.dragon-sub-pill.is-avg {
+  background: var(--accent-soft);
+  border-color: rgba(255, 74, 28, 0.4);
+  color: #ffb09c;
 }
 
 .subbar-right {
@@ -1073,6 +1143,14 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
     </div>
   </div>
 
+  <div class="prompt-banner" id="prompt-banner">
+    <div class="prompt-banner-main">
+      <span class="prompt-pill" id="prompt-pill">Rating</span>
+      <span class="prompt-question" id="prompt-question">—</span>
+    </div>
+    <span class="prompt-note" id="prompt-note"></span>
+  </div>
+
   <div class="status-strip">
     <div class="progress-group">
       <strong id="progress-label">0 / 0 ranked</strong>
@@ -1231,8 +1309,11 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
     return;
   }
 
-  const STORAGE_KEY = "dragonmaxing:tier-scorer:v2";
-  const LEGACY_STORAGE_KEY = "dragonmaxing:tier-scorer:v1";
+  const STORAGE_KEY = "dragonmaxing:tier-scorer:v3";
+  const LEGACY_STORAGE_KEYS = ["dragonmaxing:tier-scorer:v2", "dragonmaxing:tier-scorer:v1"];
+
+  const DRAGON_SUB_CATS = ["dragonGame", "dragonCutscene", "dragonAesthetic"];
+  const isDragonCat = (catId) => DRAGON_SUB_CATS.includes(catId);
 
   const TIERS = [
     { score: 10, tag: "God Tier",   color: "#ff7f7f" },
@@ -1252,29 +1333,65 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
   const modelById = Object.fromEntries(activeModels.map((m) => [m.id, m]));
   const rubricById = Object.fromEntries((DATA.openSourceRubric || []).map((r) => [r.id, r]));
 
+  const dragonItems = activeModels
+    .filter((m) => !!m.img)
+    .map((m) => ({
+      id: m.id,
+      name: m.name,
+      lab: m.lab,
+      title: m.dragon || m.name,
+      img: m.img,
+      fit: m.fit || "",
+      currentScore: typeof m.score === "number" ? m.score : null,
+      time: m.time || "",
+      summary: m.summary || ""
+    }));
+
   const CATEGORIES = [
     {
-      id: "dragon",
-      label: "3D Dragon",
+      id: "dragonGame",
+      group: "dragon",
+      subKey: "game",
+      shortLabel: "In-Game",
+      label: "Dragon: In-Game",
       noun: "Dragon",
-      items: activeModels
-        .filter((m) => !!m.img)
-        .map((m) => ({
-          id: m.id,
-          name: m.name,
-          lab: m.lab,
-          title: m.dragon || m.name,
-          img: m.img,
-          fit: m.fit || "",
-          currentScore: typeof m.score === "number" ? m.score : null,
-          time: m.time || "",
-          summary: m.summary || ""
-        }))
+      blindSeed: "dragon",
+      prompt: "Rank 1–10 if you would use this dragon asset in a game (and your preference).",
+      promptNote: "Averaged equally with Cutscene & Aesthetic for your 3D Dragon score",
+      items: dragonItems
+    },
+    {
+      id: "dragonCutscene",
+      group: "dragon",
+      subKey: "cutscene",
+      shortLabel: "Cutscene",
+      label: "Dragon: Cutscene",
+      noun: "Dragon",
+      blindSeed: "dragon",
+      prompt: "Rank 1–10 if you would use this dragon asset in a cutscene.",
+      promptNote: "Averaged equally with In-Game & Aesthetic for your 3D Dragon score",
+      items: dragonItems
+    },
+    {
+      id: "dragonAesthetic",
+      group: "dragon",
+      subKey: "aesthetic",
+      shortLabel: "Aesthetic",
+      label: "Dragon: Aesthetic",
+      noun: "Dragon",
+      blindSeed: "dragon",
+      prompt: "Rank 1–10 on how much you like this dragon asset aesthetically.",
+      promptNote: "Averaged equally with In-Game & Cutscene for your 3D Dragon score",
+      items: dragonItems
     },
     {
       id: "song",
+      group: "other",
       label: "30s Song",
       noun: "Track",
+      blindSeed: "song",
+      prompt: "Rank each 30-second procedural composition from 1–10.",
+      promptNote: "Click Play on any card to listen while dragging",
       items: activeModels
         .filter((m) => DATA.songs && DATA.songs[m.id] && DATA.songs[m.id].audio)
         .map((m) => {
@@ -1294,8 +1411,12 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
     },
     {
       id: "website",
+      group: "other",
       label: "Website Design",
       noun: "Website",
+      blindSeed: "website",
+      prompt: "Rank each model-designed DragonMaxing website from 1–10.",
+      promptNote: "Click any card to switch between Screenshot & Live Interactive Preview",
       items: activeModels
         .filter((m) => DATA.websites && DATA.websites[m.id] && (DATA.websites[m.id].preview || DATA.websites[m.id].url))
         .map((m) => {
@@ -1315,8 +1436,12 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
     },
     {
       id: "openSource",
+      group: "other",
       label: "Open Source",
       noun: "Policy",
+      blindSeed: "openSource",
+      prompt: "Rank each model's open-weight accessibility and release policy from 1–10.",
+      promptNote: "Cards show weight release tier & hardware fit factors",
       items: activeModels
         .filter((m) => DATA.openSource && DATA.openSource[m.id])
         .map((m) => {
@@ -1336,10 +1461,11 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
 
   const catById = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
 
-  // Deterministic blind codes per category (shuffled once per session or deterministic hash)
+  // Deterministic blind codes (shared across all 3 Dragon rating tabs so Dragon #07 is always the same dragon)
   const blindIndexMap = {};
   for (const cat of CATEGORIES) {
-    const sorted = [...cat.items].sort((a, b) => hashStr(cat.id + ":" + a.id) - hashStr(cat.id + ":" + b.id));
+    const seed = cat.blindSeed || cat.id;
+    const sorted = [...cat.items].sort((a, b) => hashStr(seed + ":" + a.id) - hashStr(seed + ":" + b.id));
     blindIndexMap[cat.id] = Object.fromEntries(sorted.map((it, idx) => [it.id, idx + 1]));
   }
 
@@ -1394,7 +1520,7 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
     for (const cat of CATEGORIES) boards[cat.id] = makeEmptyCategoryState(cat);
     return {
       voter: "",
-      activeCat: "dragon",
+      activeCat: "dragonGame",
       blindMode: true,
       dockInline: false,
       dockCollapsed: false,
@@ -1452,8 +1578,9 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
         }
         return def;
       }
-      const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
-      if (legacy) {
+      for (const legacyKey of LEGACY_STORAGE_KEYS) {
+        const legacy = localStorage.getItem(legacyKey);
+        if (!legacy) continue;
         const parsed = JSON.parse(legacy);
         def.voter = typeof parsed.voter === "string" ? parsed.voter : "";
         if (parsed.activeCat && catById[parsed.activeCat]) def.activeCat = parsed.activeCat;
@@ -1462,9 +1589,10 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
         def.dockCollapsed = !!parsed.dockCollapsed;
         if (parsed.boards && typeof parsed.boards === "object") {
           for (const cat of CATEGORIES) {
-            def.boards[cat.id] = reconcileBoard(cat, parsed.boards[cat.id]);
+            if (parsed.boards[cat.id]) def.boards[cat.id] = reconcileBoard(cat, parsed.boards[cat.id]);
           }
         }
+        break;
       }
     } catch (_) {}
     return def;
@@ -1657,7 +1785,7 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
     card.setAttribute("aria-label", `${lbl.primary} — drag to rank or click to inspect`);
 
     let mediaHtml = "";
-    if (catId === "dragon") {
+    if (isDragonCat(catId)) {
       mediaHtml = `<div class="card-media ${escapeHtml(item.fit)}">
         <img src="${escapeHtml(item.img)}" alt="${escapeHtml(lbl.primary)}" loading="lazy" draggable="false">
       </div>`;
@@ -1736,15 +1864,20 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
   // ---------- Full Render ----------
   function renderTabs() {
     const tabsEl = document.getElementById("cat-tabs");
-    tabsEl.innerHTML = CATEGORIES.map((cat) => {
+    const parts = [];
+    CATEGORIES.forEach((cat, idx) => {
+      if (idx > 0 && CATEGORIES[idx - 1].group !== cat.group) {
+        parts.push(`<span class="tab-sep" aria-hidden="true"></span>`);
+      }
       const r = countRanked(cat.id);
       const total = cat.items.length;
       const done = r === total && total > 0;
-      return `<button type="button" class="tab" role="tab" data-cat="${cat.id}" aria-selected="${state.activeCat === cat.id}">
+      parts.push(`<button type="button" class="tab" role="tab" data-cat="${cat.id}" aria-selected="${state.activeCat === cat.id}">
         <span>${escapeHtml(cat.label)}</span>
         <span class="tab-count${done ? " is-done" : ""}">${r}/${total}</span>
-      </button>`;
-    }).join("");
+      </button>`);
+    });
+    tabsEl.innerHTML = parts.join("");
 
     tabsEl.querySelectorAll(".tab").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1759,6 +1892,10 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
 
   function renderProgress() {
     const cat = catById[state.activeCat];
+    document.getElementById("prompt-pill").textContent = cat.label;
+    document.getElementById("prompt-question").textContent = cat.prompt || "";
+    document.getElementById("prompt-note").textContent = cat.promptNote || "";
+
     const ranked = countRanked(cat.id);
     const total = cat.items.length;
     document.getElementById("progress-label").textContent = `${ranked} / ${total} ${cat.label} ranked`;
@@ -1770,7 +1907,7 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
       allRanked += countRanked(c.id);
       allTotal += c.items.length;
     }
-    document.getElementById("overall-progress").textContent = `Total across all 4 categories: ${allRanked} / ${allTotal}`;
+    document.getElementById("overall-progress").textContent = `Total across all ${CATEGORIES.length} boards: ${allRanked} / ${allTotal}`;
   }
 
   function renderBoard() {
@@ -2113,13 +2250,38 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
     ].filter(Boolean).join(" · ");
 
     const body = document.getElementById("inspect-body");
-    if (catId === "dragon") {
+    if (isDragonCat(catId)) {
+      const subVals = DRAGON_SUB_CATS.map((cid) => ({
+        cid,
+        label: catById[cid].shortLabel,
+        score: findItemTier(cid, itemId)
+      }));
+      const ratedNums = subVals.map((s) => s.score).filter((v) => v != null);
+      const dAvg = ratedNums.length ? (ratedNums.reduce((a, b) => a + b, 0) / ratedNums.length).toFixed(2) : "—";
       body.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <span style="font:600 13.5px/1.3 var(--font);color:var(--text);">${escapeHtml(catById[catId].prompt)}</span>
+          <div class="dragon-sub-pills">
+            ${subVals.map((s) => `<button type="button" class="dragon-sub-pill${s.cid === catId ? " is-active" : ""}" data-switch-dcat="${s.cid}" title="Switch to rating ${escapeHtml(s.label)}">${escapeHtml(s.label)}: <strong>${s.score != null ? s.score : "—"}</strong></button>`).join("")}
+            <span class="dragon-sub-pill is-avg">3-Rating Avg: <strong>${dAvg}</strong></span>
+          </div>
+        </div>
         <div class="inspect-stage">
           <img src="${escapeHtml(item.img)}" alt="${escapeHtml(lbl.primary)}">
         </div>
         ${!state.blindMode && item.summary ? `<p class="inspect-desc">${escapeHtml(item.summary)}</p>` : ""}
       `;
+      body.querySelectorAll("[data-switch-dcat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextCat = btn.dataset.switchDcat;
+          if (nextCat && nextCat !== catId) {
+            state.activeCat = nextCat;
+            saveState();
+            renderAll();
+            openInspector(nextCat, itemId);
+          }
+        });
+      });
     } else if (catId === "song") {
       stopSongPlayback();
       body.innerHTML = `
@@ -2223,6 +2385,29 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
   });
 
   // ---------- Ballot Export & Import ----------
+  function computeDragonComposite(subScores) {
+    const dragon = {};
+    const dragonBreakdown = {};
+    for (const item of dragonItems) {
+      const g = subScores.dragonGame ? subScores.dragonGame[item.id] : undefined;
+      const c = subScores.dragonCutscene ? subScores.dragonCutscene[item.id] : undefined;
+      const a = subScores.dragonAesthetic ? subScores.dragonAesthetic[item.id] : undefined;
+      const vals = [g, c, a].filter((v) => typeof v === "number" && Number.isFinite(v));
+      if (vals.length > 0) {
+        const avg = Math.round((vals.reduce((s, x) => s + x, 0) / vals.length) * 100) / 100;
+        dragon[item.id] = avg;
+        dragonBreakdown[item.id] = {
+          game: g ?? null,
+          cutscene: c ?? null,
+          aesthetic: a ?? null,
+          ratedCount: vals.length,
+          avg
+        };
+      }
+    }
+    return { dragon, dragonBreakdown };
+  }
+
   function buildBallotObject() {
     const scores = {};
     const tiers = {};
@@ -2238,20 +2423,24 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
         }
       }
     }
+    const { dragon, dragonBreakdown } = computeDragonComposite(scores);
     return {
-      schema: "dragonmaxing-tier-ballot/v1",
+      schema: "dragonmaxing-tier-ballot/v2",
       voter: (state.voter || "").trim() || "Anonymous",
       exportedAt: new Date().toISOString(),
       blindMode: state.blindMode,
       scale: { min: 1, max: 10 },
-      scores,
+      scores: {
+        dragon,
+        dragonBreakdown,
+        ...scores
+      },
       tiers
     };
   }
 
   function normalizeBallotInput(obj) {
     if (!obj || typeof obj !== "object") return null;
-    // Support combined file's ballots array too
     if (Array.isArray(obj.ballots)) {
       return obj.ballots.map(normalizeBallotInput).filter(Boolean);
     }
@@ -2279,11 +2468,24 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
         }
       }
     }
+    // Compute composite 3-rating dragon score; fall back to legacy v1 scores.dragon if sub-ratings absent
+    const { dragon, dragonBreakdown } = computeDragonComposite(scores);
+    const validDragonIds = new Set(dragonItems.map((x) => x.id));
+    if (obj.scores && obj.scores.dragon && typeof obj.scores.dragon === "object") {
+      for (const [id, val] of Object.entries(obj.scores.dragon)) {
+        const num = Number(val);
+        if (validDragonIds.has(id) && dragon[id] == null && Number.isFinite(num) && num >= 1 && num <= 10) {
+          dragon[id] = Math.round(num * 100) / 100;
+        }
+      }
+    }
+    scores.dragon = dragon;
     return {
-      schema: obj.schema || "dragonmaxing-tier-ballot/v1",
+      schema: obj.schema || "dragonmaxing-tier-ballot/v2",
       voter,
       exportedAt: obj.exportedAt || null,
       scores,
+      dragonBreakdown,
       tiers: obj.tiers || null
     };
   }
@@ -2399,7 +2601,12 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
   const exportModal = document.getElementById("export-modal");
   function openExportModal() {
     const ballot = buildBallotObject();
-    document.getElementById("export-summary").innerHTML = CATEGORIES.map((cat) => {
+    const full3Count = Object.values(ballot.scores.dragonBreakdown || {}).filter((x) => x.ratedCount === 3).length;
+    const compositeCard = `<div class="summary-stat" style="border-color:rgba(255,74,28,0.45);background:var(--accent-soft);">
+      <div class="summary-stat-k" style="color:#ffb09c;">3D Dragon (3-Avg)</div>
+      <div class="summary-stat-v">${full3Count} <span style="font-size:12px;color:var(--text-2);font-weight:500;">/ ${dragonItems.length} all 3</span></div>
+    </div>`;
+    document.getElementById("export-summary").innerHTML = compositeCard + CATEGORIES.map((cat) => {
       const r = countRanked(cat.id);
       return `<div class="summary-stat">
         <div class="summary-stat-k">${escapeHtml(cat.label)}</div>
@@ -2456,9 +2663,16 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
   const combineModal = document.getElementById("combine-modal");
   const combineIncludeSelf = document.getElementById("combine-include-self");
 
+  const COMBINE_CATS = [
+    { id: "dragon", label: "3D Dragon (Avg)", items: dragonItems, isCompositeDragon: true },
+    ...CATEGORIES
+  ];
+  const combineCatById = Object.fromEntries(COMBINE_CATS.map((c) => [c.id, c]));
+
   function ballotVoteCount(b) {
     let n = 0;
     for (const cat of CATEGORIES) n += Object.keys((b.scores && b.scores[cat.id]) || {}).length;
+    if (n === 0 && b.scores && b.scores.dragon) n += Object.keys(b.scores.dragon).length;
     return n;
   }
 
@@ -2474,7 +2688,6 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
 
   function computeCombinedObject() {
     const ballots = activeBallotsForCombine();
-    // Make voter names unique if duplicates appear
     const nameCounts = {};
     const namedBallots = ballots.map((b) => {
       const base = b.voter || "Anonymous";
@@ -2486,7 +2699,7 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
     const averagedScores = {};
     const flatScores = {};
 
-    for (const cat of CATEGORIES) {
+    for (const cat of COMBINE_CATS) {
       averagedScores[cat.id] = {};
       flatScores[cat.id] = {};
       for (const item of cat.items) {
@@ -2502,20 +2715,32 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
         if (nums.length > 0) {
           const sum = nums.reduce((a, x) => a + x, 0);
           const avg = Math.round((sum / nums.length) * 100) / 100;
-          averagedScores[cat.id][item.id] = {
+          const entry = {
             avg,
             count: nums.length,
             min: Math.min(...nums),
             max: Math.max(...nums),
             votes
           };
+          averagedScores[cat.id][item.id] = entry;
           flatScores[cat.id][item.id] = avg;
         }
       }
     }
 
+    // Attach sub-criterion averages onto each composite dragon entry
+    for (const item of dragonItems) {
+      const d = averagedScores.dragon[item.id];
+      if (!d) continue;
+      d.subAvg = {
+        game: flatScores.dragonGame[item.id] ?? null,
+        cutscene: flatScores.dragonCutscene[item.id] ?? null,
+        aesthetic: flatScores.dragonAesthetic[item.id] ?? null
+      };
+    }
+
     return {
-      schema: "dragonmaxing-averaged-scores/v1",
+      schema: "dragonmaxing-averaged-scores/v2",
       generatedAt: new Date().toISOString(),
       voterCount: namedBallots.length,
       voters: namedBallots.map((b) => b.voterLabel),
@@ -2558,11 +2783,12 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
     });
 
     const combined = computeCombinedObject();
+    if (!combineCatById[combineActiveCat]) combineActiveCat = "dragon";
 
     // Category tabs
     const tabsEl = document.getElementById("combine-cat-tabs");
-    tabsEl.innerHTML = CATEGORIES.map((cat) => {
-      const cnt = Object.keys(combined.averagedScores[cat.id]).length;
+    tabsEl.innerHTML = COMBINE_CATS.map((cat) => {
+      const cnt = Object.keys(combined.averagedScores[cat.id] || {}).length;
       return `<button type="button" class="tab" data-combine-cat="${cat.id}" aria-selected="${combineActiveCat === cat.id}">
         <span>${escapeHtml(cat.label)}</span>
         <span class="tab-count">${cnt}</span>
@@ -2576,35 +2802,41 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
     });
 
     // Averaged table
-    const cat = catById[combineActiveCat];
-    const entries = Object.entries(combined.averagedScores[combineActiveCat])
-      .map(([id, info]) => ({ id, item: getItem(combineActiveCat, id), ...info }))
-      .sort((a, b) => b.avg - a.avg || b.count - a.count || a.item.name.localeCompare(b.item.name));
+    const cat = combineCatById[combineActiveCat];
+    const itemMap = Object.fromEntries(cat.items.map((x) => [x.id, x]));
+    const entries = Object.entries(combined.averagedScores[combineActiveCat] || {})
+      .map(([id, info]) => ({ id, item: itemMap[id], ...info }))
+      .sort((a, b) => b.avg - a.avg || b.count - a.count || (a.item ? a.item.name : a.id).localeCompare(b.item ? b.item.name : b.id));
 
     const tableWrap = document.getElementById("combine-table-wrap");
     if (entries.length === 0) {
       tableWrap.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-3);font-family:var(--mono);font-size:12px;">No votes in ${escapeHtml(cat.label)} yet.</div>`;
     } else {
+      const showSubCols = !!cat.isCompositeDragon;
       tableWrap.innerHTML = `<table class="avg-table">
         <thead>
           <tr>
             <th>#</th>
             <th>Model</th>
             <th>Average</th>
-            <th>Votes</th>
+            ${showSubCols ? `<th>In-Game / Cutscene / Aesthetic</th>` : ""}
+            <th>Voters</th>
             <th>Range</th>
-            <th>Breakdown</th>
+            <th>Per-Voter Breakdown</th>
           </tr>
         </thead>
         <tbody>
           ${entries.map((row, idx) => {
-            const breakdown = Object.entries(row.votes).map(([v, s]) => `${v}: ${s}`).join(" · ");
+            const breakdown = Object.entries(row.votes).map(([v, s]) => `${v}: ${Number(s).toFixed(2).replace(/\.00$/, "")}`).join(" · ");
+            const sub = row.subAvg || {};
+            const fmtSub = (v) => v == null ? "—" : Number(v).toFixed(2).replace(/\.00$/, "");
             return `<tr>
               <td style="font-family:var(--mono);color:var(--text-3);">${idx + 1}</td>
               <td><strong>${escapeHtml(row.item ? row.item.name : row.id)}</strong>${row.item && row.item.title !== row.item.name ? ` <span style="color:var(--text-3);font-size:12px;">· ${escapeHtml(row.item.title)}</span>` : ""}</td>
               <td class="avg-score-cell${idx === 0 ? " is-top" : ""}">${row.avg.toFixed(2)}</td>
+              ${showSubCols ? `<td style="font-family:var(--mono);color:var(--text-2);font-size:12px;">${fmtSub(sub.game)} / ${fmtSub(sub.cutscene)} / ${fmtSub(sub.aesthetic)}</td>` : ""}
               <td style="font-family:var(--mono);color:var(--text-2);">${row.count}</td>
-              <td style="font-family:var(--mono);color:var(--text-3);">${row.min}–${row.max}</td>
+              <td style="font-family:var(--mono);color:var(--text-3);">${Number(row.min).toFixed(2).replace(/\.00$/, "")}–${Number(row.max).toFixed(2).replace(/\.00$/, "")}</td>
               <td class="avg-votes-cell">${escapeHtml(breakdown)}</td>
             </tr>`;
           }).join("")}
@@ -2633,7 +2865,7 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane {
   }
 
   document.getElementById("btn-combine").addEventListener("click", () => {
-    combineActiveCat = state.activeCat;
+    combineActiveCat = isDragonCat(state.activeCat) ? "dragon" : state.activeCat;
     renderCombineModal();
     combineModal.hidden = false;
   });
