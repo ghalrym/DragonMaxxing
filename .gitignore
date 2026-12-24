@@ -58,6 +58,7 @@ runs/halite2/kimi-k3.2-flash/starter_build/
 runs/halite2/kimi-k3.2-flash/variants/
 runs/halite2/kimi-k3.2-flash/versions/
 runs/halite2/kimi-k3.2-flash/reference_py/
+runs/halite2/mistral-5-nano-q3-k-m/nebula
 runs/kimi-k3.2-flash/Vaelthor_Dragon_viewport.blend
 
 # Python virtual environments & caches

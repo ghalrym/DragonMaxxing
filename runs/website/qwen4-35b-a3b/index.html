@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DragonMaxing — The Vermilion Bestiary</title>
+<meta name="description" content="DragonMaxing benchmark archive: 3D Dragon, 30s Song, Halite II Tournament, Website Design and Open Source — catalogued as a synthetic bestiary.">
+<link rel="icon" type="image/png" href="../../../assets/branding/dragonmaxing-favicon.png">
+<style>
+/* ============================================================
+   VERMILION — The Synthetic Bestiary
+   A natural-history catalogue of AI models: bone paper, ink,
+   vermilion wax seals, engraved plates. Alternating paper and
+   charcoal sections. System fonts only — works on file://.
+   ============================================================ */
+:root{
+  --paper:#f3f1ec;
+  --paper-2:#eceade;
+  --paper-3:#e3dfd2;
+  --ink:#1b1813;
+  --ink-2:#4d463d;
+  --ink-3:#8a8172;
+  --hair:rgba(27,24,19,.16);
+  --hair-2:rgba(27,24,19,.30);
+  --char:#111114;
+  --char-2:#17171c;
+  --char-3:#20202a;
+  --bone:#f3f1ec;
+  --bone-2:#b9b4a8;
+  --bone-3:#7d786d;
+  --hair-d:rgba(243,241,236,.14);
+  --hair-d2:rgba(243,241,236,.30);
+  --verm:#ff4a1c;
+  --verm-deep:#c93a12;
+  --verm-soft:rgba(255,74,28,.10);
+  --gold:#c9a227;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",Georgia,"Times New Roman",serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --radius:10px;
+  --shadow:0 18px 50px -18px rgba(10,8,5,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}}
+body{
+  font-family:var(--serif);
+  background:var(--paper);
+  color:var(--ink);
+  font-size:16px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+::selection{background:var(--verm);color:#fff}
+
+/* ---------- shared type ---------- */
+.kicker{
+  font-family:var(--mono);
+  font-size:.68rem;
+  letter-spacing:.24em;
+  text-transform:uppercase;
+  color:var(--verm);
+}
+.sec-head{
+  display:flex;gap:1.4rem;align-items:flex-start;
+  max-width:1180px;margin:0 auto 2.6rem;padding:0 clamp(1rem,4vw,2.5rem);
+}
+.sec-no{
+  font-family:var(--serif);font-style:italic;
+  font-size:clamp(2.2rem,5vw,3.4rem);line-height:1;
+  color:var(--verm);opacity:.9;min-width:2.6em;
+}
+.sec-head h2{
+  font-size:clamp(1.7rem,3.6vw,2.6rem);
+  font-weight:600;letter-spacing:-.01em;line-height:1.12;margin:.25rem 0 .4rem;
+}
+.sec-sub{color:var(--ink-2);max-width:62ch;font-size:.98rem}
+.dark .sec-sub{color:var(--bone-2)}
+.rule{border:0;border-top:1px solid var(--hair);max-width:1180px;margin:0 auto}
+.dark .rule{border-top-color:var(--hair-d)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  background:color-mix(in srgb,var(--paper) 88%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--hair);
+}
+.topbar-in{
+  max-width:1280px;margin:0 auto;
+  display:flex;align-items:center;gap:1.2rem;
+  padding:.55rem clamp(1rem,3vw,1.6rem);
+  /* keep the upper-right corner clear for the host design switcher */
+  padding-right:224px;
+}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;flex:none}
+.brand img{height:30px;width:auto}
+.brand .brand-word{
+  font-family:var(--mono);font-size:.62rem;letter-spacing:.3em;
+  text-transform:uppercase;color:var(--ink-3);border-left:1px solid var(--hair-2);
+  padding-left:.7rem;line-height:1.3;
+}
+.nav{display:flex;gap:.2rem;overflow-x:auto;scrollbar-width:none;min-width:0}
+.nav::-webkit-scrollbar{display:none}
+.nav a{
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;
+  text-decoration:none;color:var(--ink-2);padding:.45rem .65rem;border-radius:99px;
+  white-space:nowrap;transition:color .15s,background .15s;
+}
+.nav a:hover{color:var(--verm-deep);background:var(--verm-soft)}
+.burger{
+  display:none;flex:none;width:38px;height:38px;border:1px solid var(--hair-2);
+  border-radius:8px;place-items:center;
+}
+.burger svg{width:18px;height:18px;stroke:var(--ink)}
+@media (max-width:920px){
+  .topbar-in{padding-right:216px;gap:.7rem}
+  .burger{display:grid}
+  .nav{
+    position:absolute;top:100%;left:0;right:0;
+    background:var(--paper);border-bottom:1px solid var(--hair);
+    flex-direction:column;padding:.5rem 1rem .8rem;display:none;
+  }
+  .nav.open{display:flex}
+  .nav a{padding:.6rem .5rem}
+  .brand .brand-word{display:none}
+}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(1100px 480px at 50% -10%,rgba(255,74,28,.16),transparent 60%),
+    radial-gradient(700px 420px at 85% 110%,rgba(255,74,28,.07),transparent 60%),
+    var(--char);
+  color:var(--bone);
+  text-align:center;
+  padding:clamp(3.4rem,8vw,6rem) 1.2rem clamp(3rem,7vw,5rem);
+}
+#embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.hero-in{position:relative;max-width:900px;margin:0 auto}
+.hero-frame{
+  border:1px solid var(--hair-d);outline:1px solid var(--hair-d);outline-offset:5px;
+  padding:clamp(1.6rem,4vw,3rem) clamp(1rem,4vw,3rem);
+  background:rgba(17,17,20,.35);
+}
+.hero-logo{width:min(560px,82vw);margin:0 auto 1.4rem;mix-blend-mode:lighten}
+.hero-tag{
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--bone-2);max-width:56ch;margin:0 auto;
+}
+.hero-stats{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:0;
+  margin-top:2.2rem;border-top:1px solid var(--hair-d);
+}
+.hstat{
+  padding:1rem 1.6rem .4rem;min-width:130px;
+  border-right:1px solid var(--hair-d);
+}
+.hstat:last-child{border-right:0}
+.hstat b{display:block;font-size:1.7rem;font-weight:600;color:var(--bone)}
+.hstat b em{font-style:normal;color:var(--verm)}
+.hstat span{font-family:var(--mono);font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--bone-3)}
+.hero-cue{
+  margin-top:2.4rem;display:inline-block;text-decoration:none;
+  font-family:var(--mono);font-size:.66rem;letter-spacing:.26em;text-transform:uppercase;
+  color:var(--verm);border:1px solid rgba(255,74,28,.5);border-radius:99px;padding:.6rem 1.4rem;
+  transition:background .2s,color .2s;
+}
+.hero-cue:hover{background:var(--verm);color:#fff}
+
+/* ---------- sections ---------- */
+section{padding:clamp(3rem,7vw,5.2rem) 0}
+.dark{background:var(--char);color:var(--bone)}
+.dark .kicker{color:var(--verm)}
+.paper2{background:var(--paper-2)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(1rem,4vw,2.5rem)}
+
+/* ---------- score seal ---------- */
+.seal{
+  --seal-c:var(--verm);
+  width:56px;height:56px;border-radius:50%;flex:none;
+  border:1.5px solid var(--seal-c);
+  display:grid;place-items:center;position:relative;
+  transform:rotate(-7deg);
+  font-family:var(--serif);
+}
+.seal::after{
+  content:"";position:absolute;inset:4px;border-radius:50%;
+  border:1px dashed color-mix(in srgb,var(--seal-c) 60%,transparent);
+}
+.seal b{font-size:1.02rem;font-weight:700;color:var(--seal-c);transform:rotate(7deg);line-height:1}
+.seal small{display:block;font-family:var(--mono);font-size:.44rem;letter-spacing:.12em;color:var(--seal-c);opacity:.75;transform:rotate(7deg)}
+.seal.muted{--seal-c:var(--ink-3)}
+.dark .seal.muted{--seal-c:var(--bone-3)}
+.seal.sm{width:44px;height:44px}
+.seal.sm b{font-size:.85rem}
+
+/* ---------- ledger (overall) ---------- */
+.ledger-tools{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:1.4rem}
+.chip{
+  font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;
+  border:1px solid var(--hair-2);border-radius:99px;padding:.42rem .9rem;color:var(--ink-2);
+  transition:all .15s;
+}
+.chip:hover{border-color:var(--verm);color:var(--verm-deep)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.weights-note{
+  margin-left:auto;font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;color:var(--ink-3);
+}
+@media(max-width:760px){.weights-note{margin-left:0;width:100%}}
+.ledger{border-top:2px solid var(--ink)}
+.lrow{
+  display:grid;
+  grid-template-columns:3.2rem 3.4rem minmax(0,1.5fr) repeat(5,minmax(64px,.62fr)) 4.6rem;
+  gap:.6rem;align-items:center;
+  padding:.72rem .4rem;border-bottom:1px solid var(--hair);
+  cursor:pointer;transition:background .15s;
+}
+.lrow:hover{background:var(--verm-soft)}
+.lrow.head{
+  cursor:default;border-bottom:1px solid var(--hair-2);padding:.5rem .4rem;
+  font-family:var(--mono);font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);
+}
+.lrow.head:hover{background:none}
+.lrank{font-family:var(--serif);font-style:italic;font-size:1.25rem;color:var(--ink-3);text-align:center}
+.lrow:nth-child(2) .lrank,.lrow:nth-child(3) .lrank,.lrow:nth-child(4) .lrank{color:var(--verm)}
+.lmodel{display:flex;align-items:center;gap:.7rem;min-width:0}
+.lmodel .lab-ic{width:22px;height:22px;flex:none;color:var(--ink-2)}
+.lmodel .lab-ic svg{width:100%;height:100%}
+.lmodel .nm{min-width:0}
+.lmodel .nm b{display:block;font-weight:600;font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lmodel .nm span{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.06em;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pip{
+  font-family:var(--mono);font-size:.72rem;text-align:center;
+  border:1px solid var(--hair);border-radius:6px;padding:.28rem .1rem;color:var(--ink-2);
+  background:rgba(255,255,255,.35);
+}
+.pip.hi{border-color:var(--verm);color:var(--verm-deep);background:var(--verm-soft);font-weight:700}
+.pip.none{color:var(--ink-3);opacity:.55;border-style:dashed}
+.lscore{display:flex;justify-content:flex-end}
+@media(max-width:860px){
+  .lrow{grid-template-columns:2.2rem 3rem minmax(0,1.4fr) repeat(5,minmax(44px,.6fr)) 3.6rem;gap:.35rem}
+  .pip{font-size:.62rem}
+}
+@media(max-width:640px){
+  .lrow{grid-template-columns:2rem 2.8rem minmax(0,1fr) 3.4rem}
+  .lrow .pip{display:none}
+  .lrow.head .pip{display:none}
+}
+
+/* ---------- dragon plates ---------- */
+.plate-tools{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.6rem;align-items:center}
+.dark .chip{border-color:var(--hair-d2);color:var(--bone-2)}
+.dark .chip:hover{border-color:var(--verm);color:var(--verm)}
+.dark .chip.on{background:var(--verm);border-color:var(--verm);color:#fff}
+.plates{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:1.4rem;
+}
+.plate{
+  background:var(--char-2);border:1px solid var(--hair-d);border-radius:var(--radius);
+  overflow:hidden;display:flex;flex-direction:column;
+  transition:transform .2s,border-color .2s,box-shadow .2s;cursor:pointer;
+}
+.plate:hover{transform:translateY(-4px);border-color:rgba(255,74,28,.55);box-shadow:0 22px 44px -20px rgba(0,0,0,.7)}
+.plate-img{
+  aspect-ratio:4/3;background:#0b0b0e;position:relative;overflow:hidden;
+  border-bottom:1px solid var(--hair-d);
+}
+.plate-img img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.plate-img.contain img{object-fit:contain}
+.plate-none{width:100%;height:100%;display:grid;place-items:center;background:repeating-linear-gradient(45deg,#0b0b0e 0 14px,#101014 14px 28px)}
+.plate-none span{font-family:var(--mono);font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--bone-3);text-align:center;line-height:2}
+.arch-none{width:64px;height:64px;flex:none;display:grid;place-items:center;border:1px dashed var(--hair-2);border-radius:6px;color:var(--ink-3);font-size:1.2rem}
+.plate:hover .plate-img img{transform:scale(1.035)}
+.plate-cat{
+  position:absolute;top:.6rem;left:.6rem;z-index:2;
+  font-family:var(--mono);font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--bone);background:rgba(17,17,20,.72);border:1px solid var(--hair-d);
+  padding:.22rem .55rem;border-radius:99px;backdrop-filter:blur(4px);
+}
+.plate-seal{position:absolute;top:.5rem;right:.5rem;z-index:2;background:rgba(13,13,16,.78);border-radius:50%;padding:3px;backdrop-filter:blur(3px)}
+.plate-body{padding:.9rem 1rem 1.05rem;display:flex;flex-direction:column;gap:.3rem;flex:1}
+.plate-body h3{font-size:1.12rem;font-style:italic;font-weight:600;color:var(--bone)}
+.plate-body .pm{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--verm)}
+.plate-body p{font-size:.85rem;color:var(--bone-2);flex:1}
+.plate-meta{
+  display:flex;gap:1rem;border-top:1px solid var(--hair-d);padding-top:.55rem;margin-top:.35rem;
+  font-family:var(--mono);font-size:.62rem;color:var(--bone-3);letter-spacing:.06em;
+}
+.plate-meta b{color:var(--bone-2);font-weight:400}
+
+/* ---------- recital (songs) ---------- */
+.tracklist{border-top:2px solid var(--ink)}
+.track{
+  display:grid;grid-template-columns:3rem 3rem minmax(0,1.5fr) minmax(0,1fr) 4rem 4.4rem;
+  gap:.8rem;align-items:center;padding:.8rem .4rem;border-bottom:1px solid var(--hair);
+  transition:background .15s;
+}
+.track:hover{background:var(--verm-soft)}
+.track .tno{font-family:var(--serif);font-style:italic;font-size:1.15rem;color:var(--ink-3);text-align:center}
+.playbtn{
+  width:44px;height:44px;border-radius:50%;border:1.5px solid var(--verm);
+  display:grid;place-items:center;color:var(--verm-deep);position:relative;
+  transition:background .15s,color .15s;
+}
+.playbtn:hover{background:var(--verm);color:#fff}
+.playbtn svg{width:15px;height:15px;fill:currentColor;margin-left:2px}
+.playbtn .eq{display:none;gap:2.5px;align-items:flex-end;height:14px}
+.playbtn .eq i{width:3px;background:currentColor;animation:eq .8s ease-in-out infinite}
+.playbtn .eq i:nth-child(2){animation-delay:.22s}
+.playbtn .eq i:nth-child(3){animation-delay:.44s}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+.track.playing .playbtn{background:var(--verm);color:#fff}
+.track.playing .playbtn svg{display:none}
+.track.playing .playbtn .eq{display:flex}
+.track .tt{min-width:0}
+.track .tt b{display:block;font-size:1.02rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track .tt span{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;color:var(--ink-3);text-transform:uppercase}
+.track .tsum{font-size:.82rem;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.track .tdur{font-family:var(--mono);font-size:.72rem;color:var(--ink-3);text-align:right}
+.track .tbar{grid-column:2/-1;height:3px;background:var(--paper-3);border-radius:2px;overflow:hidden;margin-top:-.35rem;display:none}
+.track.playing .tbar{display:block}
+.track .tbar i{display:block;height:100%;width:0;background:var(--verm);transition:width .2s linear}
+@media(max-width:820px){
+  .track{grid-template-columns:2.2rem 2.8rem minmax(0,1fr) 3.4rem 3.6rem}
+  .track .tsum{display:none}
+}
+.queue-box{
+  margin-top:2rem;border:1px dashed var(--hair-2);border-radius:var(--radius);
+  padding:1.2rem 1.4rem;background:rgba(255,255,255,.3);
+}
+.queue-box h3{font-family:var(--mono);font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);margin-bottom:.7rem}
+.queue-names{display:flex;flex-wrap:wrap;gap:.45rem}
+.queue-names span{
+  font-family:var(--mono);font-size:.66rem;color:var(--ink-2);
+  border:1px solid var(--hair);border-radius:99px;padding:.3rem .75rem;background:var(--paper);
+}
+
+/* ---------- halite war room ---------- */
+.hb-wrap{overflow-x:auto;border:1px solid var(--hair-d);border-radius:var(--radius);background:var(--char-2)}
+.hb{width:100%;border-collapse:collapse;min-width:760px}
+.hb th{
+  font-family:var(--mono);font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--bone-3);text-align:left;padding:.7rem .9rem;border-bottom:1px solid var(--hair-d2);font-weight:400;
+}
+.hb td{padding:.6rem .9rem;border-bottom:1px solid var(--hair-d);font-size:.88rem;vertical-align:middle}
+.hb th:nth-child(4),.hb td:nth-child(4){padding-right:2.2rem}
+.hb tr:last-child td{border-bottom:0}
+.hb tr:hover td{background:rgba(255,74,28,.05)}
+.hb .bot{display:flex;align-items:center;gap:.6rem;white-space:nowrap}
+.hb .bot .lab-ic{width:18px;height:18px;color:var(--bone-2);flex:none}
+.hb .bot .lab-ic svg{width:100%;height:100%}
+.hb .bot b{font-weight:600;color:var(--bone)}
+.tag{
+  font-family:var(--mono);font-size:.54rem;letter-spacing:.14em;text-transform:uppercase;
+  border:1px solid var(--hair-d2);border-radius:99px;padding:.14rem .5rem;color:var(--bone-3);
+}
+.tag.human{border-color:rgba(201,162,39,.6);color:var(--gold)}
+.ts-bar{position:relative;height:14px;min-width:150px}
+.ts-bar .trackline{position:absolute;left:0;right:0;top:6px;height:2px;background:var(--char-3);border-radius:1px}
+.ts-bar .whisk{position:absolute;top:3px;height:8px;border-left:1px solid var(--bone-3);border-right:1px solid var(--bone-3);background:rgba(185,180,168,.14)}
+.ts-bar .dot{position:absolute;top:2px;width:10px;height:10px;border-radius:50%;background:var(--verm);transform:translateX(-50%);box-shadow:0 0 8px rgba(255,74,28,.7)}
+.ts-num{font-family:var(--mono);font-size:.78rem;color:var(--bone)}
+.num{font-family:var(--mono);font-size:.78rem;color:var(--bone-2)}
+.hb .rk{font-family:var(--serif);font-style:italic;font-size:1.05rem;color:var(--bone-3);width:2.4rem}
+.hb tr:nth-child(-n+3) .rk{color:var(--verm)}
+
+.theater{display:grid;grid-template-columns:330px minmax(0,1fr);gap:1.4rem;margin-top:2.6rem;align-items:start}
+@media(max-width:980px){.theater{grid-template-columns:1fr}}
+.match-list{
+  border:1px solid var(--hair-d);border-radius:var(--radius);background:var(--char-2);
+  display:flex;flex-direction:column;max-height:640px;overflow:hidden;
+}
+.match-filters{display:flex;gap:.4rem;padding:.8rem;border-bottom:1px solid var(--hair-d);flex-wrap:wrap}
+.match-filters select,.match-filters input{
+  font-family:var(--mono);font-size:.66rem;background:var(--char-3);color:var(--bone);
+  border:1px solid var(--hair-d2);border-radius:6px;padding:.4rem .5rem;max-width:100%;
+}
+.match-filters input{flex:1;min-width:90px}
+.match-scroll{overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:var(--char-3) transparent}
+.mrow{
+  width:100%;text-align:left;display:block;padding:.65rem .9rem;
+  border-bottom:1px solid var(--hair-d);transition:background .12s;
+}
+.mrow:hover{background:rgba(255,74,28,.07)}
+.mrow.on{background:var(--verm-soft);box-shadow:inset 3px 0 0 var(--verm)}
+.mrow .mtop{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}
+.mrow .mid{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;color:var(--verm)}
+.mrow .mmeta{font-family:var(--mono);font-size:.58rem;color:var(--bone-3);letter-spacing:.06em}
+.mrow .mplayers{font-size:.78rem;color:var(--bone-2);margin-top:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .mplayers b{color:var(--bone);font-weight:600}
+.stage{border:1px solid var(--hair-d);border-radius:var(--radius);background:var(--char-2);padding:1rem;min-height:420px}
+.stage-hint{
+  display:grid;place-items:center;min-height:400px;color:var(--bone-3);
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;text-align:center;padding:2rem;
+}
+.dnf-card{
+  margin-top:1.4rem;border:1px dashed rgba(255,74,28,.45);border-radius:var(--radius);
+  padding:1rem 1.2rem;background:rgba(255,74,28,.05);font-size:.85rem;color:var(--bone-2);
+}
+.dnf-card b{color:var(--verm);font-family:var(--mono);font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;display:block;margin-bottom:.3rem}
+
+/* halite viewer skin */
+.hlt-box{border:1px solid var(--hair-d);border-radius:8px;overflow:hidden;background:#08080a}
+.hlt-hud{font-family:var(--mono);color:var(--bone)}
+.hlt-canvas{width:100%;height:auto;display:block;background:#08080a}
+.hlt-controls{display:flex;align-items:center;gap:.6rem;padding:.6rem .8rem;background:var(--char-2);border-top:1px solid var(--hair-d);flex-wrap:wrap}
+.hlt-btn{
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;
+  border:1px solid var(--hair-d2);border-radius:6px;padding:.35rem .8rem;color:var(--bone);
+  transition:all .15s;
+}
+.hlt-btn:hover{border-color:var(--verm);color:var(--verm)}
+.hlt-scrub{flex:1;min-width:120px;accent-color:var(--verm)}
+.hlt-turn{font-family:var(--mono);font-size:.68rem;color:var(--bone-3)}
+.hlt-loading{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--bone-3);padding:3rem;text-align:center}
+.hlt-p{display:inline-flex;align-items:center;gap:.35rem;margin-right:.8rem;font-size:.72rem}
+.hlt-p i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.hlt-p b{color:var(--bone);font-weight:600}
+.hlt-p span{color:var(--bone-3)}
+
+/* ---------- atelier (websites) ---------- */
+.web-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.4rem}
+.web-card{
+  border:1px solid var(--hair);border-radius:var(--radius);overflow:hidden;background:#fff;
+  display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s,border-color .2s;
+}
+.web-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--hair-2)}
+.web-thumb{aspect-ratio:16/10;overflow:hidden;background:var(--paper-3);border-bottom:1px solid var(--hair);position:relative}
+.web-thumb img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.web-card:hover .web-thumb img{transform:scale(1.03)}
+.web-seal{position:absolute;top:.6rem;right:.6rem}
+.web-body{padding:1rem 1.1rem 1.15rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
+.web-body h3{font-size:1.1rem;font-weight:600}
+.web-body .wm{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--verm-deep)}
+.web-body p{font-size:.84rem;color:var(--ink-2);flex:1}
+.web-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--hair);padding-top:.6rem;margin-top:.3rem}
+.web-foot .wtime{font-family:var(--mono);font-size:.62rem;color:var(--ink-3)}
+.view-btn{
+  font-family:var(--mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--verm-deep);border:1px solid var(--verm);border-radius:99px;padding:.4rem .9rem;
+  transition:all .15s;text-decoration:none;display:inline-block;
+}
+.view-btn:hover{background:var(--verm);color:#fff}
+.web-card.queued{border-style:dashed;background:transparent}
+.web-card.queued .web-thumb{
+  display:grid;place-items:center;background:
+    repeating-linear-gradient(45deg,transparent 0 12px,rgba(27,24,19,.035) 12px 24px);
+}
+.web-card.queued .web-thumb span{
+  font-family:var(--mono);font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-3);
+}
+
+/* ---------- open source ---------- */
+.os-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:2rem;align-items:start}
+@media(max-width:880px){.os-grid{grid-template-columns:1fr}}
+.os-list{border-top:2px solid var(--ink)}
+.os-row{
+  display:grid;grid-template-columns:2.4rem minmax(0,1fr) auto;gap:.8rem;align-items:center;
+  padding:.6rem .3rem;border-bottom:1px solid var(--hair);
+}
+.os-row .on-rank{font-family:var(--serif);font-style:italic;color:var(--ink-3);text-align:center}
+.os-row b{font-weight:600;font-size:.95rem}
+.os-row .tier{font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;color:var(--ink-3);display:block}
+.os-score{font-family:var(--mono);font-size:.85rem;font-weight:700;color:var(--verm-deep)}
+.os-score.zero{color:var(--ink-3)}
+.rubric{border:1px solid var(--hair);border-radius:var(--radius);background:rgba(255,255,255,.4);padding:1.1rem 1.3rem}
+.rubric h3{font-family:var(--mono);font-size:.64rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);margin-bottom:.8rem}
+.rub-item{display:flex;gap:.7rem;align-items:baseline;padding:.35rem 0;border-bottom:1px dotted var(--hair);font-size:.85rem}
+.rub-item:last-child{border-bottom:0}
+.rub-item .pts{font-family:var(--mono);font-size:.72rem;font-weight:700;min-width:2.4em;color:var(--verm-deep)}
+.rub-item .pts.neg{color:var(--ink-3)}
+.rub-item span{color:var(--ink-2)}
+
+/* ---------- archive ---------- */
+.archive{background:var(--paper-3);color:var(--ink-2)}
+.archive .sec-no{color:var(--ink-3)}
+.archive .kicker{color:var(--ink-3)}
+.arch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1.1rem}
+.arch-card{
+  border:1px solid var(--hair);border-radius:var(--radius);overflow:hidden;
+  background:rgba(243,241,236,.5);filter:saturate(.25);opacity:.85;
+  display:flex;gap:.8rem;align-items:center;padding:.8rem;
+  transition:filter .2s,opacity .2s;
+}
+.arch-card:hover{filter:saturate(.9);opacity:1}
+.arch-card img{width:64px;height:64px;object-fit:cover;border-radius:6px;flex:none;border:1px solid var(--hair)}
+.arch-card b{display:block;font-size:.9rem;font-weight:600;color:var(--ink)}
+.arch-card span{font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;color:var(--ink-3)}
+.arch-note{
+  margin-top:1.6rem;font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;
+  color:var(--ink-3);border-top:1px solid var(--hair);padding-top:1rem;max-width:80ch;
+}
+
+/* ---------- footer ---------- */
+footer{background:var(--char);color:var(--bone-3);padding:3rem 1.2rem 2.4rem;text-align:center}
+footer img{width:min(300px,60vw);margin:0 auto 1.2rem;opacity:.9}
+footer p{font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;line-height:2}
+footer a{color:var(--verm);text-decoration:none}
+
+/* ---------- dossier modal ---------- */
+.modal{
+  position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:1.2rem;
+  background:rgba(10,9,7,.66);backdrop-filter:blur(6px);
+}
+.modal.open{display:grid}
+.modal-card{
+  width:min(720px,100%);max-height:88vh;overflow-y:auto;
+  background:var(--paper);border-radius:14px;border:1px solid var(--hair-2);
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.7);
+  animation:pop .22s ease-out;
+}
+@keyframes pop{from{transform:translateY(14px) scale(.985);opacity:0}to{transform:none;opacity:1}}
+.modal-head{
+  display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;
+  padding:1.3rem 1.5rem 1rem;border-bottom:1px solid var(--hair);
+  position:sticky;top:0;background:var(--paper);z-index:2;border-radius:14px 14px 0 0;
+}
+.modal-head .cat{font-family:var(--mono);font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--verm)}
+.modal-head h3{font-size:1.5rem;font-weight:600;line-height:1.15}
+.modal-head .sub{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase;margin-top:.2rem}
+.x-btn{
+  width:36px;height:36px;border:1px solid var(--hair-2);border-radius:50%;flex:none;
+  display:grid;place-items:center;font-size:1rem;color:var(--ink-2);transition:all .15s;
+}
+.x-btn:hover{border-color:var(--verm);color:var(--verm)}
+.modal-body{padding:1.3rem 1.5rem 1.6rem}
+.modal-img{border-radius:8px;overflow:hidden;border:1px solid var(--hair);margin-bottom:1.1rem;background:#0b0b0e}
+.modal-img img{width:100%;max-height:340px;object-fit:contain}
+.dossier-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin-bottom:1.1rem}
+.dcell{border:1px solid var(--hair);border-radius:8px;padding:.7rem .85rem;background:rgba(255,255,255,.45)}
+.dcell .dk{font-family:var(--mono);font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin-bottom:.25rem}
+.dcell .dv{font-size:1.05rem;font-weight:600}
+.dcell .dv em{font-style:normal;color:var(--verm-deep)}
+.dcell .dv small{font-family:var(--mono);font-size:.6rem;color:var(--ink-3);font-weight:400}
+.dcell.none .dv{color:var(--ink-3);font-weight:400;font-size:.85rem}
+.modal-sum{font-size:.95rem;color:var(--ink-2);border-top:1px solid var(--hair);padding-top:1rem}
+.modal-actions{display:flex;gap:.6rem;margin-top:1.1rem;flex-wrap:wrap}
+
+/* lightbox */
+.lightbox{position:fixed;inset:0;z-index:110;display:none;place-items:center;background:rgba(8,7,6,.9);padding:1.4rem}
+.lightbox.open{display:grid}
+.lightbox figure{max-width:min(1000px,100%);text-align:center}
+.lightbox img{max-height:74vh;width:auto;margin:0 auto;border:1px solid var(--hair-d2);border-radius:6px}
+.lightbox figcaption{margin-top:.9rem;color:var(--bone-2);font-size:.9rem}
+.lightbox figcaption b{color:var(--bone);font-style:italic;font-size:1.05rem}
+.lightbox .lb-x{position:fixed;top:16px;left:18px;color:var(--bone-2);font-size:1.4rem;padding:.4rem .7rem}
+.lightbox .lb-x:hover{color:var(--verm)}
+
+/* utility */
+.footnote{font-family:var(--mono);font-size:.62rem;letter-spacing:.06em;color:var(--ink-3);margin-top:1.2rem}
+.dark .footnote{color:var(--bone-3)}
+</style>
+</head>
+<body>
+
+<!-- ======================= TOP BAR ======================= -->
+<header class="topbar">
+  <div class="topbar-in">
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a class="brand" href="#top">
+      <img id="brandLogo" src="" alt="DragonMaxing">
+      <span class="brand-word">The Vermilion<br>Bestiary</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#ledger">Ledger</a>
+      <a href="#dragons">Dragons</a>
+      <a href="#songs">Songs</a>
+      <a href="#halite">Halite II</a>
+      <a href="#websites">Websites</a>
+      <a href="#opensource">Open Source</a>
+      <a href="#boycot-anthropic">Archive</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ======================= HERO ======================= -->
+<div class="hero" id="top">
+  <canvas id="embers" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <div class="hero-frame">
+      <img class="hero-logo" id="heroLogo" src="" alt="DragonMaxing">
+      <p class="hero-tag" id="heroTag"></p>
+      <div class="hero-stats" id="heroStats"></div>
+    </div>
+    <a class="hero-cue" href="#ledger">Enter the Bestiary ↓</a>
+  </div>
+</div>
+
+<!-- ======================= § I LEDGER ======================= -->
+<section id="ledger">
+  <header class="sec-head">
+    <span class="sec-no">§ I</span>
+    <div>
+      <p class="kicker">Overall Leaderboard</p>
+      <h2>The Ledger of Deeds</h2>
+      <p class="sec-sub">Every model weighed across the five disciplines of the house. Weighted mean of scored
+      benchmarks only — a model is never punished for a trial it never faced. Select any entry to open its dossier.</p>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="ledger-tools" id="ledgerTools">
+      <button class="chip on" data-sort="overall">Overall</button>
+      <button class="chip" data-sort="dragon">Dragon</button>
+      <button class="chip" data-sort="song">Song</button>
+      <button class="chip" data-sort="halite2">Halite II</button>
+      <button class="chip" data-sort="website">Website</button>
+      <button class="chip" data-sort="openSource">Open Source</button>
+      <span class="weights-note" id="weightsNote"></span>
+    </div>
+    <div class="ledger" id="ledgerTable" role="table" aria-label="Overall leaderboard"></div>
+    <p class="footnote">Weights — Dragon ×3 · Song ×2 · Halite II ×2 · Website ×2 · Open Source ×1. Excluded models are archived at the foot of the book.</p>
+  </div>
+</section>
+
+<!-- ======================= § II DRAGONS ======================= -->
+<section class="dark" id="dragons">
+  <header class="sec-head">
+    <span class="sec-no">§ II</span>
+    <div>
+      <p class="kicker">3D Dragon Benchmark · Blender CLI</p>
+      <h2>The Dragon Plates</h2>
+      <p class="sec-sub">Twenty-nine procedural beasts, conjured from nothing but command lines and scored against
+      the house standard of ten. Click a plate to examine the specimen in the light box.</p>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="plate-tools" id="plateTools">
+      <button class="chip on" data-sort="score">By score</button>
+      <button class="chip" data-sort="time">By build time</button>
+      <button class="chip" data-sort="date">By date</button>
+      <button class="chip" data-sort="name">A → Z</button>
+    </div>
+    <div class="plates" id="plates"></div>
+  </div>
+</section>
+
+<!-- ======================= § III SONGS ======================= -->
+<section id="songs">
+  <header class="sec-head">
+    <span class="sec-no">§ III</span>
+    <div>
+      <p class="kicker">30-Second Song Benchmark · SCAMP</p>
+      <h2>The Recital Hall</h2>
+      <p class="sec-sub">Half a minute of orchestral fire, composed and synthesized from scratch. Press the seal to
+      listen; the house player keeps a single voice at a time, as proper recitals do.</p>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="tracklist" id="tracklist"></div>
+    <div class="queue-box" id="songQueue"></div>
+  </div>
+</section>
+
+<!-- ======================= § IV HALITE ======================= -->
+<section class="dark" id="halite">
+  <header class="sec-head">
+    <span class="sec-no">§ IV</span>
+    <div>
+      <p class="kicker">Halite II Tournament · TrueSkill μ − 3σ</p>
+      <h2>The War Chronicle</h2>
+      <p class="sec-sub">Seventeen bots — models, humans, and the starter bot itself — locked in real-time strategy
+      combat across the full tournament. Whiskers show the ±3σ confidence band; the ember is the rating itself.</p>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="hb-wrap"><table class="hb" id="haliteTable"></table></div>
+    <div class="theater">
+      <aside class="match-list">
+        <div class="match-filters">
+          <select id="fPlayers" aria-label="Filter by players">
+            <option value="all">All matches</option>
+            <option value="4">4-player</option>
+            <option value="2">2-player</option>
+          </select>
+          <select id="fBot" aria-label="Filter by bot"><option value="all">All bots</option></select>
+          <input id="fSearch" type="search" placeholder="search…" aria-label="Search matches">
+        </div>
+        <div class="match-scroll" id="matchScroll"></div>
+      </aside>
+      <div>
+        <div class="stage" id="stage">
+          <div class="stage-hint">Select a match from the chronicle<br>to open the replay theater</div>
+        </div>
+        <div id="dnfBox"></div>
+      </div>
+    </div>
+    <p class="footnote" id="haliteNote"></p>
+  </div>
+</section>
+
+<!-- ======================= § V WEBSITES ======================= -->
+<section class="paper2" id="websites">
+  <header class="sec-head">
+    <span class="sec-no">§ V</span>
+    <div>
+      <p class="kicker">Website Design Benchmark</p>
+      <h2>The Atelier</h2>
+      <p class="sec-sub">Each model was asked to design its own benchmark house — and judged on the result.
+      Open any design in the live switcher, or study the plates below.</p>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="web-grid" id="webGrid"></div>
+    <p class="footnote" id="webNote"></p>
+  </div>
+</section>
+
+<!-- ======================= § VI OPEN SOURCE ======================= -->
+<section id="opensource">
+  <header class="sec-head">
+    <span class="sec-no">§ VI</span>
+    <div>
+      <p class="kicker">Open Source Benchmark</p>
+      <h2>The Open Ledger</h2>
+      <p class="sec-sub">Who releases the weights, who withholds them, and whether a hobbyist with a single
+      RTX 3090 could actually run the thing at home.</p>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="os-grid">
+      <div class="os-list" id="osList"></div>
+      <div class="rubric" id="osRubric"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ARCHIVE ======================= -->
+<section class="archive" id="boycot-anthropic">
+  <header class="sec-head">
+    <span class="sec-no">✕</span>
+    <div>
+      <p class="kicker">No longer covered · excluded from leaderboard rankings</p>
+      <h2>The Boycott Archive</h2>
+      <p class="sec-sub">These models were struck from the active book. Their plates are kept here, desaturated,
+      as a record of what was measured before the withdrawal.</p>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="arch-grid" id="archGrid"></div>
+    <p class="arch-note" id="archNote"></p>
+  </div>
+</section>
+
+<!-- ======================= FOOTER ======================= -->
+<footer>
+  <img id="footLogo" src="" alt="DragonMaxing">
+  <p>DragonMaxing — The Vermilion Bestiary</p>
+  <p>3D Dragon · 30s Song · Halite II · Website Design · Open Source</p>
+  <p>Scored out of 10 · Catalogued with <a href="#top">vermilion</a> &amp; ink</p>
+</footer>
+
+<!-- ======================= MODALS ======================= -->
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="modal-card" id="modalCard"></div>
+</div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <button class="lb-x" id="lbClose" aria-label="Close">✕</button>
+  <figure id="lbFig"></figure>
+</div>
+<audio id="audio" preload="none"></audio>
+
+<script src="../../../assets/benchmark-data.js"></script>
+<script src="../../../assets/halite2/data.js"></script>
+<script src="../../../assets/halite2/sprites.js"></script>
+<script src="../../../assets/halite2/viewer.js"></script>
+<script>
+(function () {
+  "use strict";
+  const D = window.DRAGONMAXING_DATA;
+  const H = window.HALITE2_DATA;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt1 = (n) => (n == null ? "–" : (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, ""));
+
+  const BOYCOTT = new Set(D.boycottedIds || []);
+  const byId = {};
+  D.models.forEach((m) => { byId[m.id] = m; });
+  const active = D.models.filter((m) => !BOYCOTT.has(m.id));
+  const archived = D.models.filter((m) => BOYCOTT.has(m.id));
+
+  /* ---------- branding ---------- */
+  const B = D.branding;
+  $("#brandLogo").src = B.logoTransparent || B.logo;
+  $("#heroLogo").src = B.logo;
+  $("#footLogo").src = B.logoTransparent || B.logo;
+  $("#heroTag").textContent = B.tagline;
+  document.title = "DragonMaxing — The Vermilion Bestiary";
+
+  /* ---------- per-model dimension scores ---------- */
+  const haliteLb = H.leaderboard;
+  const haliteByModel = {};
+  haliteLb.forEach((b) => { haliteByModel[b.id] = b; });
+
+  function dims(m) {
+    const out = {};
+    if (m.status === "scored" && m.score != null) out.dragon = m.score;
+    const s = D.songs[m.id];
+    if (s && s.status === "scored" && s.score != null) out.song = s.score;
+    const bot = haliteByModel[m.id];
+    if (bot) {
+      const n = D.haliteScoreOutOf10(bot.rank_score, haliteLb);
+      if (n != null) out.halite2 = n;
+    }
+    const w = D.websites[m.id];
+    if (w && w.status === "scored" && w.score != null) out.website = w.score;
+    const os = D.openSource[m.id];
+    if (os && os.status === "scored" && os.score != null) out.openSource = os.score;
+    return out;
+  }
+  const W = D.overallWeights; // {dragon:3,song:2,halite2:2,website:2,openSource:1}
+  function overall(m) {
+    const d = dims(m);
+    let num = 0, den = 0;
+    for (const k in d) { if (W[k]) { num += W[k] * d[k]; den += W[k]; } }
+    return den ? num / den : null;
+  }
+  $("#weightsNote").textContent =
+    "weights · dragon ×" + W.dragon + " · song ×" + W.song + " · halite ×" + W.halite2 +
+    " · website ×" + W.website + " · open ×" + W.openSource;
+
+  /* ---------- hero stats ---------- */
+  const scoredSongs = Object.values(D.songs).filter((s) => s.status === "scored").length;
+  const scoredWebs = Object.values(D.websites).filter((w) => w.status === "scored").length;
+  $("#heroStats").innerHTML = [
+    [active.length, "models catalogued"],
+    [D.models.filter((m) => m.status === "scored").length, "dragons forged"],
+    [scoredSongs, "songs rendered"],
+    [H.total_matches, "war matches"],
+    [scoredWebs, "houses designed"]
+  ].map(([n, l]) => '<div class="hstat"><b><em>' + n + "</em></b><span>" + l + "</span></div>").join("");
+
+  /* ---------- ember particles ---------- */
+  (function embers() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cv = $("#embers"), ctx = cv.getContext("2d");
+    let Wd, Hd, ps = [];
+    function size() {
+      Wd = cv.width = cv.offsetWidth * devicePixelRatio;
+      Hd = cv.height = cv.offsetHeight * devicePixelRatio;
+    }
+    size(); addEventListener("resize", size);
+    for (let i = 0; i < 42; i++) ps.push({
+      x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.8,
+      vy: .0004 + Math.random() * .0012, vx: (Math.random() - .5) * .0004,
+      a: .12 + Math.random() * .5, ph: Math.random() * 6.28
+    });
+    (function tick(t) {
+      ctx.clearRect(0, 0, Wd, Hd);
+      for (const p of ps) {
+        p.y -= p.vy; p.x += p.vx + Math.sin(t / 1600 + p.ph) * .0002;
+        if (p.y < -.02) { p.y = 1.02; p.x = Math.random(); }
+        const flick = .65 + .35 * Math.sin(t / 300 + p.ph * 3);
+        ctx.beginPath();
+        ctx.arc(p.x * Wd, p.y * Hd, p.r * devicePixelRatio, 0, 6.283);
+        ctx.fillStyle = "rgba(255," + Math.round(90 + 60 * flick) + ",28," + (p.a * flick).toFixed(3) + ")";
+        ctx.fill();
+      }
+      requestAnimationFrame(tick);
+    })(0);
+  })();
+
+  /* ---------- nav ---------- */
+  const nav = $("#nav"), burger = $("#burger");
+  burger.addEventListener("click", () => {
+    const open = nav.classList.toggle("open");
+    burger.setAttribute("aria-expanded", String(open));
+  });
+  $$("#nav a").forEach((a) => a.addEventListener("click", () => nav.classList.remove("open")));
+
+  /* ---------- lab logo helper ---------- */
+  function labIc(lab) {
+    const svg = D.logos[lab];
+    return svg ? '<span class="lab-ic" aria-hidden="true">' + svg + "</span>" : "";
+  }
+
+  /* ================= § I LEDGER ================= */
+  const DIMS = [["dragon", "Drg"], ["song", "Sng"], ["halite2", "Hlt"], ["website", "Web"], ["openSource", "OS"]];
+  let ledgerSort = "overall";
+  function renderLedger() {
+    const rows = active.slice();
+    if (ledgerSort === "overall") {
+      rows.sort((a, b) => (overall(b) ?? -1) - (overall(a) ?? -1));
+    } else {
+      const k = ledgerSort;
+      rows.sort((a, b) => (dims(b)[k] ?? -1) - (dims(a)[k] ?? -1));
+    }
+    let html = '<div class="lrow head" role="row"><span>#</span><span></span><span>Model / Specimen</span>' +
+      DIMS.map(([, l]) => "<span>" + l + "</span>").join("") + '<span style="text-align:right">Score</span></div>';
+    rows.forEach((m, i) => {
+      const d = dims(m);
+      const ov = overall(m);
+      const pips = DIMS.map(([k]) => {
+        const v = d[k];
+        if (v == null) return '<span class="pip none" title="not attempted">–</span>';
+        return '<span class="pip' + (v >= 9 ? " hi" : "") + '" title="' + k + " " + fmt1(v) + '">' + fmt1(v) + "</span>";
+      }).join("");
+      html += '<div class="lrow" role="row" data-id="' + esc(m.id) + '" tabindex="0">' +
+        '<span class="lrank">' + (i + 1) + "</span>" +
+        '<span>' + (ov != null ? sealHtml(ov, "sm") : '<span class="seal sm muted"><b>–</b></span>') + "</span>" +
+        '<span class="lmodel">' + labIc(m.lab) + '<span class="nm"><b>' + esc(m.name) + "</b><span>" + esc(m.dragon || "no specimen") + " · " + esc(m.lab) + "</span></span></span>" +
+        pips +
+        '<span class="lscore"><b style="font-size:1.15rem">' + (ov != null ? fmt1(ov) : "–") + "</b></span></div>";
+    });
+    $("#ledgerTable").innerHTML = html;
+    $$("#ledgerTable .lrow[data-id]").forEach((r) => {
+      r.addEventListener("click", () => openDossier(r.dataset.id));
+      r.addEventListener("keydown", (e) => { if (e.key === "Enter") openDossier(r.dataset.id); });
+    });
+  }
+  function sealHtml(score, cls, label) {
+    return '<span class="seal ' + (cls || "") + '"><b>' + fmt1(score) + "</b><small>" + (label || "/10") + "</small></span>";
+  }
+  $$("#ledgerTools .chip").forEach((c) => c.addEventListener("click", () => {
+    $$("#ledgerTools .chip").forEach((x) => x.classList.remove("on"));
+    c.classList.add("on");
+    ledgerSort = c.dataset.sort;
+    renderLedger();
+  }));
+  renderLedger();
+
+  /* ================= § II DRAGON PLATES ================= */
+  let plateSort = "score";
+  function renderPlates() {
+    const rows = D.models.slice();
+    const tsec = (t) => { const m = /(\d+)m/.exec(t || ""), s = /(\d+)s/.exec(t || ""); return (m ? +m[1] * 60 : 0) + (s ? +s[1] : 0); };
+    if (plateSort === "score") rows.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+    if (plateSort === "time") rows.sort((a, b) => tsec(a.time) - tsec(b.time));
+    if (plateSort === "date") rows.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    if (plateSort === "name") rows.sort((a, b) => (a.dragon || "").localeCompare(b.dragon || ""));
+    $("#plates").innerHTML = rows.map((m, i) => {
+      const excluded = BOYCOTT.has(m.id);
+      const dragonName = m.dragon || "Unnamed specimen";
+      const imgHtml = m.img
+        ? '<img loading="lazy" src="' + esc(m.img) + '" alt="' + esc(dragonName) + ' — ' + esc(m.name) + '">'
+        : '<div class="plate-none" aria-hidden="true"><span>No specimen<br>was ever forged</span></div>';
+      return '<article class="plate" data-id="' + esc(m.id) + '" style="' + (excluded ? "opacity:.55;filter:saturate(.3)" : "") + '">' +
+        '<div class="plate-img' + (m.fit ? " contain" : "") + '">' +
+        '<span class="plate-cat">Plate ' + String(i + 1).padStart(2, "0") + (excluded ? " · struck" : "") + "</span>" +
+        (m.score != null ? '<span class="plate-seal">' + sealHtml(m.score, "sm") + "</span>" : "") +
+        imgHtml + "</div>" +
+        '<div class="plate-body"><h3>' + esc(dragonName) + '</h3><span class="pm">' + esc(m.name) + "</span>" +
+        "<p>" + esc(m.summary || "No record survives.") + "</p>" +
+        '<div class="plate-meta"><span>built in <b>' + esc(m.time || "–") + "</b></span><span>" + esc(m.date || "") + "</span></div></div></article>";
+    }).join("");
+    $$("#plates .plate").forEach((p) => p.addEventListener("click", () => openLightbox(p.dataset.id)));
+  }
+  $$("#plateTools .chip").forEach((c) => c.addEventListener("click", () => {
+    $$("#plateTools .chip").forEach((x) => x.classList.remove("on"));
+    c.classList.add("on");
+    plateSort = c.dataset.sort;
+    renderPlates();
+  }));
+  renderPlates();
+
+  /* ---------- lightbox ---------- */
+  const lb = $("#lightbox");
+  function openLightbox(id) {
+    const m = byId[id]; if (!m) return;
+    $("#lbFig").innerHTML =
+      '<img src="' + esc(m.img) + '" alt="' + esc(m.dragon) + '">' +
+      "<figcaption><b>" + esc(m.dragon || m.name) + "</b> — " + esc(m.name) + " · " + fmt1(m.score) + "/10 · built in " + esc(m.time || "–") +
+      "<br>" + esc(m.summary) + "</figcaption>";
+    lb.classList.add("open");
+  }
+  $("#lbClose").addEventListener("click", () => lb.classList.remove("open"));
+  lb.addEventListener("click", (e) => { if (e.target === lb) lb.classList.remove("open"); });
+
+  /* ================= § III RECITAL ================= */
+  const audio = $("#audio");
+  let currentTrackId = null;
+  function renderTracks() {
+    const scored = Object.entries(D.songs)
+      .filter(([, s]) => s.status === "scored" && s.audio)
+      .sort((a, b) => (b[1].score ?? -1) - (a[1].score ?? -1));
+    $("#tracklist").innerHTML = '<div class="track" style="cursor:default;background:none">' +
+      '<span class="tno" style="font-family:var(--mono);font-style:normal;font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)">No.</span><span></span>' +
+      '<span style="font-family:var(--mono);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)">Composition</span>' +
+      '<span style="font-family:var(--mono);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)">Notes</span>' +
+      '<span style="font-family:var(--mono);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);text-align:right">Time</span>' +
+      '<span style="font-family:var(--mono);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);text-align:right">Score</span></div>' +
+      scored.map(([id, s], i) => {
+        const m = byId[id];
+        return '<div class="track" data-id="' + esc(id) + '">' +
+          '<span class="tno">' + String(i + 1).padStart(2, "0") + "</span>" +
+          '<button class="playbtn" aria-label="Play ' + esc(s.title) + '"><svg viewBox="0 0 16 16"><path d="M3 1.8v12.4L14 8z"/></svg><span class="eq"><i></i><i></i><i></i></span></button>' +
+          '<span class="tt"><b>' + esc(s.title) + "</b><span>" + esc(m ? m.name : id) + "</span></span>" +
+          '<span class="tsum">' + esc(s.summary) + "</span>" +
+          '<span class="tdur">' + esc(s.duration || "0:30") + "</span>" +
+          '<span style="text-align:right">' + sealHtml(s.score, "sm") + "</span>" +
+          '<span class="tbar"><i></i></span></div>';
+      }).join("");
+    $$("#tracklist .track[data-id]").forEach((row) => {
+      row.addEventListener("click", () => togglePlay(row.dataset.id));
+    });
+    // queue
+    const queued = active.filter((m) => !D.songs[m.id]);
+    $("#songQueue").innerHTML = "<h3>Awaiting composition — " + queued.length + ' models in the queue</h3><div class="queue-names">' +
+      queued.map((m) => "<span>" + esc(m.name) + "</span>").join("") + "</div>";
+  }
+  function togglePlay(id) {
+    const s = D.songs[id]; if (!s || !s.audio) return;
+    if (currentTrackId === id && !audio.paused) { audio.pause(); return; }
+    if (currentTrackId !== id) {
+      currentTrackId = id;
+      audio.src = s.audio;
+      audio.currentTime = 0;
+    }
+    audio.play().catch(() => {});
+  }
+  audio.addEventListener("play", () => {
+    $$("#tracklist .track").forEach((r) => r.classList.toggle("playing", r.dataset.id === currentTrackId));
+  });
+  audio.addEventListener("pause", () => {
+    $$("#tracklist .track").forEach((r) => r.classList.toggle("playing", r.dataset.id === currentTrackId && !audio.paused));
+  });
+  audio.addEventListener("timeupdate", () => {
+    if (!audio.duration) return;
+    const row = $('#tracklist .track[data-id="' + CSS.escape(currentTrackId) + '"]');
+    if (row) $(".tbar i", row).style.width = (audio.currentTime / audio.duration * 100) + "%";
+  });
+  renderTracks();
+
+  /* ================= § IV HALITE ================= */
+  (function haliteTable() {
+    const min = Math.min(...haliteLb.map((b) => b.rank_score - 3 * b.sigma));
+    const max = Math.max(...haliteLb.map((b) => b.rank_score + 3 * b.sigma));
+    const span = max - min || 1;
+    const px = (v) => ((v - min) / span * 100).toFixed(2) + "%";
+    let html = "<thead><tr><th>#</th><th>Bot</th><th>Rating (μ−3σ)</th><th style='min-width:170px'>μ ± 3σ</th><th>Games</th><th>Win %</th><th>Lang</th></tr></thead><tbody>";
+    haliteLb.forEach((b, i) => {
+      const isHuman = b.id.startsWith("human-") || b.id === "starter-bot";
+      const extra = D.haliteExtraBots.find((x) => x.id === b.id);
+      html += "<tr><td class='rk'>" + (i + 1) + "</td>" +
+        "<td><span class='bot'>" + labIc(extra ? extra.lab : (byId[b.id] ? byId[b.id].lab : "halite")) +
+        "<b>" + esc(b.bot_name) + "</b>" +
+        (isHuman ? "<span class='tag human'>human</span>" : (b.id === "starter-bot" ? "<span class='tag'>baseline</span>" : "")) +
+        "</span></td>" +
+        "<td class='ts-num'>" + b.rank_score.toFixed(2) + "</td>" +
+        "<td><div class='ts-bar'><span class='trackline'></span>" +
+        "<span class='whisk' style='left:" + px(b.mu - 3 * b.sigma) + ";width:" + ((6 * b.sigma) / span * 100).toFixed(2) + "%'></span>" +
+        "<span class='dot' style='left:" + px(b.rank_score) + "'></span></div></td>" +
+        "<td class='num'>" + b.games + "</td><td class='num'>" + b.win_rate.toFixed(1) + "</td>" +
+        "<td class='num'>" + esc(b.lang || "–") + "</td></tr>";
+    });
+    $("#haliteTable").innerHTML = html + "</tbody>";
+    $("#haliteNote").textContent = "TrueSkill ratings updated " + H.updated_at + " · " + H.total_matches +
+      " tournament matches archived below · normalized 0 = Starter Bot, 10 = FakePsyho (#2 world).";
+  })();
+
+  /* ---------- replay theater ---------- */
+  const stage = $("#stage");
+  let hltCleanup = null, mountToken = 0;
+  const botNames = {};
+  H.replays.forEach((r) => r.players.forEach((p) => { botNames[p.bot_id] = p.bot_name; }));
+  const fBot = $("#fBot");
+  Object.keys(botNames).sort((a, b) => botNames[a].localeCompare(botNames[b])).forEach((id) => {
+    const o = document.createElement("option");
+    o.value = id; o.textContent = botNames[id];
+    fBot.appendChild(o);
+  });
+  function matchRowHtml(r) {
+    const sorted = r.players.slice().sort((a, b) => a.rank - b.rank);
+    return '<button class="mrow" data-file="' + esc(r.file) + '">' +
+      '<span class="mtop"><span class="mid">' + esc(r.id.toUpperCase()) + " · " + r.num_players + "P</span>" +
+      '<span class="mmeta">' + r.dims[0] + "×" + r.dims[1] + " · " + r.turns + "t</span></span>" +
+      '<span class="mplayers">' + sorted.map((p) => (p.rank === 1 ? "<b>" : "") + esc(p.bot_name) + (p.rank === 1 ? "</b> ♛" : " <i style='opacity:.5'>#" + p.rank + "</i>")).join(" · ") + "</span></button>";
+  }
+  function renderMatches() {
+    const fp = $("#fPlayers").value, fb = fBot.value, q = $("#fSearch").value.trim().toLowerCase();
+    const rows = H.replays.filter((r) => {
+      if (fp !== "all" && String(r.num_players) !== fp) return false;
+      if (fb !== "all" && !r.players.some((p) => p.bot_id === fb)) return false;
+      if (q) {
+        const hay = (r.id + " " + r.players.map((p) => p.bot_name).join(" ") + " " + (r.winner || "")).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    $("#matchScroll").innerHTML = rows.length
+      ? rows.map(matchRowHtml).join("")
+      : '<div class="stage-hint" style="min-height:120px">No matches match the filter</div>';
+    $$("#matchScroll .mrow").forEach((btn) => btn.addEventListener("click", () => playMatch(btn)));
+  }
+  ["#fPlayers", "#fBot"].forEach((s) => $(s).addEventListener("change", renderMatches));
+  $("#fSearch").addEventListener("input", renderMatches);
+  renderMatches();
+
+  async function playMatch(btn) {
+    $$("#matchScroll .mrow").forEach((b) => b.classList.remove("on"));
+    btn.classList.add("on");
+    const token = ++mountToken;
+    if (hltCleanup) { try { hltCleanup(); } catch (e) {} hltCleanup = null; }
+    stage.innerHTML = '<div class="hlt-loading">Loading Halite II replay…</div>';
+    try {
+      const cleanup = await window.mountHaliteViewer(stage, btn.dataset.file);
+      if (token !== mountToken) { try { cleanup && cleanup(); } catch (e) {} return; }
+      hltCleanup = cleanup;
+    } catch (e) {
+      if (token === mountToken) stage.innerHTML = '<div class="stage-hint">Replay failed to load.</div>';
+    }
+  }
+
+  /* DNF card */
+  (function dnf() {
+    const entries = Object.entries(D.haliteFailures || {});
+    if (!entries.length) return;
+    $("#dnfBox").innerHTML = entries.map(([id, f]) =>
+      '<div class="dnf-card"><b>DNF — ' + esc(byId[id] ? byId[id].name : id) + " · " + esc(f.lang || "") + " · " + esc(f.time || "") + "</b>" + esc(f.summary) + "</div>"
+    ).join("");
+  })();
+
+  /* ================= § V ATELIER ================= */
+  (function atelier() {
+    const scored = Object.entries(D.websites)
+      .filter(([, w]) => w.status === "scored")
+      .sort((a, b) => (b[1].score ?? -1) - (a[1].score ?? -1));
+    const queued = active.filter((m) => !D.websites[m.id]);
+    let html = scored.map(([id, w]) => {
+      const m = byId[id];
+      return '<article class="web-card">' +
+        '<div class="web-thumb"><span class="web-seal">' + sealHtml(w.score, "sm") + "</span>" +
+        (w.preview ? '<img loading="lazy" src="' + esc(w.preview) + '" alt="' + esc(w.title) + ' preview">' : "") + "</div>" +
+        '<div class="web-body"><h3>' + esc(w.title) + '</h3><span class="wm">' + esc(m ? m.name : id) + "</span>" +
+        "<p>" + esc(w.summary) + "</p>" +
+        '<div class="web-foot"><span class="wtime">built in ' + esc(w.time || "–") + " · " + esc(w.date || "") + "</span>" +
+        '<button class="view-btn" data-id="' + esc(id) + '">View design →</button></div></div></article>';
+    }).join("");
+    html += queued.map((m) =>
+      '<article class="web-card queued"><div class="web-thumb"><span>In the queue</span></div>' +
+      '<div class="web-body"><h3>' + esc(m.name) + '</h3><span class="wm">awaiting design</span>' +
+      "<p>The house awaits this model's submission to the atelier.</p>" +
+      '<div class="web-foot"><span class="wtime">queued</span><span class="seal sm muted"><b>–</b></span></div></div></article>'
+    ).join("");
+    $("#webGrid").innerHTML = html;
+    $$("#webGrid .view-btn").forEach((b) => b.addEventListener("click", () => {
+      const entry = D.websites[b.dataset.id];
+      if (!entry || !entry.url) return;
+      try { window.parent.postMessage({ type: "dragonmaxing:switch-site", siteId: b.dataset.id }, "*"); } catch (e) {}
+      if (window.parent === window) window.location.href = entry.url;
+    }));
+    $("#webNote").textContent = scored.length + " designs scored · " + queued.length + " models in the queue · " +
+      "use “View design” to flip the house switcher to any submission.";
+  })();
+
+  /* ================= § VI OPEN SOURCE ================= */
+  (function openSource() {
+    const rows = Object.entries(D.openSource)
+      .filter(([id]) => !BOYCOTT.has(id))
+      .sort((a, b) => (b[1].score ?? -1) - (a[1].score ?? -1));
+    $("#osList").innerHTML = rows.map(([id, o], i) => {
+      const m = byId[id];
+      return '<div class="os-row"><span class="on-rank">' + (i + 1) + "</span>" +
+        "<span><b>" + esc(m ? m.name : id) + '</b><span class="tier">' + esc(o.tier || "") + "</span></span>" +
+        '<span class="os-score' + (o.score === 0 ? " zero" : "") + '">' + o.score + "/10</span></div>";
+    }).join("");
+    $("#osRubric").innerHTML = "<h3>The house rubric</h3>" + D.openSourceRubric.map((r) =>
+      '<div class="rub-item"><span class="pts' + (r.points < 0 ? " neg" : "") + '">' + esc(r.label) + "</span><span><b>" + esc(r.tier) + "</b> — " + esc(r.description) + "</span></div>"
+    ).join("");
+  })();
+
+  /* ================= ARCHIVE ================= */
+  (function archive() {
+    $("#archGrid").innerHTML = archived.map((m) =>
+      '<div class="arch-card">' + (m.img ? '<img loading="lazy" src="' + esc(m.img) + '" alt="' + esc(m.dragon || m.name) + '">' : '<div class="arch-none" aria-hidden="true">✕</div>') +
+      "<span><b>" + esc(m.name) + "</b><span>" + esc(m.dragon || "no specimen") + " · " + (m.score != null ? fmt1(m.score) + "/10" : "unscored") + " · " + esc(m.date || "") + "</span></span></div>"
+    ).join("");
+    $("#archNote").textContent = "No longer covered · excluded from leaderboard rankings. " + archived.length +
+      " models struck from the active book; their scores remain visible here for the record only.";
+  })();
+
+  /* ================= DOSSIER MODAL ================= */
+  const modal = $("#modal"), modalCard = $("#modalCard");
+  function openDossier(id) {
+    const m = byId[id]; if (!m) return;
+    const d = dims(m);
+    const ov = overall(m);
+    const bot = haliteByModel[m.id];
+    const song = D.songs[m.id];
+    const web = D.websites[m.id];
+    const os = D.openSource[m.id];
+    const cell = (k, vHtml, none) =>
+      '<div class="dcell' + (none ? " none" : "") + '"><div class="dk">' + k + '</div><div class="dv">' + vHtml + "</div></div>";
+    let cells = "";
+    cells += cell("Overall", ov != null ? "<em>" + fmt1(ov) + "</em> <small>/10</small>" : "unscored", ov == null);
+    cells += cell("3D Dragon", d.dragon != null ? "<em>" + fmt1(d.dragon) + "</em> <small>/10 · " + esc(m.time || "") + "</small>" : "not attempted", d.dragon == null);
+    cells += cell("30s Song", d.song != null ? "<em>" + fmt1(d.song) + "</em> <small>/10 · " + esc(song.title) + "</small>" : (D.songs[m.id] ? "in the queue" : "not attempted"), d.song == null);
+    cells += cell("Halite II", d.halite2 != null ? "<em>" + fmt1(d.halite2) + "</em> <small>/10 · μ−3σ " + bot.rank_score.toFixed(2) + "</small>" : (D.haliteFailures[m.id] ? "DNF" : "not entered"), d.halite2 == null && !D.haliteFailures[m.id]);
+    cells += cell("Website", d.website != null ? "<em>" + fmt1(d.website) + "</em> <small>/10 · " + esc(web.title) + "</small>" : "in the queue", d.website == null);
+    cells += cell("Open Source", os ? "<em>" + os.score + "</em> <small>/10 · " + esc(os.tier) + "</small>" : "unscored", !os);
+    let actions = "";
+    if (song && song.audio) actions += '<button class="view-btn" id="dossierPlay">▶ Play “' + esc(song.title) + '”</button>';
+    if (web && web.url) actions += '<button class="view-btn" id="dossierView">View design →</button>';
+    modalCard.innerHTML =
+      '<div class="modal-head"><div><span class="cat">Specimen dossier · ' + esc(m.lab) + "</span>" +
+      "<h3>" + esc(m.name) + '</h3><div class="sub">' + esc(m.dragon || "no specimen") + " · catalogued " + esc(m.date || "") + "</div></div>" +
+      '<button class="x-btn" id="modalX" aria-label="Close">✕</button></div>' +
+      '<div class="modal-body">' +
+      (m.img ? '<div class="modal-img"><img src="' + esc(m.img) + '" alt="' + esc(m.dragon) + '"></div>' : "") +
+      '<div class="dossier-grid">' + cells + "</div>" +
+      '<p class="modal-sum">' + esc(m.summary) + "</p>" +
+      (actions ? '<div class="modal-actions">' + actions + "</div>" : "") +
+      "</div>";
+    modal.classList.add("open");
+    $("#modalX").addEventListener("click", closeModal);
+    const dp = $("#dossierPlay");
+    if (dp) dp.addEventListener("click", () => togglePlay(m.id));
+    const dv = $("#dossierView");
+    if (dv) dv.addEventListener("click", () => {
+      try { window.parent.postMessage({ type: "dragonmaxing:switch-site", siteId: m.id }, "*"); } catch (e) {}
+      if (window.parent === window) window.location.href = web.url;
+    });
+  }
+  function closeModal() { modal.classList.remove("open"); }
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { closeModal(); lb.classList.remove("open"); }
+  });
+})();
+</script>
+</body>
+</html>

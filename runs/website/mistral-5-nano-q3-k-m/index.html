@@ -1,0 +1,1356 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111114">
+  <meta name="description" content="DragonMaxing — the Ember Index. Explore procedural dragons, thirty-second songs, Halite II replays, and website designs.">
+  <title>DragonMaxing — The Ember Index</title>
+  <link rel="icon" href="../../../assets/branding/dragonmaxing-favicon.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111114;
+      --bg-deep: #0c0c0f;
+      --panel: #18181c;
+      --panel-raised: #1e1e23;
+      --ink: #f3f1ec;
+      --muted: #a6a29b;
+      --faint: #706d69;
+      --ember: #ff4a1c;
+      --ember-soft: #ff7a45;
+      --gold: #d8b56d;
+      --line: rgba(243, 241, 236, .14);
+      --line-strong: rgba(243, 241, 236, .26);
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --serif: Georgia, "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); }
+    body {
+      margin: 0;
+      min-width: 320px;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 82% 4%, rgba(255, 74, 28, .09), transparent 34rem),
+        radial-gradient(ellipse at 4% 42%, rgba(255, 74, 28, .035), transparent 28rem),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .22;
+      background-image:
+        linear-gradient(rgba(243, 241, 236, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(243, 241, 236, .045) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: linear-gradient(to bottom, black, transparent 75%);
+    }
+    ::selection { background: var(--ember); color: var(--bg-deep); }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--ember-soft);
+      outline-offset: 4px;
+    }
+    img { display: block; max-width: 100%; }
+    [hidden] { display: none !important; }
+    .mono, .eyebrow, .section-kicker, .stat-label, .card-rank, .card-score, .track-index, .track-duration, .rank-number, .score-number, .website-score, .archive-label {
+      font-family: var(--mono);
+    }
+    .eyebrow, .section-kicker {
+      color: var(--ember-soft);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .muted { color: var(--muted); }
+    .ember { color: var(--ember-soft); }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .site-header {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      min-height: 82px;
+      padding: 16px 220px 16px 30px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(17, 17, 20, .88);
+      backdrop-filter: blur(18px);
+    }
+    .brand {
+      display: block;
+      flex: 0 0 auto;
+      width: 174px;
+      line-height: 0;
+    }
+    .brand img { width: 100%; height: auto; }
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 25px;
+      margin-left: auto;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .site-nav a { transition: color .2s ease; }
+    .site-nav a:hover { color: var(--ink); }
+    .header-note {
+      color: var(--faint);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    main { display: block; }
+    .section {
+      width: min(1440px, calc(100% - 60px));
+      margin: 0 auto;
+      padding: 92px 0 104px;
+      scroll-margin-top: 20px;
+    }
+    .section + .section { border-top: 1px solid var(--line); }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      margin-bottom: 34px;
+    }
+    .section-head h2 {
+      margin: 8px 0 0;
+      font-size: clamp(2.1rem, 4.2vw, 4.4rem);
+      font-weight: 650;
+      letter-spacing: -.065em;
+      line-height: .98;
+    }
+    .section-intro {
+      max-width: 410px;
+      margin: 0 0 3px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .section-head-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .section-head-row .section-kicker { margin-right: auto; }
+    .count-label {
+      color: var(--faint);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .hero {
+      position: relative;
+      width: min(1440px, calc(100% - 60px));
+      margin: 0 auto;
+      padding: 64px 0 76px;
+      scroll-margin-top: 20px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+      gap: 48px;
+      align-items: center;
+    }
+    .hero-copy { position: relative; z-index: 2; }
+    .hero h1 {
+      margin: 20px 0 26px;
+      font-size: clamp(4.2rem, 8.4vw, 8.8rem);
+      font-weight: 750;
+      letter-spacing: -.095em;
+      line-height: .79;
+      text-transform: uppercase;
+    }
+    .hero h1 em {
+      color: var(--ember);
+      font-family: var(--serif);
+      font-weight: 400;
+      letter-spacing: -.08em;
+    }
+    .hero-deck {
+      max-width: 440px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.65;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 11px 17px;
+      border: 1px solid var(--line-strong);
+      border-radius: 5px;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      transition: background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
+    }
+    .button:hover { border-color: var(--ember); color: var(--ember-soft); transform: translateY(-2px); }
+    .button-primary { border-color: var(--ember); background: var(--ember); color: var(--bg-deep); }
+    .button-primary:hover { background: var(--ember-soft); color: var(--bg-deep); }
+    .button-small { min-height: 34px; padding: 7px 11px; font-size: 10px; }
+    .hero-stage {
+      position: relative;
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .28);
+    }
+    .hero-stage::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      z-index: 2;
+      border-radius: var(--radius);
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(255, 74, 28, .5), transparent 28%, transparent 72%, rgba(255, 74, 28, .18));
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      padding: 1px;
+    }
+    .stage-topline {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 3px 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .stage-image-button {
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      border-radius: 8px;
+      background: var(--bg-deep);
+      cursor: zoom-in;
+    }
+    .stage-image-button img {
+      width: 100%;
+      aspect-ratio: 1.18 / 1;
+      object-fit: cover;
+      transition: transform .7s cubic-bezier(.2, .8, .2, 1), filter .4s ease;
+    }
+    .stage-image-button:hover img { transform: scale(1.025); filter: saturate(1.12); }
+    .stage-image-button::after {
+      content: "VIEW SPECIMEN  ↗";
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      padding: 8px 10px;
+      border: 1px solid rgba(243, 241, 236, .45);
+      border-radius: 4px;
+      background: rgba(12, 12, 15, .72);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .08em;
+      backdrop-filter: blur(8px);
+    }
+    .stage-caption {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 16px 3px 3px;
+    }
+    .stage-caption h2 { margin: 0 0 4px; font-size: 20px; letter-spacing: -.03em; }
+    .stage-caption p { margin: 0; color: var(--muted); font-size: 12px; }
+    .stage-score {
+      flex: 0 0 auto;
+      color: var(--ember-soft);
+      font-family: var(--mono);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -.08em;
+      line-height: 1;
+    }
+    .stage-score small { color: var(--faint); font-size: 11px; letter-spacing: 0; }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      margin-top: 54px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: var(--line);
+    }
+    .hero-stat { padding: 18px 20px 18px 0; background: var(--bg); }
+    .hero-stat + .hero-stat { padding-left: 20px; }
+    .stat-value { display: block; font-family: var(--mono); font-size: 25px; font-weight: 700; letter-spacing: -.06em; }
+    .stat-label { display: block; margin-top: 3px; color: var(--faint); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+    .overall-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 18px;
+      align-items: start;
+    }
+    .leaderboard-panel { overflow: hidden; }
+    .leaderboard-head, .leader-row {
+      display: grid;
+      grid-template-columns: 48px minmax(190px, 1.35fr) 92px minmax(120px, 1fr) minmax(150px, 1.1fr);
+      gap: 14px;
+      align-items: center;
+    }
+    .leaderboard-head {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--line);
+      color: var(--faint);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .leader-row {
+      min-height: 76px;
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--line);
+      transition: background .2s ease;
+    }
+    .leader-row:last-child { border-bottom: 0; }
+    .leader-row:hover { background: rgba(255, 74, 28, .045); }
+    .rank-number { color: var(--faint); font-size: 12px; }
+    .leader-row:first-of-type .rank-number { color: var(--ember-soft); }
+    .model-cell { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .lab-mark {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      width: 25px;
+      height: 25px;
+      color: var(--muted);
+    }
+    .lab-mark svg { width: 20px; height: 20px; }
+    .model-name { min-width: 0; }
+    .model-name strong { display: block; overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .model-name small { display: block; margin-top: 2px; color: var(--faint); font-family: var(--mono); font-size: 10px; letter-spacing: .04em; text-transform: uppercase; }
+    .score-number { color: var(--ember-soft); font-size: 22px; font-weight: 700; letter-spacing: -.08em; }
+    .score-number small { color: var(--faint); font-size: 10px; letter-spacing: 0; }
+    .score-track { height: 5px; overflow: hidden; border-radius: 10px; background: rgba(243, 241, 236, .1); }
+    .score-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ember), var(--ember-soft)); }
+    .discipline-cell { display: flex; flex-wrap: wrap; gap: 5px; }
+    .discipline-chip {
+      display: inline-block;
+      padding: 3px 6px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .discipline-chip.has-score { border-color: rgba(255, 74, 28, .35); color: var(--ember-soft); }
+    .score-key { padding: 22px; }
+    .score-key h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: -.03em; }
+    .score-key p { margin: 0 0 22px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .weight-list { display: grid; gap: 12px; }
+    .weight-item { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding-top: 11px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 11px; }
+    .weight-item span:first-child { color: var(--muted); text-transform: uppercase; }
+    .weight-item span:last-child { color: var(--ember-soft); }
+    .key-note { margin-top: 24px !important; padding-top: 16px; border-top: 1px solid var(--line); color: var(--faint) !important; font-family: var(--mono); font-size: 10px !important; }
+
+    .dragon-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .dragon-card { min-width: 0; }
+    .dragon-card-button {
+      display: block;
+      width: 100%;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      text-align: left;
+      cursor: zoom-in;
+      transition: border-color .25s ease, transform .25s ease;
+    }
+    .dragon-card-button:hover { border-color: rgba(255, 74, 28, .65); transform: translateY(-4px); }
+    .dragon-image-wrap { position: relative; overflow: hidden; background: var(--bg-deep); }
+    .dragon-image-wrap img { width: 100%; aspect-ratio: 1.25 / 1; object-fit: cover; transition: transform .6s ease, filter .3s ease; }
+    .dragon-card-button:hover img { transform: scale(1.035); filter: saturate(1.12); }
+    .card-rank, .card-score {
+      position: absolute;
+      top: 12px;
+      padding: 5px 7px;
+      border: 1px solid rgba(243, 241, 236, .25);
+      border-radius: 4px;
+      background: rgba(12, 12, 15, .76);
+      color: var(--ink);
+      font-size: 10px;
+      backdrop-filter: blur(8px);
+    }
+    .card-rank { left: 12px; }
+    .card-score { right: 12px; color: var(--ember-soft); }
+    .dragon-card-info { padding: 17px 18px 18px; }
+    .dragon-card-info h3 { margin: 0; font-size: 19px; letter-spacing: -.035em; }
+    .dragon-card-info .dragon-name { margin: 4px 0 12px; color: var(--ember-soft); font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+    .dragon-card-info p { display: -webkit-box; overflow: hidden; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+    .dragon-card-meta { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; color: var(--faint); font-family: var(--mono); font-size: 10px; text-transform: uppercase; }
+
+    .song-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr); gap: 18px; align-items: start; }
+    .track-list { overflow: hidden; }
+    .track-row {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) 62px 48px;
+      gap: 12px;
+      align-items: center;
+      width: 100%;
+      min-height: 76px;
+      padding: 13px 18px;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      transition: background .2s ease;
+    }
+    .track-row:last-child { border-bottom: 0; }
+    .track-row:hover, .track-row.active { background: rgba(255, 74, 28, .07); }
+    .track-row.active { box-shadow: inset 3px 0 0 var(--ember); }
+    .track-index { color: var(--faint); font-size: 11px; }
+    .track-main { min-width: 0; }
+    .track-main strong { display: block; overflow: hidden; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .track-main small { display: block; margin-top: 4px; overflow: hidden; color: var(--faint); font-family: var(--mono); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .track-score { color: var(--ember-soft); font-family: var(--mono); font-size: 18px; font-weight: 700; text-align: right; }
+    .track-duration { color: var(--faint); font-size: 10px; text-align: right; }
+    .audio-console { position: sticky; top: 18px; padding: 22px; }
+    .console-label { display: flex; justify-content: space-between; gap: 12px; color: var(--faint); font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    .console-label span:last-child { color: var(--ember-soft); }
+    .now-playing { min-height: 74px; margin: 22px 0 18px; }
+    .now-playing h3 { margin: 0 0 7px; font-size: 25px; letter-spacing: -.045em; line-height: 1.1; }
+    .now-playing p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .now-playing .now-model { margin-bottom: 12px; color: var(--ember-soft); font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+    .waveform { display: flex; align-items: center; gap: 3px; height: 54px; padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .waveform span { flex: 1; min-width: 2px; border-radius: 2px; background: var(--faint); opacity: .55; transition: background .2s ease, opacity .2s ease; }
+    .audio-console.playing .waveform span { background: var(--ember); opacity: .9; animation: wavePulse 1.1s ease-in-out infinite alternate; }
+    .audio-console.playing .waveform span:nth-child(3n) { animation-delay: -.35s; }
+    .audio-console.playing .waveform span:nth-child(4n) { animation-delay: -.7s; }
+    @keyframes wavePulse { from { transform: scaleY(.65); } to { transform: scaleY(1.15); } }
+    .console-controls { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; margin-top: 20px; }
+    .audio-toggle { min-width: 82px; }
+    .audio-progress-wrap { min-width: 0; }
+    .audio-progress { width: 100%; accent-color: var(--ember); cursor: pointer; }
+    .audio-time { display: block; margin-top: 5px; color: var(--faint); font-family: var(--mono); font-size: 10px; text-align: right; }
+    .console-summary { margin: 20px 0 0; color: var(--faint); font-size: 11px; line-height: 1.6; }
+    .audio-element { display: none; }
+    .queue-block { margin-top: 18px; padding: 20px; }
+    .queue-block h3 { margin: 0 0 6px; font-size: 17px; letter-spacing: -.03em; }
+    .queue-block > p { margin: 0 0 16px; color: var(--faint); font-size: 12px; }
+    .queue-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .queue-chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font-family: var(--mono); font-size: 10px; }
+    .queue-chip::before { content: "+"; color: var(--ember-soft); }
+
+    .halite-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 18px; align-items: start; }
+    .halite-table-panel { overflow: hidden; }
+    .halite-head, .halite-row {
+      display: grid;
+      grid-template-columns: 42px minmax(170px, 1.3fr) 80px 70px 70px 70px;
+      gap: 12px;
+      align-items: center;
+    }
+    .halite-head { padding: 14px 18px; border-bottom: 1px solid var(--line); color: var(--faint); font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    .halite-row { min-height: 62px; padding: 11px 18px; border-bottom: 1px solid var(--line); }
+    .halite-row:last-child { border-bottom: 0; }
+    .halite-row:hover { background: rgba(255, 74, 28, .045); }
+    .halite-row .model-name strong { font-size: 13px; }
+    .halite-row .model-name small { font-size: 9px; }
+    .halite-stat { color: var(--muted); font-family: var(--mono); font-size: 11px; text-align: right; }
+    .halite-stat strong { color: var(--ink); font-weight: 600; }
+    .halite-side { padding: 22px; }
+    .halite-side h3 { margin: 0 0 10px; font-size: 20px; letter-spacing: -.04em; }
+    .halite-side p { margin: 0 0 18px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .halite-side .big-number { display: block; color: var(--ember-soft); font-family: var(--mono); font-size: 42px; font-weight: 700; letter-spacing: -.08em; line-height: 1; }
+    .halite-side .big-number small { color: var(--faint); font-size: 12px; letter-spacing: 0; }
+    .halite-side .side-note { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--faint); font-family: var(--mono); font-size: 10px; }
+
+    .replay-section { margin-top: 54px; }
+    .replay-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
+    .replay-section-head h3 { margin: 0; font-size: 28px; letter-spacing: -.045em; }
+    .replay-section-head p { margin: 0; color: var(--faint); font-family: var(--mono); font-size: 10px; text-transform: uppercase; }
+    .replay-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .filter-button { min-height: 34px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: var(--muted); cursor: pointer; font-family: var(--mono); font-size: 10px; text-transform: uppercase; }
+    .filter-button:hover, .filter-button.active { border-color: var(--ember); color: var(--ember-soft); }
+    .replay-search { flex: 1; min-width: 180px; max-width: 280px; margin-left: auto; padding: 8px 11px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg-deep); color: var(--ink); font-family: var(--mono); font-size: 11px; }
+    .replay-search::placeholder { color: var(--faint); }
+    .replay-layout { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 14px; align-items: start; }
+    .replay-list-panel { overflow: hidden; }
+    .replay-list { max-height: 510px; overflow-y: auto; scrollbar-color: var(--ember) var(--panel); scrollbar-width: thin; }
+    .replay-item {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      width: 100%;
+      min-height: 58px;
+      padding: 10px 13px;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+    .replay-item:last-child { border-bottom: 0; }
+    .replay-item:hover, .replay-item.active { background: rgba(255, 74, 28, .08); }
+    .replay-item.active { box-shadow: inset 3px 0 0 var(--ember); }
+    .replay-item-id { color: var(--ember-soft); font-family: var(--mono); font-size: 11px; }
+    .replay-item-main strong { display: block; overflow: hidden; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .replay-item-main small { display: block; margin-top: 3px; color: var(--faint); font-family: var(--mono); font-size: 9px; text-transform: uppercase; }
+    .replay-item-turns { color: var(--faint); font-family: var(--mono); font-size: 10px; }
+    .replay-stage { min-width: 0; padding: 12px; }
+    .replay-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 2px 3px 12px; color: var(--faint); font-family: var(--mono); font-size: 10px; text-transform: uppercase; }
+    .replay-meta strong { color: var(--ember-soft); font-weight: 500; }
+    .replay-host { min-width: 0; }
+    .replay-stage .hlt-box { overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-deep); }
+    .replay-stage .hlt-hud { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
+    .replay-stage .hlt-p { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-family: var(--mono); font-size: 10px; }
+    .replay-stage .hlt-p i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
+    .replay-stage .hlt-p b { color: var(--ink); font-weight: 600; }
+    .replay-stage .hlt-p span { color: var(--faint); }
+    .replay-stage .hlt-canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; background: #080912; }
+    .replay-stage .hlt-controls { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--line); background: var(--panel); }
+    .replay-stage .hlt-btn { flex: 0 0 auto; min-height: 30px; padding: 5px 9px; border: 1px solid var(--line-strong); border-radius: 4px; background: transparent; color: var(--ink); cursor: pointer; font-family: var(--mono); font-size: 10px; }
+    .replay-stage .hlt-btn:hover { border-color: var(--ember); color: var(--ember-soft); }
+    .replay-stage .hlt-scrub { flex: 1; min-width: 60px; accent-color: var(--ember); cursor: pointer; }
+    .replay-stage .hlt-turn { flex: 0 0 auto; color: var(--faint); font-family: var(--mono); font-size: 10px; white-space: nowrap; }
+    .replay-stage .hlt-loading { display: grid; place-items: center; min-height: 360px; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+    .replay-stop { margin-top: 10px; }
+    .replay-empty { padding: 30px; color: var(--faint); font-family: var(--mono); font-size: 12px; text-align: center; }
+
+    .website-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .website-card { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+    .website-preview { position: relative; overflow: hidden; background: var(--bg-deep); }
+    .website-preview img { width: 100%; aspect-ratio: 1.45 / 1; object-fit: cover; transition: transform .5s ease; }
+    .website-card:hover .website-preview img { transform: scale(1.025); }
+    .website-score { position: absolute; top: 12px; right: 12px; padding: 6px 8px; border: 1px solid rgba(243, 241, 236, .3); border-radius: 4px; background: rgba(12, 12, 15, .78); color: var(--ember-soft); font-size: 13px; font-weight: 700; backdrop-filter: blur(8px); }
+    .website-score.unscored { color: var(--gold); }
+    .website-card-body { padding: 17px 18px 18px; }
+    .website-card-body h3 { margin: 0 0 5px; font-size: 19px; letter-spacing: -.035em; }
+    .website-model { color: var(--ember-soft); font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; }
+    .website-card-body p { min-height: 56px; margin: 13px 0 17px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .website-card-body .button { width: 100%; }
+    .website-queue { margin-top: 18px; }
+    .website-queue h3 { margin: 0 0 6px; font-size: 17px; letter-spacing: -.03em; }
+    .website-queue > p { margin: 0 0 16px; color: var(--faint); font-size: 12px; }
+
+    .archive { background: rgba(12, 12, 15, .42); }
+    .archive .section-head h2 { color: var(--muted); }
+    .archive-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .archive-card { padding: 18px; border: 1px solid var(--line); border-radius: 9px; background: rgba(24, 24, 28, .55); opacity: .72; }
+    .archive-card:hover { opacity: 1; }
+    .archive-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .archive-label { color: var(--faint); font-size: 10px; text-transform: uppercase; }
+    .archive-card h3 { margin: 16px 0 5px; color: var(--muted); font-size: 17px; letter-spacing: -.03em; }
+    .archive-card p { margin: 0; color: var(--faint); font-size: 12px; line-height: 1.55; }
+    .archive-card .lab-mark { color: var(--faint); }
+    .archive-card .archive-scores { display: flex; gap: 6px; margin-top: 15px; }
+    .archive-card .discipline-chip { color: var(--faint); }
+
+    .site-footer { width: min(1440px, calc(100% - 60px)); margin: 0 auto; padding: 30px 0 38px; border-top: 1px solid var(--line); }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .footer-brand { display: flex; align-items: center; gap: 14px; }
+    .footer-brand img { width: 112px; height: auto; }
+    .footer-brand p { margin: 0; color: var(--faint); font-family: var(--mono); font-size: 10px; line-height: 1.6; text-transform: uppercase; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; color: var(--muted); font-family: var(--mono); font-size: 10px; text-transform: uppercase; }
+    .footer-links a:hover { color: var(--ember-soft); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(5, 5, 7, .82);
+      backdrop-filter: blur(10px);
+    }
+    .dragon-modal { width: min(1080px, 100%); max-height: calc(100vh - 48px); overflow: auto; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--panel); box-shadow: 0 30px 100px rgba(0, 0, 0, .5); }
+    .modal-close { position: absolute; top: 14px; right: 14px; z-index: 2; width: 36px; height: 36px; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; background: rgba(12, 12, 15, .8); color: var(--ink); cursor: pointer; font-size: 20px; line-height: 1; }
+    .modal-image-wrap { position: relative; background: var(--bg-deep); }
+    .modal-image-wrap img { width: 100%; max-height: 62vh; object-fit: contain; }
+    .modal-content { display: grid; grid-template-columns: 1fr auto; gap: 24px; padding: 24px; }
+    .modal-content h2 { margin: 0 0 5px; font-size: 30px; letter-spacing: -.05em; }
+    .modal-content .modal-dragon-name { color: var(--ember-soft); font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+    .modal-content p { max-width: 680px; margin: 18px 0 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .modal-score { color: var(--ember-soft); font-family: var(--mono); font-size: 42px; font-weight: 700; letter-spacing: -.08em; line-height: 1; }
+    .modal-score small { color: var(--faint); font-size: 12px; letter-spacing: 0; }
+    .modal-meta { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 20px; color: var(--faint); font-family: var(--mono); font-size: 10px; text-transform: uppercase; }
+    body.modal-open { overflow: hidden; }
+
+    @media (max-width: 1180px) {
+      .site-header { gap: 18px; padding-right: 210px; }
+      .site-nav { gap: 16px; }
+      .header-note { display: none; }
+      .hero-grid { gap: 30px; }
+      .overall-layout { grid-template-columns: minmax(0, 1fr) 250px; }
+      .leaderboard-head, .leader-row { grid-template-columns: 38px minmax(160px, 1.3fr) 76px minmax(90px, 1fr) minmax(120px, 1fr); gap: 10px; }
+      .halite-layout { grid-template-columns: minmax(0, 1fr) 260px; }
+      .halite-head, .halite-row { grid-template-columns: 36px minmax(140px, 1.3fr) 70px 60px 60px 60px; gap: 8px; }
+    }
+    @media (max-width: 980px) {
+      .site-nav { display: none; }
+      .site-header { padding-right: 210px; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-copy { max-width: 650px; }
+      .hero h1 { font-size: clamp(4.5rem, 13vw, 8rem); }
+      .hero-stage { max-width: 760px; }
+      .overall-layout, .song-layout, .halite-layout { grid-template-columns: 1fr; }
+      .score-key { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+      .score-key h3, .score-key p { grid-column: 1 / -1; }
+      .key-note { grid-column: 1 / -1; }
+      .dragon-grid, .website-grid, .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .audio-console { position: static; }
+      .replay-layout { grid-template-columns: 260px minmax(0, 1fr); }
+    }
+    @media (max-width: 720px) {
+      .site-header { min-height: 72px; padding: 14px 190px 14px 18px; }
+      .brand { width: 132px; }
+      .section, .hero, .site-footer { width: calc(100% - 36px); }
+      .section { padding: 64px 0 72px; }
+      .hero { padding: 42px 0 58px; }
+      .hero h1 { font-size: clamp(3.8rem, 18vw, 6.5rem); }
+      .hero-deck { font-size: 14px; }
+      .hero-stats { grid-template-columns: repeat(2, 1fr); margin-top: 38px; }
+      .hero-stat { padding: 14px 12px 14px 0; }
+      .hero-stat + .hero-stat { padding-left: 12px; }
+      .hero-stat:nth-child(3) { padding-left: 0; }
+      .section-head { display: block; margin-bottom: 26px; }
+      .section-intro { margin-top: 18px; }
+      .section-head h2 { font-size: clamp(2.3rem, 11vw, 3.6rem); }
+      .leaderboard-head { display: none; }
+      .leader-row { grid-template-columns: 30px minmax(0, 1fr) 66px; gap: 10px; padding: 14px 14px; }
+      .leader-row .score-track, .leader-row .discipline-cell { display: none; }
+      .leader-row .score-number { font-size: 20px; }
+      .score-key { display: block; }
+      .score-key p { margin-bottom: 18px; }
+      .dragon-grid, .website-grid, .archive-grid { grid-template-columns: 1fr; }
+      .dragon-card-info p { -webkit-line-clamp: 4; }
+      .track-row { grid-template-columns: 26px minmax(0, 1fr) 48px; gap: 9px; padding: 12px 13px; }
+      .track-duration { display: none; }
+      .halite-head { display: none; }
+      .halite-row { grid-template-columns: 30px minmax(0, 1fr) 68px 54px; gap: 8px; padding: 12px 14px; }
+      .halite-row .halite-stat:nth-last-child(2), .halite-row .halite-stat:last-child { display: none; }
+      .audio-console { padding: 18px; }
+      .now-playing h3 { font-size: 22px; }
+      .replay-section-head { display: block; }
+      .replay-section-head p { margin-top: 8px; }
+      .replay-search { max-width: none; margin-left: 0; }
+      .replay-layout { grid-template-columns: 1fr; }
+      .replay-list { max-height: 260px; }
+      .replay-stage { padding: 8px; }
+      .replay-stage .hlt-controls { flex-wrap: wrap; }
+      .replay-stage .hlt-scrub { order: 5; flex-basis: 100%; }
+      .replay-stage .hlt-turn { margin-left: auto; }
+      .replay-stage .hlt-hud { gap: 7px 12px; }
+      .replay-stage .hlt-p span { display: none; }
+      .modal-backdrop { padding: 12px; }
+      .dragon-modal { max-height: calc(100vh - 24px); }
+      .modal-content { grid-template-columns: 1fr; gap: 14px; padding: 18px; }
+      .modal-score { font-size: 34px; }
+      .footer-inner { display: block; }
+      .footer-links { margin-top: 22px; }
+    }
+    @media (max-width: 420px) {
+      .site-header { padding-right: 178px; }
+      .brand { width: 116px; }
+      .hero h1 { font-size: 3.65rem; }
+      .hero-actions .button { width: 100%; }
+      .stage-caption { display: block; }
+      .stage-score { display: block; margin-top: 12px; }
+      .console-controls { grid-template-columns: 1fr; }
+      .audio-toggle { width: 100%; }
+      .replay-item { grid-template-columns: 36px 1fr; }
+      .replay-item-turns { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="DragonMaxing home">
+      <img src="../../../assets/branding/dragonmaxing-logo-transparent-concept.png" alt="DragonMaxing">
+    </a>
+    <nav class="site-nav" aria-label="Benchmark sections">
+      <a href="#overall">Overall</a>
+      <a href="#dragon">Dragons</a>
+      <a href="#songs">Songs</a>
+      <a href="#halite">Halite II</a>
+      <a href="#websites">Websites</a>
+    </nav>
+    <span class="header-note">Open benchmark / 2026</span>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="ember">●</span> The Ember Index / Open benchmark</div>
+          <h1 id="hero-title">The<br><em>Ember</em><br>Index</h1>
+          <p class="hero-deck">A field guide to machine-made fire. Compare procedural dragons, thirty-second compositions, tournament replays, and the websites built in the crucible.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#overall">Explore the leaderboard <span aria-hidden="true">↓</span></a>
+            <a class="button" href="#dragon">Meet the dragons <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="hero-stage" id="hero-stage">
+          <div class="stage-topline"><span>Featured specimen / 001</span><span>Blender CLI · procedural</span></div>
+          <button class="stage-image-button" id="hero-dragon" type="button" aria-label="Open featured dragon">
+            <img id="hero-image" src="../../../assets/branding/dragonmaxing-favicon.png" alt="Featured procedural dragon">
+          </button>
+          <div class="stage-caption">
+            <div><h2 id="hero-dragon-name">Loading specimen</h2><p id="hero-dragon-model">DragonMaxing benchmark</p></div>
+            <div class="stage-score"><span id="hero-score">—</span><small> / 10</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-stats" aria-label="Benchmark totals">
+        <div class="hero-stat"><span class="stat-value" id="stat-models">—</span><span class="stat-label">Active models</span></div>
+        <div class="hero-stat"><span class="stat-value" id="stat-dragons">—</span><span class="stat-label">Dragon renders</span></div>
+        <div class="hero-stat"><span class="stat-value" id="stat-songs">—</span><span class="stat-label">Original songs</span></div>
+        <div class="hero-stat"><span class="stat-value" id="stat-replays">—</span><span class="stat-label">Halite replays</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="overall" aria-labelledby="overall-title">
+      <div class="section-head">
+        <div><span class="section-kicker">01 / The combined record</span><h2 id="overall-title">Overall leaderboard</h2></div>
+        <p class="section-intro">A weighted view of every scored discipline. Archived models are kept out of the ranking and preserved below.</p>
+      </div>
+      <div class="overall-layout">
+        <div class="panel leaderboard-panel">
+          <div class="leaderboard-head" aria-hidden="true"><span>Rank</span><span>Model</span><span>Score</span><span>Score bar</span><span>Disciplines</span></div>
+          <div id="overall-rows"></div>
+        </div>
+        <aside class="panel score-key">
+          <h3>How the score is built</h3>
+          <p>Each available score is normalized to 0–10, then weighted by its place in the benchmark.</p>
+          <div class="weight-list" id="weight-list"></div>
+          <p class="key-note">Missing disciplines are not counted as zero. Hover a row for its score breakdown.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="dragon" aria-labelledby="dragon-title">
+      <div class="section-head">
+        <div><span class="section-kicker">02 / Procedural bestiary</span><h2 id="dragon-title">3D Dragon</h2></div>
+        <p class="section-intro">Blender CLI specimens, scored out of ten. Select any render to open its full dossier and build notes.</p>
+      </div>
+      <div class="section-head-row"><span class="section-kicker">The active bestiary</span><span class="count-label" id="dragon-count"></span></div>
+      <div class="dragon-grid" id="dragon-grid"></div>
+    </section>
+
+    <section class="section" id="songs" aria-labelledby="songs-title">
+      <div class="section-head">
+        <div><span class="section-kicker">03 / Thirty seconds of fire</span><h2 id="songs-title">30s Song</h2></div>
+        <p class="section-intro">Original SCAMP compositions, rendered in thirty seconds or less. Choose a track to load it into the listening console.</p>
+      </div>
+      <div class="song-layout">
+        <div class="panel track-list" id="track-list"></div>
+        <div>
+          <div class="panel audio-console" id="audio-console">
+            <div class="console-label"><span>SCAMP / listening room</span><span id="console-status">Ready</span></div>
+            <div class="now-playing">
+              <div class="now-model" id="now-model">Select a track</div>
+              <h3 id="now-title">Thirty seconds</h3>
+              <p id="now-summary">Every composition is synthesized from scratch.</p>
+            </div>
+            <div class="waveform" id="waveform" aria-hidden="true"></div>
+            <div class="console-controls">
+              <button class="button button-primary audio-toggle" id="audio-toggle" type="button">Play</button>
+              <div class="audio-progress-wrap">
+                <input class="audio-progress" id="audio-progress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Audio position">
+                <span class="audio-time" id="audio-time">0:00 / 0:30</span>
+              </div>
+            </div>
+            <p class="console-summary" id="console-summary">Audio plays locally. No account, no stream, no external player.</p>
+            <audio class="audio-element" id="audio-player" preload="metadata"></audio>
+          </div>
+          <div class="panel queue-block">
+            <h3>Still in the queue</h3>
+            <p>Active models waiting for a thirty-second composition.</p>
+            <div class="queue-chips" id="song-queue"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="halite" aria-labelledby="halite-title">
+      <div class="section-head">
+        <div><span class="section-kicker">04 / The tournament archive</span><h2 id="halite-title">Halite II</h2></div>
+        <p class="section-intro">TrueSkill rankings from the 2017 tournament, including human and starter baselines. Every replay is playable in the original canvas viewer.</p>
+      </div>
+      <div class="halite-layout">
+        <div class="panel halite-table-panel">
+          <div class="halite-head" aria-hidden="true"><span>Rank</span><span>Bot / model</span><span>TrueSkill</span><span>Win rate</span><span>Games</span><span>Avg rank</span></div>
+          <div id="halite-rows"></div>
+        </div>
+        <aside class="panel halite-side">
+          <span class="big-number" id="halite-match-count">—<small> matches</small></span>
+          <h3>Space is the scoreboard.</h3>
+          <p>Rank score is μ − 3σ. Browse the full tournament by player count, winner, or bot name.</p>
+          <p class="side-note">Official 60 FPS replay player<br>Official Halite II sprites<br>Updated <span id="halite-updated"></span></p>
+        </aside>
+      </div>
+      <div class="replay-section">
+        <div class="replay-section-head"><h3>Replay theater</h3><p id="replay-count-label">Loading matches</p></div>
+        <div class="replay-toolbar" aria-label="Replay filters">
+          <button class="filter-button active" type="button" data-replay-filter="all">All matches</button>
+          <button class="filter-button" type="button" data-replay-filter="2">2 player</button>
+          <button class="filter-button" type="button" data-replay-filter="4">4 player</button>
+          <input class="replay-search" id="replay-search" type="search" placeholder="Search bot or winner…" aria-label="Search replays">
+        </div>
+        <div class="replay-layout">
+          <div class="panel replay-list-panel">
+            <div class="replay-list" id="replay-list"></div>
+          </div>
+          <div class="panel replay-stage">
+            <div class="replay-meta"><span id="replay-meta-title">Select a match</span><span id="replay-meta-detail"></span></div>
+            <div id="replay-container" class="replay-host"></div>
+            <button class="button button-small replay-stop" id="replay-stop" type="button">Stop replay</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="websites" aria-labelledby="websites-title">
+      <div class="section-head">
+        <div><span class="section-kicker">05 / Built in the crucible</span><h2 id="websites-title">Website Design</h2></div>
+        <p class="section-intro">The designs are the benchmark. Open a generated site, compare its visual direction, or send it to the design switcher.</p>
+      </div>
+      <div class="section-head-row"><span class="section-kicker">Generated designs</span><span class="count-label" id="website-count"></span></div>
+      <div class="website-grid" id="website-grid"></div>
+      <div class="panel queue-block website-queue">
+        <h3>Waiting for a design</h3>
+        <p>Active models without a Website Design entry yet.</p>
+        <div class="queue-chips" id="website-queue"></div>
+      </div>
+    </section>
+
+    <section class="section archive" id="boycot-anthropic" aria-labelledby="archive-title">
+      <div class="section-head">
+        <div><span class="section-kicker">Archive / Excluded from rankings</span><h2 id="archive-title">No longer covered</h2></div>
+        <p class="section-intro">No longer covered · excluded from leaderboard rankings. These models remain in the archive for reference.</p>
+      </div>
+      <div class="archive-grid" id="archive-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="../../../assets/branding/dragonmaxing-logo-transparent-concept.png" alt="DragonMaxing">
+        <p>The Ember Index<br>Official data · open archive</p>
+      </div>
+      <div class="footer-links"><a href="#overall">Overall</a><a href="#dragon">Dragons</a><a href="#songs">Songs</a><a href="#halite">Halite II</a><a href="#websites">Websites</a><a href="#boycot-anthropic">Archive</a></div>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="dragon-modal" hidden>
+    <div class="dragon-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" id="modal-close" type="button" aria-label="Close dragon dossier">×</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <script src="../../../assets/benchmark-data.js"></script>
+  <script src="../../../assets/halite2/data.js"></script>
+  <script src="../../../assets/halite2/sprites.js"></script>
+  <script src="../../../assets/halite2/viewer.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const D = window.DRAGONMAXING_DATA;
+      const H = window.HALITE2_DATA;
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+      const esc = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+      const scoreText = (value) => typeof value === "number" ? value.toFixed(2) : "—";
+      const modelById = new Map(D.models.map((model) => [model.id, model]));
+      const activeModels = D.models.filter((model) => !D.boycottedIds.includes(model.id) && model.status !== "excluded");
+      const archivedModels = D.models.filter((model) => D.boycottedIds.includes(model.id));
+      const sortedDragons = activeModels.filter((model) => model.img && typeof model.score === "number")
+        .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+      const sortedSongs = Object.entries(D.songs).map(([id, song]) => ({ id, song, model: modelById.get(id) }))
+        .filter((entry) => entry.model && typeof entry.song.score === "number")
+        .sort((a, b) => b.song.score - a.song.score || a.song.title.localeCompare(b.song.title));
+      const haliteById = new Map(H.leaderboard.map((bot) => [bot.id, bot]));
+
+      function labMark(lab) {
+        const logo = D.logos[lab] || D.logos.human || "";
+        return '<span class="lab-mark" aria-hidden="true">' + logo + '</span>';
+      }
+
+      function modelCell(model, fallbackLab, fallbackName) {
+        const lab = model && model.lab ? model.lab : (fallbackLab || "human");
+        const name = model ? model.name : (fallbackName || (fallbackLab === "human" ? "Human baseline" : "Baseline bot"));
+        return '<div class="model-cell">' + labMark(lab) + '<div class="model-name"><strong>' + esc(name) + '</strong><small>' + esc(lab) + '</small></div></div>';
+      }
+
+      function haliteScore(modelId) {
+        const bot = haliteById.get(modelId);
+        return bot ? D.haliteScoreOutOf10(bot.rank_score, H.leaderboard) : null;
+      }
+
+      function overallFor(model) {
+        const parts = [
+          { key: "dragon", label: "Dragon", weight: D.overallWeights.dragon, score: model.score },
+          { key: "song", label: "Song", weight: D.overallWeights.song, score: D.songs[model.id] ? D.songs[model.id].score : null },
+          { key: "halite", label: "Halite", weight: D.overallWeights.halite2, score: haliteScore(model.id) },
+          { key: "website", label: "Web", weight: D.overallWeights.website, score: D.websites[model.id] ? D.websites[model.id].score : null },
+          { key: "open", label: "Open", weight: D.overallWeights.openSource, score: D.openSource[model.id] ? D.openSource[model.id].score : null }
+        ];
+        const available = parts.filter((part) => typeof part.score === "number");
+        const weight = available.reduce((sum, part) => sum + part.weight, 0);
+        const value = weight ? available.reduce((sum, part) => sum + part.score * part.weight, 0) / weight : null;
+        return { value: value, parts: parts, available: available.length };
+      }
+
+      function renderOverall() {
+        const rows = activeModels.map((model) => ({ model: model, overall: overallFor(model) }))
+          .filter((row) => row.overall.value !== null)
+          .sort((a, b) => b.overall.value - a.overall.value || a.model.name.localeCompare(b.model.name));
+        $("#overall-rows").innerHTML = rows.map((row, index) => {
+          const model = row.model;
+          const overall = row.overall;
+          const chips = overall.parts.map((part) => {
+            const hasScore = typeof part.score === "number";
+            return '<span class="discipline-chip' + (hasScore ? ' has-score' : '') + '" title="' + esc(part.label + ": " + (hasScore ? scoreText(part.score) : "not scored")) + '">' + esc(part.label) + (hasScore ? ' ' + scoreText(part.score) : '') + '</span>';
+          }).join("");
+          const breakdown = overall.parts.map((part) => part.label + " " + (typeof part.score === "number" ? scoreText(part.score) : "—") + " × " + part.weight).join(" · ");
+          return '<div class="leader-row" title="' + esc(breakdown) + '">' +
+            '<span class="rank-number">' + String(index + 1).padStart(2, "0") + '</span>' +
+            modelCell(model) +
+            '<span class="score-number">' + scoreText(overall.value) + '<small> /10</small></span>' +
+            '<span class="score-track"><i style="width:' + (overall.value * 10) + '%"></i></span>' +
+            '<span class="discipline-cell">' + chips + '</span></div>';
+        }).join("");
+        $("#weight-list").innerHTML = Object.entries(D.overallWeights).map(([key, weight]) => {
+          const labels = { dragon: "3D Dragon", song: "30s Song", halite2: "Halite II", website: "Website", openSource: "Open source" };
+          return '<div class="weight-item"><span>' + esc(labels[key] || key) + '</span><span>' + weight + ' / 10</span></div>';
+        }).join("");
+      }
+
+      function renderHero() {
+        const featured = sortedDragons[0];
+        if (!featured) return;
+        $("#hero-image").src = featured.img;
+        $("#hero-image").alt = featured.dragon + " by " + featured.name;
+        $("#hero-dragon-name").textContent = featured.dragon;
+        $("#hero-dragon-model").textContent = featured.name + " · " + featured.lab;
+        $("#hero-score").textContent = scoreText(featured.score);
+        $("#hero-dragon").setAttribute("data-dragon", featured.id);
+        $("#stat-models").textContent = activeModels.length;
+        $("#stat-dragons").textContent = sortedDragons.length;
+        $("#stat-songs").textContent = sortedSongs.length;
+        $("#stat-replays").textContent = H.replays.length;
+      }
+
+      function renderDragons() {
+        $("#dragon-count").textContent = sortedDragons.length + " scored specimens";
+        $("#dragon-grid").innerHTML = sortedDragons.map((model, index) => {
+          return '<article class="dragon-card"><button class="dragon-card-button" type="button" data-dragon="' + esc(model.id) + '" aria-label="View ' + esc(model.dragon) + '">' +
+            '<div class="dragon-image-wrap"><img src="' + esc(model.img) + '" alt="' + esc(model.dragon) + ' by ' + esc(model.name) + '">' +
+            '<span class="card-rank">#' + String(index + 1).padStart(2, "0") + '</span><span class="card-score">' + scoreText(model.score) + '</span></div>' +
+            '<div class="dragon-card-info"><h3>' + esc(model.dragon) + '</h3><div class="dragon-name">' + esc(model.name) + ' · ' + esc(model.lab) + '</div>' +
+            '<p>' + esc(model.summary) + '</p><div class="dragon-card-meta"><span>Build ' + esc(model.time || "not recorded") + '</span><span>' + esc(model.date) + '</span></div></div></button></article>';
+        }).join("");
+      }
+
+      function openDragon(modelId) {
+        const model = modelById.get(modelId);
+        if (!model || !model.img) return;
+        const content = $("#modal-content");
+        content.innerHTML = '<div class="modal-image-wrap"><img src="' + esc(model.img) + '" alt="' + esc(model.dragon) + '"></div>' +
+          '<div class="modal-content"><div><div class="modal-dragon-name">' + esc(model.name) + ' · ' + esc(model.lab) + '</div><h2 id="modal-title">' + esc(model.dragon) + '</h2>' +
+          '<p>' + esc(model.summary) + '</p><div class="modal-meta"><span>Build ' + esc(model.time || "not recorded") + '</span><span>' + esc(model.date) + '</span><span>Blender CLI</span></div></div>' +
+          '<div class="modal-score">' + scoreText(model.score) + '<small> / 10</small></div></div>';
+        $("#dragon-modal").hidden = false;
+        document.body.classList.add("modal-open");
+        $("#modal-close").focus();
+      }
+
+      function closeDragon() {
+        $("#dragon-modal").hidden = true;
+        document.body.classList.remove("modal-open");
+      }
+
+      function renderSongs() {
+        $("#track-list").innerHTML = sortedSongs.map((entry, index) => {
+          const song = entry.song;
+          return '<button class="track-row" type="button" data-track="' + esc(entry.id) + '">' +
+            '<span class="track-index">' + String(index + 1).padStart(2, "0") + '</span>' +
+            '<span class="track-main"><strong>' + esc(song.title) + '</strong><small>' + esc(entry.model.name) + ' · ' + esc(entry.model.lab) + '</small></span>' +
+            '<span class="track-score">' + scoreText(song.score) + '</span><span class="track-duration">' + esc(song.duration) + '</span></button>';
+        }).join("");
+        const queue = activeModels.filter((model) => !D.songs[model.id]);
+        $("#song-queue").innerHTML = queue.map((model) => '<span class="queue-chip">' + esc(model.name) + '</span>').join("") || '<span class="queue-chip">Queue clear</span>';
+      }
+
+      let currentTrack = null;
+      let audioReady = false;
+      const audio = $("#audio-player");
+      const waveform = $("#waveform");
+      waveform.innerHTML = Array.from({ length: 48 }, (_, index) => '<span style="height:' + (18 + ((index * 17 + 11) % 34)) + '%"></span>').join("");
+
+      function updateAudioConsole() {
+        if (!currentTrack) return;
+        const song = currentTrack.song;
+        const model = currentTrack.model;
+        $("#now-model").textContent = model.name + " · " + model.lab;
+        $("#now-title").textContent = song.title;
+        $("#now-summary").textContent = song.summary;
+        $("#console-summary").textContent = "Score " + scoreText(song.score) + " / 10 · Build " + (song.time || "not recorded") + " · " + song.duration;
+        $("#audio-time").textContent = "0:00 / " + song.duration;
+        $("#audio-progress").value = "0";
+        $$(".track-row").forEach((row) => row.classList.toggle("active", row.getAttribute("data-track") === currentTrack.id));
+      }
+
+      function selectTrack(id, autoplay) {
+        const entry = sortedSongs.find((item) => item.id === id);
+        if (!entry || !entry.song.audio) return;
+        currentTrack = entry;
+        audioReady = false;
+        audio.src = entry.song.audio;
+        audio.load();
+        updateAudioConsole();
+        $("#console-status").textContent = "Loaded";
+        if (autoplay) {
+          const promise = audio.play();
+          if (promise && promise.catch) promise.catch(() => {
+            $("#console-status").textContent = "Press play";
+            $("#audio-toggle").textContent = "Play";
+            $("#audio-console").classList.remove("playing");
+          });
+        }
+      }
+
+      function updateAudioUI() {
+        if (!currentTrack) return;
+        const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+        const current = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+        $("#audio-progress").value = duration ? String((current / duration) * 100) : "0";
+        const format = (seconds) => {
+          if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+          return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
+        };
+        $("#audio-time").textContent = format(current) + " / " + (duration ? format(duration) : currentTrack.song.duration);
+        $("#audio-toggle").textContent = audio.paused ? "Play" : "Pause";
+        $("#audio-console").classList.toggle("playing", !audio.paused);
+        $("#console-status").textContent = audio.paused ? "Ready" : "Playing";
+      }
+
+      audio.addEventListener("loadedmetadata", updateAudioUI);
+      audio.addEventListener("timeupdate", updateAudioUI);
+      audio.addEventListener("play", updateAudioUI);
+      audio.addEventListener("pause", updateAudioUI);
+      audio.addEventListener("ended", updateAudioUI);
+      audio.addEventListener("error", () => {
+        $("#console-status").textContent = "Audio unavailable";
+        $("#audio-toggle").textContent = "Play";
+        $("#audio-console").classList.remove("playing");
+      });
+      $("#audio-toggle").addEventListener("click", () => {
+        if (!currentTrack) {
+          if (sortedSongs[0]) selectTrack(sortedSongs[0].id, true);
+          return;
+        }
+        if (audio.paused) {
+          const promise = audio.play();
+          if (promise && promise.catch) promise.catch(() => { $("#console-status").textContent = "Press play"; });
+        } else {
+          audio.pause();
+        }
+      });
+      $("#audio-progress").addEventListener("input", (event) => {
+        if (!currentTrack) return;
+        const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+        if (duration) audio.currentTime = (Number(event.target.value) / 100) * duration;
+      });
+
+      function renderHalite() {
+        $("#halite-match-count").innerHTML = H.replays.length + '<small> matches</small>';
+        $("#halite-updated").textContent = H.updated_at;
+        $("#halite-rows").innerHTML = H.leaderboard.map((bot, index) => {
+          const model = modelById.get(bot.id);
+          const lab = model ? model.lab : (bot.id.indexOf("human") === 0 ? "human" : "halite");
+          return '<div class="halite-row">' +
+            '<span class="rank-number">' + String(index + 1).padStart(2, "0") + '</span>' +
+            modelCell(model, lab, bot.bot_name) +
+            '<span class="halite-stat"><strong>' + bot.rank_score.toFixed(2) + '</strong></span>' +
+            '<span class="halite-stat">' + bot.win_rate.toFixed(1) + '%</span>' +
+            '<span class="halite-stat">' + bot.games + '</span>' +
+            '<span class="halite-stat">' + bot.avg_rank.toFixed(2) + '</span></div>';
+        }).join("");
+      }
+
+      let replayFilter = "all";
+      let replayQuery = "";
+      let replayCleanup = null;
+      let replayMountId = 0;
+      let activeReplayId = null;
+
+      function filteredReplays() {
+        const query = replayQuery.trim().toLowerCase();
+        return H.replays.filter((match) => {
+          if (replayFilter !== "all" && String(match.num_players) !== replayFilter) return false;
+          if (!query) return true;
+          const haystack = [match.id, match.winner || "", match.players.map((player) => player.bot_name + " " + player.bot_id).join(" ")].join(" ").toLowerCase();
+          return haystack.indexOf(query) !== -1;
+        });
+      }
+
+      function replayMeta(match) {
+        $("#replay-meta-title").innerHTML = '<strong>' + esc(match.id) + '</strong> · ' + esc(match.num_players) + ' players · ' + esc(match.turns) + ' turns';
+        $("#replay-meta-detail").textContent = match.winner ? "Winner: " + match.winner : "Tournament match";
+      }
+
+      function renderReplayList() {
+        const matches = filteredReplays();
+        $("#replay-count-label").textContent = matches.length + " matches in view";
+        if (!matches.length) {
+          $("#replay-list").innerHTML = '<div class="replay-empty">No matches match this filter.</div>';
+          return;
+        }
+        $("#replay-list").innerHTML = matches.map((match) => {
+          const winner = modelById.get(match.winner);
+          const winnerName = winner ? winner.name : (match.winner || "No winner");
+          return '<button class="replay-item' + (match.id === activeReplayId ? ' active' : '') + '" type="button" data-replay="' + esc(match.id) + '">' +
+            '<span class="replay-item-id">' + esc(match.id) + '</span>' +
+            '<span class="replay-item-main"><strong>' + esc(winnerName) + ' wins</strong><small>' + esc(match.players.map((player) => player.bot_name).join(" · ")) + '</small></span>' +
+            '<span class="replay-item-turns">' + esc(match.turns) + ' turns</span></button>';
+        }).join("");
+      }
+
+      async function mountReplay(match) {
+        if (!match || typeof window.mountHaliteViewer !== "function") return;
+        if (replayCleanup) {
+          replayCleanup();
+          replayCleanup = null;
+        }
+        const mountId = ++replayMountId;
+        const host = document.createElement("div");
+        host.className = "replay-host";
+        $("#replay-container").replaceChildren(host);
+        replayMeta(match);
+        activeReplayId = match.id;
+        $$(".replay-item").forEach((item) => item.classList.toggle("active", item.getAttribute("data-replay") === match.id));
+        try {
+          const cleanup = await window.mountHaliteViewer(host, match.file);
+          if (mountId !== replayMountId) {
+            cleanup();
+            return;
+          }
+          replayCleanup = cleanup;
+        } catch (error) {
+          if (mountId === replayMountId) {
+            host.innerHTML = '<div class="hlt-loading">Replay could not be loaded: ' + esc(error.message) + '</div>';
+          }
+        }
+      }
+
+      function selectReplay(match) {
+        activeReplayId = match.id;
+        renderReplayList();
+        mountReplay(match);
+      }
+
+      function stopReplay() {
+        replayMountId++;
+        if (replayCleanup) {
+          replayCleanup();
+          replayCleanup = null;
+        }
+        $("#replay-container").replaceChildren();
+        $("#replay-meta-title").textContent = "Replay stopped";
+        $("#replay-meta-detail").textContent = "Choose a match to restart";
+        activeReplayId = null;
+        $$(".replay-item").forEach((item) => item.classList.remove("active"));
+      }
+
+      function initializeReplays() {
+        const matches = filteredReplays();
+        $("#replay-count-label").textContent = H.replays.length + " matches in view";
+        if (matches.length) {
+          activeReplayId = matches[0].id;
+          renderReplayList();
+          mountReplay(matches[0]);
+        } else {
+          renderReplayList();
+        }
+      }
+
+      function renderWebsites() {
+        const entries = Object.entries(D.websites).map(([id, entry]) => ({ id: id, entry: entry, model: modelById.get(id) }))
+          .filter((item) => item.model)
+          .sort((a, b) => {
+            const aScore = typeof a.entry.score === "number" ? a.entry.score : -1;
+            const bScore = typeof b.entry.score === "number" ? b.entry.score : -1;
+            return bScore - aScore || a.entry.title.localeCompare(b.entry.title);
+          });
+        $("#website-count").textContent = entries.length + " designs · " + entries.filter((item) => item.entry.status === "unscored").length + " ready to score";
+        $("#website-grid").innerHTML = entries.map((item) => {
+          const entry = item.entry;
+          const model = item.model;
+          const unscored = entry.status === "unscored" || typeof entry.score !== "number";
+          return '<article class="website-card"><div class="website-preview"><img src="' + esc(entry.preview) + '" alt="' + esc(entry.title) + ' website design">' +
+            '<span class="website-score' + (unscored ? ' unscored' : '') + '">' + (unscored ? "Ready" : scoreText(entry.score)) + '</span></div>' +
+            '<div class="website-card-body"><h3>' + esc(entry.title) + '</h3><div class="website-model">' + esc(model.name) + ' · ' + esc(model.lab) + '</div>' +
+            '<p>' + esc(entry.summary) + '</p><button class="button button-small" type="button" data-site="' + esc(item.id) + '">Open live design <span aria-hidden="true">↗</span></button></div></article>';
+        }).join("");
+        const queue = activeModels.filter((model) => !D.websites[model.id]);
+        $("#website-queue").innerHTML = queue.map((model) => '<span class="queue-chip">' + esc(model.name) + (model.id === "mistral-5-nano-q3-k-m" ? " · this design" : "") + '</span>').join("") || '<span class="queue-chip">Queue clear</span>';
+      }
+
+      function renderArchive() {
+        $("#archive-grid").innerHTML = archivedModels.map((model) => {
+          const song = D.songs[model.id];
+          const website = D.websites[model.id];
+          const chips = [];
+          if (typeof model.score === "number") chips.push('<span class="discipline-chip">Dragon ' + scoreText(model.score) + '</span>');
+          if (song && typeof song.score === "number") chips.push('<span class="discipline-chip">Song ' + scoreText(song.score) + '</span>');
+          if (website && typeof website.score === "number") chips.push('<span class="discipline-chip">Web ' + scoreText(website.score) + '</span>');
+          return '<article class="archive-card"><div class="archive-card-top">' + labMark(model.lab) + '<span class="archive-label">' + esc(model.status || "archived") + '</span></div>' +
+            '<h3>' + esc(model.name) + '</h3><p>' + esc(model.summary || "Not covered.") + '</p>' +
+            (chips.length ? '<div class="archive-scores">' + chips.join("") + '</div>' : '') + '</article>';
+        }).join("");
+      }
+
+      document.addEventListener("click", function (event) {
+        const dragonButton = event.target.closest("[data-dragon]");
+        if (dragonButton) openDragon(dragonButton.getAttribute("data-dragon"));
+        const trackButton = event.target.closest("[data-track]");
+        if (trackButton) selectTrack(trackButton.getAttribute("data-track"), true);
+        const replayButton = event.target.closest("[data-replay]");
+        if (replayButton) {
+          const match = H.replays.find((item) => item.id === replayButton.getAttribute("data-replay"));
+          if (match) selectReplay(match);
+        }
+        const siteButton = event.target.closest("[data-site]");
+        if (siteButton) {
+          const id = siteButton.getAttribute("data-site");
+          const entry = D.websites[id];
+          if (!entry) return;
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "dragonmaxing:switch-site", siteId: id }, "*");
+          } else {
+            window.location.href = entry.url;
+          }
+        }
+      });
+
+      $("#modal-close").addEventListener("click", closeDragon);
+      $("#dragon-modal").addEventListener("click", (event) => {
+        if (event.target === $("#dragon-modal")) closeDragon();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !$("#dragon-modal").hidden) closeDragon();
+      });
+      $$("[data-replay-filter]").forEach((button) => button.addEventListener("click", () => {
+        replayFilter = button.getAttribute("data-replay-filter");
+        $$("[data-replay-filter]").forEach((item) => item.classList.toggle("active", item === button));
+        const matches = filteredReplays();
+        activeReplayId = matches.length ? matches[0].id : null;
+        renderReplayList();
+        if (matches.length) mountReplay(matches[0]);
+        else stopReplay();
+      }));
+      $("#replay-search").addEventListener("input", (event) => {
+        replayQuery = event.target.value;
+        const matches = filteredReplays();
+        activeReplayId = matches.length ? matches[0].id : null;
+        renderReplayList();
+        if (matches.length) mountReplay(matches[0]);
+        else stopReplay();
+      });
+      $("#replay-stop").addEventListener("click", stopReplay);
+      window.addEventListener("beforeunload", () => { if (replayCleanup) replayCleanup(); });
+
+      renderOverall();
+      renderHero();
+      renderDragons();
+      renderSongs();
+      if (sortedSongs[0]) {
+        currentTrack = sortedSongs[0];
+        audio.src = sortedSongs[0].song.audio;
+        audio.load();
+        updateAudioConsole();
+      }
+      renderHalite();
+      renderWebsites();
+      renderArchive();
+      initializeReplays();
+    })();
+  </script>
+</body>
+</html>

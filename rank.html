@@ -1072,6 +1072,9 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
       <button id="btn-prefill" class="btn" type="button" title="Pre-place items in this board using the current site scores" hidden>
         Load Current
       </button>
+      <button id="btn-import" class="btn" type="button" title="Import a previously exported JSON ballot onto your board (new models stay unranked)">
+        Import JSON
+      </button>
       <button id="btn-combine" class="btn" type="button" title="Load friends' JSON ballots and average all scores">
         Combine / Average
       </button>
@@ -1158,12 +1161,12 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
   </div>
 </div>
 
-<!-- Export / Import Ballot Modal -->
+<!-- Export Ballot Modal -->
 <div class="modal-backdrop" id="export-modal" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="export-title">
     <div class="modal-head">
       <div>
-        <div class="modal-title" id="export-title">Export / Import Your Score Ballot (JSON)</div>
+        <div class="modal-title" id="export-title">Export Your Score Ballot (JSON)</div>
         <div class="modal-sub">Each section's sub-ratings are averaged into your final 1–10 score for Dragon, Song, and Webdesign.</div>
       </div>
       <button type="button" class="btn btn-ghost btn-sm" id="export-close">Close</button>
@@ -1180,17 +1183,43 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
         </div>
         <textarea id="export-textarea" class="json-box" readonly spellcheck="false"></textarea>
       </div>
-      <div style="border-top:1px solid var(--border);padding-top:14px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
-          <strong style="font-size:13px;">Load / Restore a Saved Ballot JSON</strong>
-          <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
-            Upload .json
+    </div>
+  </div>
+</div>
+
+<!-- Import Ballot Modal -->
+<div class="modal-backdrop" id="import-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="import-title">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="import-title">Import Previous Rankings (JSON)</div>
+        <div class="modal-sub">Restore a saved ballot onto your board. Any newly added models not in the file stay in the Unranked Pool ready to score.</div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="import-close">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="dropzone" id="import-dropzone">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <span style="font-size:13px;color:var(--text-2);">Drop a previously exported <code style="font-family:var(--mono);color:var(--text);">.json</code> ballot here, or choose a file.</span>
+          <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+            Choose .json File
             <input type="file" id="import-ballot-file" accept=".json,application/json" hidden>
           </label>
         </div>
-        <textarea id="import-textarea" class="json-box compact" placeholder="Paste a previously exported ballot JSON here to restore it onto your board..." spellcheck="false"></textarea>
-        <div style="margin-top:8px;display:flex;justify-content:flex-end;">
-          <button type="button" class="btn btn-sm" id="btn-apply-import">Load Onto My Board</button>
+        <label style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2);cursor:pointer;">
+          <input type="checkbox" id="import-keep-existing" style="accent-color:var(--accent);width:15px;height:15px;">
+          <span>Keep items I already placed on my board (only fill unranked items from the file)</span>
+        </label>
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:13px;">Or Paste Ballot JSON</strong>
+          <span id="import-preview-hint" style="font:400 12px/1 var(--mono);color:var(--text-3);"></span>
+        </div>
+        <textarea id="import-textarea" class="json-box" placeholder="Paste a previously exported ballot JSON (e.g. dragonmaxing-scores-*.json or averaged scores JSON) here..." spellcheck="false"></textarea>
+        <div style="margin-top:10px;display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn btn-ghost btn-sm" id="import-clear-text">Clear</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-apply-import">Import Onto Board</button>
         </div>
       </div>
     </div>
@@ -2339,9 +2368,14 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
   inspectModal.addEventListener("click", (e) => { if (e.target === inspectModal) closeInspector(); });
 
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!inspectModal.hidden) { closeInspector(); return; }
+      if (!importModal.hidden) { importModal.hidden = true; return; }
+      if (!exportModal.hidden) { exportModal.hidden = true; return; }
+      if (!combineModal.hidden) { combineModal.hidden = true; return; }
+    }
     if (inspectModal.hidden) return;
     if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
-    if (e.key === "Escape") { closeInspector(); return; }
     if (e.key === "ArrowLeft") { e.preventDefault(); stepInspector(-1); return; }
     if (e.key === "ArrowRight") { e.preventDefault(); stepInspector(1); return; }
     if (e.key >= "1" && e.key <= "9") {
@@ -2455,6 +2489,20 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
             if (validIds.has(id)) subScores[cat.id][id] = num;
           }
         }
+      } else if (obj.scores && obj.scores.breakdowns && obj.scores.breakdowns[cat.sectionId]) {
+        for (const [id, bd] of Object.entries(obj.scores.breakdowns[cat.sectionId])) {
+          const num = bd && typeof bd === "object" ? Number(bd[cat.subKey]) : NaN;
+          if (validIds.has(id) && Number.isFinite(num) && num >= 1 && num <= 10) {
+            subScores[cat.id][id] = num;
+          }
+        }
+      } else if (sectionById[cat.sectionId].subCats.length === 1 && obj.scores && obj.scores[cat.sectionId]) {
+        for (const [id, val] of Object.entries(obj.scores[cat.sectionId])) {
+          const num = Number(val);
+          if (validIds.has(id) && Number.isFinite(num) && num >= 1 && num <= 10) {
+            subScores[cat.id][id] = num;
+          }
+        }
       }
     }
 
@@ -2518,15 +2566,55 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
     return results;
   }
 
-  function applyBallotToBoard(ballot) {
-    const norm = normalizeBallotInput(ballot);
-    if (!norm || Array.isArray(norm)) throw new Error("Expected a single ballot JSON object.");
-    if (norm.voter && norm.voter !== "Anonymous") state.voter = norm.voter;
+  function resolveImportableBallot(rawObj) {
+    if (!rawObj || typeof rawObj !== "object") throw new Error("Expected a ballot JSON object.");
+    if (Array.isArray(rawObj)) {
+      if (rawObj.length === 1) return resolveImportableBallot(rawObj[0]);
+      throw new Error("Expected a single ballot JSON object (found an array).");
+    }
+    if (Array.isArray(rawObj.ballots)) {
+      if (rawObj.ballots.length === 1) return resolveImportableBallot(rawObj.ballots[0]);
+      if (rawObj.flatScores && typeof rawObj.flatScores === "object") {
+        const voter = Array.isArray(rawObj.voters) && rawObj.voters.length ? rawObj.voters.join(" + ") : "Averaged";
+        return normalizeBallotInput({ schema: rawObj.schema, voter, scores: rawObj.flatScores });
+      }
+      if (rawObj.ballots.length > 0) return resolveImportableBallot(rawObj.ballots[0]);
+    }
+    if (!rawObj.scores && !rawObj.tiers && rawObj.flatScores && typeof rawObj.flatScores === "object") {
+      return normalizeBallotInput({ schema: rawObj.schema, voter: rawObj.voter || "Averaged", scores: rawObj.flatScores });
+    }
+    const norm = normalizeBallotInput(rawObj);
+    if (!norm || Array.isArray(norm)) throw new Error("Unrecognized ballot JSON format.");
+    return norm;
+  }
+
+  function applyBallotToBoard(ballot, { keepExisting = false } = {}) {
+    const norm = resolveImportableBallot(ballot);
+    if (norm.voter && norm.voter !== "Anonymous" && (!keepExisting || !(state.voter || "").trim())) {
+      state.voter = norm.voter;
+    }
+
+    let placedCount = 0;
+    let unrankedCount = 0;
+    const unrankedSectionSet = new Set();
 
     for (const cat of CATEGORIES) {
       const empty = makeEmptyCategoryState(cat);
       const validIds = new Set(cat.items.map((x) => x.id));
       const placed = new Set();
+
+      if (keepExisting && state.boards[cat.id]) {
+        const cur = state.boards[cat.id];
+        for (const t of TIERS) {
+          const k = String(t.score);
+          for (const id of cur.tiers[k] || []) {
+            if (validIds.has(id) && !placed.has(id)) {
+              empty.tiers[k].push(id);
+              placed.add(id);
+            }
+          }
+        }
+      }
 
       if (norm.tiers && norm.tiers[cat.id]) {
         for (const t of TIERS) {
@@ -2554,10 +2642,29 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
         .filter((x) => !placed.has(x.id))
         .sort((a, b) => (blindMap[a.id] || 0) - (blindMap[b.id] || 0))
         .map((x) => x.id);
+
+      placedCount += placed.size;
+      unrankedCount += empty.unranked.length;
+      if (empty.unranked.length > 0) unrankedSectionSet.add(cat.sectionLabel);
       state.boards[cat.id] = empty;
     }
     saveState();
     renderAll();
+    return {
+      voter: norm.voter,
+      placedCount,
+      unrankedCount,
+      unrankedSections: [...unrankedSectionSet]
+    };
+  }
+
+  function formatImportToast(stats) {
+    const who = stats.voter && stats.voter !== "Anonymous" ? stats.voter : "ballot";
+    if (stats.unrankedCount > 0) {
+      const where = stats.unrankedSections.length ? ` (${stats.unrankedSections.join(", ")})` : "";
+      return `Imported ${who} — ${stats.placedCount} placed · ${stats.unrankedCount} unranked${where}`;
+    }
+    return `Imported ${who} — all ${stats.placedCount} items placed`;
   }
 
   function slugify(str) {
@@ -2610,7 +2717,6 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
     }).join("");
     document.getElementById("export-summary").innerHTML = secCards + subCards;
     document.getElementById("export-textarea").value = JSON.stringify(ballot, null, 2);
-    document.getElementById("import-textarea").value = "";
     exportModal.hidden = false;
   }
 
@@ -2628,28 +2734,106 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
     showToast("Downloaded ballot JSON");
   });
 
+  // ---------- Import Ballot Modal ----------
+  const importModal = document.getElementById("import-modal");
+  const importTextarea = document.getElementById("import-textarea");
+  const importKeepExisting = document.getElementById("import-keep-existing");
+  const importPreviewHint = document.getElementById("import-preview-hint");
+  const importDropzone = document.getElementById("import-dropzone");
+
+  function updateImportPreviewHint() {
+    const raw = importTextarea.value.trim();
+    if (!raw) {
+      importPreviewHint.textContent = "";
+      importPreviewHint.style.color = "var(--text-3)";
+      return;
+    }
+    try {
+      const norm = resolveImportableBallot(JSON.parse(raw));
+      let matched = 0;
+      let total = 0;
+      for (const cat of CATEGORIES) {
+        total += cat.items.length;
+        const validIds = new Set(cat.items.map((x) => x.id));
+        const seen = new Set();
+        if (norm.tiers && norm.tiers[cat.id]) {
+          for (const arr of Object.values(norm.tiers[cat.id])) {
+            if (Array.isArray(arr)) arr.forEach((id) => { if (validIds.has(id)) seen.add(id); });
+          }
+        }
+        Object.keys(norm.scores[cat.id] || {}).forEach((id) => { if (validIds.has(id)) seen.add(id); });
+        matched += seen.size;
+      }
+      const unranked = total - matched;
+      importPreviewHint.textContent = `${norm.voter} · ${matched}/${total} scores${unranked > 0 ? ` · ${unranked} new left unranked` : ""}`;
+      importPreviewHint.style.color = "var(--ok)";
+    } catch (_) {
+      importPreviewHint.textContent = "Waiting for valid ballot JSON…";
+      importPreviewHint.style.color = "var(--warn)";
+    }
+  }
+
+  function openImportModal() {
+    importTextarea.value = "";
+    importPreviewHint.textContent = "";
+    importModal.hidden = false;
+  }
+
+  function runImportFromText(rawText) {
+    const stats = applyBallotToBoard(JSON.parse(rawText), { keepExisting: importKeepExisting.checked });
+    importModal.hidden = true;
+    showToast(formatImportToast(stats));
+  }
+
+  document.getElementById("btn-import").addEventListener("click", openImportModal);
+  document.getElementById("import-close").addEventListener("click", () => { importModal.hidden = true; });
+  importModal.addEventListener("click", (e) => { if (e.target === importModal) importModal.hidden = true; });
+  importTextarea.addEventListener("input", updateImportPreviewHint);
+  document.getElementById("import-clear-text").addEventListener("click", () => {
+    importTextarea.value = "";
+    updateImportPreviewHint();
+  });
+
   document.getElementById("import-ballot-file").addEventListener("change", async (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     try {
       const text = await file.text();
-      document.getElementById("import-textarea").value = text;
-      applyBallotToBoard(JSON.parse(text));
-      exportModal.hidden = true;
-      showToast("Loaded ballot onto your board");
+      importTextarea.value = text;
+      runImportFromText(text);
     } catch (err) {
       showToast(`Invalid JSON: ${err.message}`);
     }
     e.target.value = "";
   });
 
-  document.getElementById("btn-apply-import").addEventListener("click", () => {
-    const raw = document.getElementById("import-textarea").value.trim();
-    if (!raw) return;
+  importDropzone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    importDropzone.classList.add("is-dragover");
+  });
+  importDropzone.addEventListener("dragleave", () => importDropzone.classList.remove("is-dragover"));
+  importDropzone.addEventListener("drop", async (e) => {
+    e.preventDefault();
+    importDropzone.classList.remove("is-dragover");
+    const file = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!file) return;
     try {
-      applyBallotToBoard(JSON.parse(raw));
-      exportModal.hidden = true;
-      showToast("Loaded ballot onto your board");
+      const text = await file.text();
+      importTextarea.value = text;
+      runImportFromText(text);
+    } catch (err) {
+      showToast(`Invalid JSON: ${err.message}`);
+    }
+  });
+
+  document.getElementById("btn-apply-import").addEventListener("click", () => {
+    const raw = importTextarea.value.trim();
+    if (!raw) {
+      showToast("Paste a ballot JSON or choose a .json file first");
+      return;
+    }
+    try {
+      runImportFromText(raw);
     } catch (err) {
       showToast(`Invalid JSON: ${err.message}`);
     }

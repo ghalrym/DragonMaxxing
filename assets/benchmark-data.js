@@ -489,6 +489,26 @@
     "status": "scored",
     "date": "2026-12-21",
     "summary": "Cinematic D-minor miniature where a singing piano melody and rolling accompaniment bloom with strings, cello, celesta sparkle, and timpani swells into a luminous climax before resolving calmly (carried over from SCAMP)."
+  },
+  "mistral-5-nano-q3-k-m": {
+    "title": "Dragon's Ascent",
+    "audio": "assets/songs-open/mistral_5_nano_q3.mp3",
+    "duration": "0:30",
+    "score": null,
+    "time": "4m 0s",
+    "status": "unscored",
+    "date": "2026-12-24",
+    "summary": "An original D-minor cinematic track that builds from a dark piano intro into a full orchestral/EDM drop and a final impact (pure Python NumPy/SciPy/SoundFile synthesis + FFmpeg mastering)."
+  },
+  "qwen4-35b-a3b": {
+    "title": "Ascendant",
+    "audio": "assets/songs-open/qwen4_35b_a3b.mp3",
+    "duration": "0:30",
+    "score": null,
+    "time": "2m 40s",
+    "status": "unscored",
+    "date": "2026-12-24",
+    "summary": "Cinematic D-minor trailer march building from timpani and drone through a driving string ostinato and formant choir into a brass fanfare climax and Dm(add9) final hit (pure Python NumPy/SciPy DSP)."
   }
 };
   for (const k of Object.keys(SONGS)) {
@@ -667,6 +687,26 @@
           "status": "scored",
           "date": "2026-12-23",
           "summary": "A dark charcoal-and-vermilion editorial field atlas with an ember-particle hero plate, numbered section tabs, slide-out model dossiers, a persistent 30s song dock, and an integrated Halite II replay theater."
+      },
+      "qwen4-35b-a3b": {
+          "title": "Vermilion — The Synthetic Bestiary",
+          "url": "runs/website/qwen4-35b-a3b/index.html",
+          "preview": "assets/websites/qwen4_35b_a3b.jpg",
+          "score": null,
+          "time": "14m 14s",
+          "status": "unscored",
+          "date": "2026-12-24",
+          "summary": "A natural-history catalogue of AI models pairing alternating bone-paper and charcoal exhibition sections, engraved serif typography, specimen plate numbering, wax-seal score stamps, drifting hero embers, and a weighted five-discipline Ledger with clickable specimen dossiers."
+      },
+      "mistral-5-nano-q3-k-m": {
+          "title": "The Ember Index",
+          "url": "runs/website/mistral-5-nano-q3-k-m/index.html",
+          "preview": "assets/websites/mistral_5_nano_q3.jpg",
+          "score": null,
+          "time": "20m 42s",
+          "status": "unscored",
+          "date": "2026-12-24",
+          "summary": "A charcoal-and-vermilion editorial benchmark pairing cinematic dragon renders with playable songs, tournament replays, and generated website designs."
       }
   };
   for (const k of Object.keys(WEBSITES)) {
