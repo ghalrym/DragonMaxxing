@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DragonMaxing — The Cinder Codex</title>
+  <meta name="description" content="DragonMaxing Benchmark Field Atlas: overall leaderboard, 3D dragons, 30s songs, Halite II replays, website designs, and the excluded archive.">
+  <link rel="icon" id="faviconLink" href="../../../assets/branding/dragonmaxing-favicon.png">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="sections.css">
+  <link rel="stylesheet" href="widgets.css">
+</head>
+<body>
+  <a class="skip" href="#overview">Skip to content</a>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-head">
+    <a class="brand" href="#overview" aria-label="DragonMaxing home">
+      <img id="brandLogo" alt="DragonMaxing">
+    </a>
+    <div class="head-meta">
+      <span>Benchmark Field Atlas</span>
+      <span class="hd">◆</span>
+      <span>Vol. I · MMXXVI</span>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Atlas sections">
+    <a href="#overview" data-sec="overview"><i>00</i>Overview</a>
+    <a href="#ladder" data-sec="ladder"><i>01</i>Ladder</a>
+    <a href="#dragon" data-sec="dragon"><i>02</i>Dragon</a>
+    <a href="#song" data-sec="song"><i>03</i>Song</a>
+    <a href="#halite" data-sec="halite"><i>04</i>Halite II</a>
+    <a href="#website" data-sec="website"><i>05</i>Website</a>
+    <a href="#archive" data-sec="archive"><i>06</i>Archive</a>
+  </nav>
+
+  <main id="main">
+    <!-- 00 HERO -->
+    <section id="overview" class="sec hero">
+      <canvas id="embers" aria-hidden="true"></canvas>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="hero-kicker"><span></span>29 models entered · 5 disciplines · one fire</div>
+          <h1>The <em>Cinder</em><br><span class="hollow">Codex</span></h1>
+          <p class="hero-lede">Twenty-nine machines were handed the same five trials: sculpt a dragon, score a thirty-second song, build a Halite II bot, and design a website. Nine were archived. What remains is a field atlas of what these models can imagine — and where they still falter.</p>
+          <div class="hero-cta">
+            <a class="btn" href="#ladder">Enter the ladder <span>↓</span></a>
+            <a class="btn ghost" href="#dragon">View the plates <span>↗</span></a>
+          </div>
+        </div>
+        <div class="hero-plate">
+          <figure class="feature-plate">
+            <div class="plate-frame">
+              <span class="corner c1"></span><span class="corner c2"></span>
+              <span class="corner c3"></span><span class="corner c4"></span>
+              <img id="featuredImg" alt="">
+              <span class="plate-no" id="featuredNo">PLATE 01</span>
+              <span class="plate-vert">DragonMaxing · 3D Dragon</span>
+            </div>
+            <figcaption class="feature-cap">
+              <div class="fc-text">
+                <div class="fc-kicker" id="featuredModel"></div>
+                <h3 id="featuredDragon"></h3>
+              </div>
+              <div id="featuredRing"></div>
+            </figcaption>
+            <div class="feature-dots" id="featuredDots"></div>
+          </figure>
+        </div>
+      </div>
+      <div class="stat-band" id="statBand"></div>
+    </section>
+
+    <!-- 01 LADDER -->
+    <section id="ladder" class="sec">
+      <header class="sec-head reveal">
+        <div class="kicker"><span>01</span>The overall ladder</div>
+        <h2>Weighted in <em>fire.</em></h2>
+        <p class="sec-lede">Every active model, ranked by a weighted blend of the disciplines it actually completed. Dragon carries triple weight; song, Halite II and website carry double; open source is the final tie-breaker. Missing trials are left out of that model's denominator — not scored as zero.</p>
+      </header>
+      <div id="ladderControls" class="controls-row"></div>
+      <div id="podium" class="podium"></div>
+      <div id="ladderList" class="ladder-list"></div>
+      <div id="ladderPending"></div>
+    </section>
+
+    <!-- 02 DRAGON -->
+    <section id="dragon" class="sec">
+      <header class="sec-head reveal">
+        <div class="kicker"><span>02</span>3D Dragon benchmark</div>
+        <h2>Plates from the <em>bestiary.</em></h2>
+        <p class="sec-lede">One prompt, one dragon, rendered in 3D. These are the plates that came back, ordered by judge score. Select a plate to read its dossier — dragon name, generation time, score, and the model's own account of what it made.</p>
+      </header>
+      <div id="dragonStage" class="dragon-stage"></div>
+      <div class="grid-head">
+        <span class="mono-kicker">The bestiary · all active plates</span>
+        <span class="mono-dim" id="dragonCount"></span>
+      </div>
+      <div id="dragonGrid" class="dragon-grid"></div>
+    </section>
+
+    <!-- 03 SONG -->
+    <section id="song" class="sec">
+      <header class="sec-head reveal">
+        <div class="kicker"><span>03</span>30s Song benchmark</div>
+        <h2>Thirty seconds, <em>scored.</em></h2>
+        <p class="sec-lede">Each model was asked for a thirty-second track. Press play on the console or pick a row from the playlist; the dock follows you while you browse the rest of the atlas.</p>
+      </header>
+      <div class="song-room" id="songRoom">
+        <div class="song-console" id="songConsole">
+          <div class="console-art" id="consoleArt">
+            <img id="consoleEmblem" alt="">
+          </div>
+          <div class="console-kicker" id="consoleKicker"></div>
+          <h3 class="console-title" id="consoleTitle"></h3>
+          <div class="console-model" id="consoleModel"></div>
+          <div class="console-score-row">
+            <div id="consoleRing"></div>
+            <div class="console-score-wrap"><b id="consoleScore"></b><small>/ 10</small></div>
+          </div>
+          <p class="console-summary" id="consoleSummary"></p>
+          <div class="console-progress">
+            <input type="range" id="consoleRange" min="0" max="100" value="0" step="0.1" aria-label="Song position">
+          </div>
+          <div class="console-times"><span id="consoleCur">0:00</span><span id="consoleDur">0:00</span></div>
+          <div class="player-controls">
+            <button type="button" class="pc-btn ghost" id="consolePrev" aria-label="Previous track">◀</button>
+            <button type="button" class="pc-btn main" id="consoleToggle" aria-label="Play or pause"></button>
+            <button type="button" class="pc-btn ghost" id="consoleNext" aria-label="Next track">▶</button>
+          </div>
+        </div>
+        <div class="playlist" id="playlist"></div>
+      </div>
+      <div id="songQueue" class="queue"></div>
+    </section>
+
+    <!-- 04 HALITE II -->
+    <section id="halite" class="sec">
+      <header class="sec-head reveal">
+        <div class="kicker"><span>04</span>Halite II tournament</div>
+        <h2>Fleets in the <em>dark.</em></h2>
+        <p class="sec-lede">A live TrueSkill ladder for the Halite II bots, with every recorded match replayable in the viewer below. Scrub turns, change speed, go fullscreen, or click a bot in the standings to filter the match list to its games.</p>
+      </header>
+      <div class="halite-theater" id="haliteTheater">
+        <div class="theater-main">
+          <div class="theater-top" id="theaterTop"></div>
+          <div id="haliteViewer" class="viewer-mount"></div>
+          <div class="theater-ctrl">
+            <button type="button" class="small-btn" id="replayPrev">◀ Prev</button>
+            <button type="button" class="small-btn" id="replayNext">Next ▶</button>
+            <button type="button" class="small-btn" id="replayRandom">✦ Random</button>
+            <span class="ctrl-note" id="replayPos"></span>
+          </div>
+        </div>
+        <aside class="theater-side">
+          <div class="side-head"><span>Match dossier</span><span id="matchCount" class="mono-dim"></span></div>
+          <div id="matchInfo" class="match-info"></div>
+          <div class="side-filters" id="matchFilters"></div>
+          <div class="match-list" id="matchList"></div>
+        </aside>
+      </div>
+      <div class="grid-head">
+        <span class="mono-kicker">TrueSkill standings · active bots</span>
+        <span class="mono-dim">Click a bot to filter its replays</span>
+      </div>
+      <div class="table-scroll"><table class="lb-table" id="haliteLb"></table></div>
+    </section>
+
+    <!-- 05 WEBSITE -->
+    <section id="website" class="sec">
+      <header class="sec-head reveal">
+        <div class="kicker"><span>05</span>Website Design benchmark</div>
+        <h2>Built, scored, <em>switched.</em></h2>
+        <p class="sec-lede">Every submitted design is a self-contained site. Open one from here and the benchmark switcher swaps the frame to that model's build; this page is itself an entry waiting in review.</p>
+      </header>
+      <div id="websiteCurrent"></div>
+      <div id="websiteReady"></div>
+      <div class="grid-head">
+        <span class="mono-kicker">Scored designs</span>
+        <span class="mono-dim" id="websiteCount"></span>
+      </div>
+      <div id="websiteGrid" class="web-grid"></div>
+      <div id="websiteQueue" class="queue"></div>
+    </section>
+
+    <!-- 06 ARCHIVE -->
+    <section id="archive" class="sec archive-sec">
+      <header class="sec-head reveal">
+        <div class="kicker"><span>06</span>Excluded archive</div>
+        <h2>Not covered, <em>not ranked.</em></h2>
+        <p class="sec-lede">Nine models are withheld from every leaderboard on this page. Their results are kept here as a record — visible, but outside the rankings and the overall score.</p>
+      </header>
+      <p class="archive-note reveal">Archived entries · excluded from all standings and the overall aggregate</p>
+      <div id="archiveGrid" class="archive-grid"></div>
+    </section>
+
+    <!-- METHOD -->
+    <section id="method" class="method">
+      <div class="method-copy reveal">
+        <div class="kicker"><span>§</span>Method &amp; measures</div>
+        <h2>How the ledger <em>adds up.</em></h2>
+        <p>The overall figure is a weighted mean over the disciplines a model has actually completed. Excluded models are removed before ranking; Halite II and Open Source are scored on the same 0–10 scale as the other trials.</p>
+      </div>
+      <div class="method-panels">
+        <div class="method-panel reveal">
+          <div class="panel-kicker">Overall weighting</div>
+          <div id="methodWeights"></div>
+          <p class="panel-note" id="methodWeightsNote"></p>
+        </div>
+        <div class="method-panel reveal">
+          <div class="panel-kicker">Open-source rubric</div>
+          <div id="methodRubric"></div>
+          <p class="panel-note" id="methodOpenNote"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="foot-brand">
+      <img id="footLogo" alt="DragonMaxing">
+    </div>
+    <div class="foot-text">
+      <p>DragonMaxing · Benchmark Field Atlas · Vol. I</p>
+      <p class="mono-dim">Five trials. Twenty-nine models. Built offline from local benchmark data.</p>
+    </div>
+    <div class="foot-credit mono-dim">Halite II replays · local assets</div>
+  </footer>
+
+  <div class="audio-dock" id="audioDock" aria-live="polite">
+    <button type="button" class="dock-btn" id="dockToggle" aria-label="Play or pause"></button>
+    <div class="dock-info">
+      <b id="dockTitle"></b>
+      <small id="dockModel"></small>
+    </div>
+    <input type="range" class="dock-range" id="dockRange" min="0" max="100" value="0" step="0.1" aria-label="Song position">
+    <span class="dock-time" id="dockTime">0:00 / 0:00</span>
+    <button type="button" class="dock-close" id="dockClose" aria-label="Hide player">×</button>
+  </div>
+  <audio id="audio" preload="metadata"></audio>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="dossier" id="dossier" aria-hidden="true" aria-label="Model dossier">
+    <div id="dossierInner"></div>
+  </aside>
+
+  <noscript><div class="noscript">DragonMaxing needs JavaScript enabled to draw the leaderboards and mount the Halite II viewer.</div></noscript>
+
+  <script src="../../../assets/benchmark-data.js"></script>
+  <script src="../../../assets/halite2/data.js"></script>
+  <script src="../../../assets/halite2/sprites.js"></script>
+  <script src="../../../assets/halite2/viewer.js"></script>
+  <script src="core.js"></script>
+  <script src="dragon.js"></script>
+  <script src="song.js"></script>
+  <script src="halite.js"></script>
+  <script src="web-archive.js"></script>
+  <script src="boot.js"></script>
+</body>
+</html>

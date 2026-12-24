@@ -57,31 +57,28 @@ def update_section_scores(text: str, start_marker: str, end_marker: str, score_m
     updated_ids = set()
 
     if mode == "array":
-        # Matches objects inside MODELS = [ ... ]
-        # Handles both quoted ("id": "...", "score": 9.2) and unquoted (id: "...", score: 9.2)
         pattern = re.compile(
-            r'((?:"id"|id)\s*:\s*"([^"]+)"[^{}]*?(?:"score"|score)\s*:\s*)(-?\d+(?:\.\d+)?)'
+            r'((?:"id"|id)\s*:\s*"([^"]+)"[^{}]*?(?:"score"|score)\s*:\s*)(null|-?\d+(?:\.\d+)?)([^{}]*?(?:"status"|status)\s*:\s*)"(unscored|scored)"'
         )
 
         def repl(m):
-            prefix, mid, old_val = m.group(1), m.group(2), m.group(3)
+            prefix, mid, old_val, mid_part, old_status = m.group(1), m.group(2), m.group(3), m.group(4), m.group(5)
             if mid in score_map:
                 updated_ids.add(mid)
-                return f"{prefix}{fmt_score(score_map[mid])}"
+                return f'{prefix}{fmt_score(score_map[mid])}{mid_part}"scored"'
             return m.group(0)
 
         new_section = pattern.sub(repl, section)
     elif mode == "object":
-        # Matches entries inside SONGS = { "id": { ... "score": 4 ... } } or WEBSITES = { ... }
         pattern = re.compile(
-            r'("([^"]+)"\s*:\s*\{[^{}]*?"score"\s*:\s*)(-?\d+(?:\.\d+)?)'
+            r'("([^"]+)"\s*:\s*\{[^{}]*?"score"\s*:\s*)(null|-?\d+(?:\.\d+)?)([^{}]*?"status"\s*:\s*)"(unscored|scored)"'
         )
 
         def repl(m):
-            prefix, mid, old_val = m.group(1), m.group(2), m.group(3)
+            prefix, mid, old_val, mid_part, old_status = m.group(1), m.group(2), m.group(3), m.group(4), m.group(5)
             if mid in score_map:
                 updated_ids.add(mid)
-                return f"{prefix}{fmt_score(score_map[mid])}"
+                return f'{prefix}{fmt_score(score_map[mid])}{mid_part}"scored"'
             return m.group(0)
 
         new_section = pattern.sub(repl, section)

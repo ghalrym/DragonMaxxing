@@ -1258,8 +1258,8 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
     return;
   }
 
-  const STORAGE_KEY = "dragonmaxing:tier-scorer:v4";
-  const LEGACY_STORAGE_KEYS = ["dragonmaxing:tier-scorer:v3", "dragonmaxing:tier-scorer:v2", "dragonmaxing:tier-scorer:v1"];
+  const STORAGE_KEY = "dragonmaxing:tier-scorer:v5";
+  const LEGACY_STORAGE_KEYS = ["dragonmaxing:tier-scorer:v4", "dragonmaxing:tier-scorer:v3", "dragonmaxing:tier-scorer:v2", "dragonmaxing:tier-scorer:v1"];
 
   const TIERS = [
     { score: 10, tag: "God Tier",   color: "#ff7f7f" },
@@ -1560,6 +1560,8 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
         def.dockCollapsed = !!parsed.dockCollapsed;
         if (parsed.boards && typeof parsed.boards === "object") {
           for (const cat of CATEGORIES) {
+            // Invalidate old song rankings when migrating from pre-v5 storage so the new open-ended songs start unranked
+            if (cat.sectionId === "song") continue;
             if (parsed.boards[cat.id]) def.boards[cat.id] = reconcileBoard(cat, parsed.boards[cat.id]);
           }
         }

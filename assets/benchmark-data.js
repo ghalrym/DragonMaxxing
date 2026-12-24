@@ -362,9 +362,9 @@
     "dragon": "Emberwing, the Volcanic Wyrm",
     "img": "assets/renders/deepseek_v4_1_flash_q3.jpg",
     "fit": "",
-    "score": null,
+    "score": 6.33,
     "time": "",
-    "status": "unscored",
+    "status": "scored",
     "date": "2026-12-23",
     "summary": "Obsidian-scaled volcanic dragon with veined crimson wings, molten-gold slit eye, swept ivory horns, and a blood eclipse rising behind it atop a cracked magma crag."
   },
@@ -401,214 +401,94 @@
 
   const SONGS = {
   "gpt-6.3-astra": {
-    "title": "Velvet Getaway",
-    "audio": "assets/songs-scamp/gpt_6_3_astra.mp3",
-    "duration": "0:25",
-    "score": 6,
-    "time": "1m 2s",
-    "status": "scored",
-    "date": "2026-12-18",
-    "summary": "Miniature jazz heist soundtrack with slinking muted trumpet, sparkling vibraphone, pizzicato strings, and a syncopated groove accelerating toward its escape."
-  },
-  "gpt-6.2-astra": {
-    "title": "Blue Hour",
-    "audio": "assets/songs-scamp/gpt_6_2_astra.mp3",
-    "duration": "0:24",
-    "score": 3,
-    "time": "37s",
-    "status": "scored",
-    "date": "2026-12-18",
-    "summary": "Muted trumpet bends into a late-night jazz melody while vibraphone answers in the gaps and bass and drums ease back for the final chord."
-  },
-  "gpt-6.2-sol": {
-    "title": "Lantern Over Black Water",
-    "audio": "assets/songs-scamp/gpt_6_2_sol.mp3",
-    "duration": "0:24",
-    "score": 8,
-    "time": "41s",
-    "status": "scored",
-    "date": "2026-12-18",
-    "summary": "D-minor chamber miniature where harp ripples and piano echoes carry a violin sliding into its high note before settling over the cello."
-  },
-  "gpt-6.1-terra": {
-    "title": "Dragon at Dawn",
-    "audio": "assets/songs-scamp/gpt_6_1_terra.mp3",
-    "duration": "0:26",
+    "title": "The Sky Opens",
+    "audio": "assets/songs-open/gpt_6_3_astra.mp3",
+    "duration": "0:30",
     "score": 7,
-    "time": "35s",
+    "time": "20m",
     "status": "scored",
-    "date": "2026-12-18",
-    "summary": "Sweeping miniature for violin, harp, cello, horns, and flute moving from a quiet question into a bright, soaring flight."
-  },
-  "gpt-6.1-sol": {
-    "title": "Emberflight",
-    "audio": "assets/songs-scamp/gpt_6_1_sol.mp3",
-    "duration": "0:22",
-    "score": 8,
-    "time": "1m 18s",
-    "status": "scored",
-    "date": "2026-12-18",
-    "summary": "Soaring violin miniature over cascading harp and swelling strings, ending in a luminous, slowing cadence."
-  },
-  "gpt-6-astra": {
-    "title": "Lanterns Above the Rain",
-    "audio": "assets/songs-scamp/gpt_6_astra.mp3",
-    "duration": "0:23",
-    "score": 4,
-    "time": "1m 28s",
-    "status": "scored",
-    "date": "2026-12-18",
-    "summary": "Rippling harp and silver flute give way to soaring violin before settling into a luminous E-major ending."
-  },
-  "gemini-4-hydrogen": {
-    "title": "Amber Refraction",
-    "audio": "assets/songs-scamp/gemini_4_hydrogen.mp3",
-    "duration": "0:28",
-    "score": 1,
-    "time": "3m 24s",
-    "status": "scored",
-    "date": "2026-12-18",
-    "summary": "Chamber electro-acoustic miniature for strings, harp, marimba, vibraphone, timpani, and microtonal bowed glass rising through a 3+3+2 build and octave violin glissando into a Dmaj9 Picardy cadence."
-  },
-  "gemini-helium": {
-    "title": "Kintsugi Dawn",
-    "audio": "assets/songs-scamp/gemini_helium.mp3",
-    "duration": "0:28",
-    "score": 6,
-    "time": "6m 24s",
-    "status": "scored",
-    "date": "2026-12-18",
-    "summary": "16-part chamber-orchestral miniature opening in fragile Dmaj9 piano, celesta, and microtonal cello mist before soaring through vibrato-laced violin into a chromatic-mediant sunrise climax."
-  },
-  "us.amazon.ergo-1.0": {
-    "title": "Glasswing",
-    "audio": "assets/songs-scamp/ergo_1_0.mp3",
-    "duration": "0:29",
-    "score": 4,
-    "time": "4m 5s",
-    "status": "scored",
-    "date": "2026-12-18",
-    "summary": "D-minor music-box miniature blossoming into a dancing violin-flute dialogue before dissolving into a glassy, ritarded cadence."
-  },
-  "kimi-k3": {
-    "title": "Ember and Tide",
-    "audio": "assets/songs-scamp/kimi_k3.mp3",
-    "duration": "0:20",
-    "score": 7.5,
-    "time": "2m 5s",
-    "status": "scored",
-    "date": "2026-12-18",
-    "summary": "Chamber miniature where a lone cello wakes in the dark, violin answers with a slow minor-tenth glissando, and flute, vibraphone, and marimba surge through a 60→88 BPM accelerando."
-  },
-  "kimi-k3.1-pro": {
-    "title": "Glasswing at Dusk",
-    "audio": "assets/songs-scamp/kimi_k3_1_pro.mp3",
-    "duration": "0:26",
-    "score": 3,
-    "time": "5m 5s",
-    "status": "scored",
-    "date": "2026-12-18",
-    "summary": "Cinematic violin miniature with glassy marimba and harp, microtonal inflections, a sweeping tempo arch, and a final octave glissando into dusk."
-  },
-  "gemini-4-neon": {
-    "title": "Lanterns Over Glass Water",
-    "audio": "assets/songs-scamp/gemini_4_neon.mp3",
-    "duration": "0:28",
-    "score": 7,
-    "time": "10m 57s",
-    "status": "scored",
-    "date": "2026-12-18",
-    "summary": "Chamber-cinematic D♭ Lydian nocturne where piano arpeggios, harp glissandi, and celesta frame solo cello and violin with pitch-envelope portamento and rubato into a bittersweet G♭m(maj7) turn."
-  },
-  "gemini-4-carbon": {
-    "title": "Prismatic Clockwork",
-    "audio": "assets/songs-scamp/gemini_4_carbon.mp3",
-    "duration": "0:27",
-    "score": 6,
-    "time": "11m 50s",
-    "status": "scored",
-    "date": "2026-12-18",
-    "summary": "Miniature symphonic poem for solo violin, cello, and 13-part chamber orchestra moving from microtonal overtones into a 3+3+2+2 Aksak Lydian clockwork duet and octave-glissando climax before dissolving into just-intonation resonance."
-  },
-  "muse-glimmer-1.5-30b-q4-k": {
-    "title": "Dragon's Ember",
-    "audio": "assets/songs-scamp/muse_glimmer_1_5_30b_q4_k.mp3",
-    "duration": "0:25",
-    "score": 1,
-    "time": "13m 10s",
-    "status": "scored",
-    "date": "2026-12-18",
-    "summary": "44-beat D-minor miniature for violin, flute, cello, and drums accelerating over a cello drone into an octave-glissando climax before fading in a ritardando coda."
-  },
-  "grok-4.7": {
-    "title": "Lanterns on Black Water",
-    "audio": "assets/songs-scamp/grok_4_7.mp3",
-    "duration": "0:27",
-    "score": 7,
-    "time": "2m 47s",
-    "status": "scored",
-    "date": "2026-12-18",
-    "summary": "Dorian miniature where celesta and harp open over a cello drone, a violin call rises through flute, horn, and choir, and a Picardy cadence settles on D major."
-  },
-  "claude-sonnet-5-5": {
-    "title": "Ember Tide",
-    "audio": "assets/songs-scamp/claude_sonnet_5_5.mp3",
-    "duration": "0:28",
-    "score": 3,
-    "time": "1m 43s",
-    "status": "scored",
-    "date": "2026-12-18",
-    "summary": "14-bar D-minor miniature building from shimmering piano and strings into a glissando-laced violin theme with drums, choir, and a 128→156→92 BPM tempo arc resolving on D major."
-  },
-  "claude-opus-5-5": {
-    "title": "Wyrmrise",
-    "audio": "assets/songs-scamp/claude_opus_5_5.mp3",
-    "duration": "0:26",
-    "score": 9.5,
-    "time": "7m 2s",
-    "status": "scored",
-    "date": "2026-12-18",
-    "summary": "D-minor dragon orchestral miniature moving from solo violin and driving cellos through accelerating brass, trombone/violin glissandi, and quarter-tone growls to a bright D-major finale."
-  },
-  "inkling-2-mini": {
-    "title": "Dragon's Breath (Failed)",
-    "audio": null,
-    "duration": "DNF",
-    "score": 0,
-    "time": "1h 7m",
-    "status": "scored",
-    "date": "2026-12-19",
-    "summary": "Looped for over an hour before emitting an untested script that crashed on Session.clock AttributeError and SCAMP NoFreeChannelError with no rendered audio."
-  },
-  "qwen4-35b-a3b": {
-    "title": "Ember",
-    "audio": "assets/songs-scamp/qwen4_35b_a3b.mp3",
-    "duration": "0:26",
-    "score": 5,
-    "time": "35m 12s",
-    "status": "scored",
-    "date": "2026-12-19",
-    "summary": "26-second orchestral tone poem for 7 instruments smoldering in low strings and harp before accelerating (72→116 BPM) through a rising arpeggio and violin glissando climax back into fading embers."
+    "date": "2026-12-23",
+    "summary": "A five-note bell motif erupts into a cinematic anthem of soaring horns, thunderous war drums, and a massed wordless choir (26 layers synthesized from scratch via Python + custom C++ DSP)."
   },
   "kimi-k3.2-flash": {
-    "title": "Lanterns in the Undertow",
-    "audio": "assets/songs-scamp/kimi_k3_2_flash.mp3",
-    "duration": "0:27",
-    "score": 8,
-    "time": "8m 25s",
+    "title": "Crown of Embers",
+    "audio": "assets/songs-open/kimi_k3_2_flash.mp3",
+    "duration": "0:30",
+    "score": 6,
+    "time": "10m",
     "status": "scored",
-    "date": "2026-12-21",
-    "summary": "D-Dorian chamber miniature where cascading harp and piano currents and a syncopated pizzicato pulse pull beneath a vibrato-inflected flute theme, rising through modal Lydian color to a timpani-driven climax before dissolving into open, bell-lit fifths."
+    "date": "2026-12-23",
+    "summary": "Hybrid orchestral-synth battle anthem rising from a lone French horn and choir through 16th-note strings and taikos into an E-minor supersaw/brass climax and E-major Picardy hit (pure Python NumPy/SciPy DSP)."
+  },
+  "kimi-k3.1-pro": {
+    "title": "Ironheart Ascendant",
+    "audio": "assets/songs-open/kimi_k3_1_pro.mp3",
+    "duration": "0:30",
+    "score": 7,
+    "time": "5m",
+    "status": "scored",
+    "date": "2026-12-23",
+    "summary": "Cinematic D-minor orchestral hybrid building from ominous horns and driving strings into a heroic brass theme, thunderous percussion, and a climactic final impact (pure Python NumPy/SciPy DSP)."
+  },
+  "gemini-4-hydrogen": {
+    "title": "Crown of Starfire",
+    "audio": "assets/songs-open/gemini_4_hydrogen.mp3",
+    "duration": "0:29",
+    "score": 9,
+    "time": "5m",
+    "status": "scored",
+    "date": "2026-12-23",
+    "summary": "Four-act hybrid-orchestral trailer anthem in D minor rising from a solo French horn, chimes, and distant taikos through spiccato strings into a brass-and-choir Picardy climax (pure Python NumPy/SciPy DSP)."
+  },
+  "grok-4.7": {
+    "title": "Skyfire Oath",
+    "audio": "assets/songs-open/grok_4_7.mp3",
+    "duration": "0:30",
+    "score": 4,
+    "time": "6m",
+    "status": "scored",
+    "date": "2026-12-23",
+    "summary": "D-minor cinematic hymn rising from a low drone and distant choir into brass, war drums, and a full heroic climax (pure Python NumPy/SciPy/SoundFile synthesis)."
+  },
+  "gemini-helium": {
+    "title": "Citadel of Embers",
+    "audio": "assets/songs-open/gemini_helium.mp3",
+    "duration": "0:30",
+    "score": 7,
+    "time": "7m",
+    "status": "scored",
+    "date": "2026-12-23",
+    "summary": "Hybrid orchestral trailer cue rendered across 20 stems via a custom C TinySoundFont + MuseScore General renderer layered with NumPy/SciPy braams, war taikos, and cathedral convolution reverb."
+  },
+  "gemini-4-neon": {
+    "title": "Crown of Embers",
+    "audio": "assets/songs-open/gemini_4_neon.mp3",
+    "duration": "0:30",
+    "score": 9,
+    "time": "9m",
+    "status": "scored",
+    "date": "2026-12-23",
+    "summary": "Four-act hybrid orchestral epic building from grand piano and solo cello in D minor through war drums and horns into an E-minor full-orchestra and SATB choir climax (Python NumPy/SciPy/Pedalboard)."
+  },
+  "gemini-4-carbon": {
+    "title": "Hyperion: The Last Starforge",
+    "audio": "assets/songs-open/gemini_4_carbon.mp3",
+    "duration": "0:30",
+    "score": 9,
+    "time": "17m",
+    "status": "scored",
+    "date": "2026-12-23",
+    "summary": "Four-act hybrid orchestral trailer anthem rising from cathedral piano and celli through war drums and a reverse-reverb drop into pipe organ, 16-voice choir, brass wall, and tam-tam decay (NumPy/Numba JIT/SciPy/Pedalboard)."
   },
   "Qwen4-Surgical-v0.4": {
     "title": "First Light",
-    "audio": "assets/songs-scamp/qwen4_surgical_v0_4.mp3",
+    "audio": "assets/songs-open/qwen4_surgical_v0_4.mp3",
     "duration": "0:27",
     "score": 10,
     "time": "12m 20s",
     "status": "scored",
     "date": "2026-12-21",
-    "summary": "Cinematic D-minor miniature where a singing piano melody and rolling accompaniment bloom with strings, cello, celesta sparkle, and timpani swells into a luminous climax before resolving calmly."
+    "summary": "Cinematic D-minor miniature where a singing piano melody and rolling accompaniment bloom with strings, cello, celesta sparkle, and timpani swells into a luminous climax before resolving calmly (carried over from SCAMP)."
   }
 };
   for (const k of Object.keys(SONGS)) {
@@ -777,6 +657,16 @@
           "status": "scored",
           "date": "2026-12-22",
           "summary": "A molten-forge aesthetic where every AI model is a specimen tempered in the dragon's crucible — charcoal-and-vermilion palette, a live rising-ember particle canvas, forged-metal cards with heat-ramp score rings, and mono-spaced readouts."
+      },
+      "deepseek-v4.1-flash-1214-q3": {
+          "title": "The Cinder Codex",
+          "url": "runs/website/deepseek-v4.1-flash-1214-q3/index.html",
+          "preview": "assets/websites/deepseek_v4_1_flash_q3.jpg",
+          "score": 1.5,
+          "time": "4h 15m",
+          "status": "scored",
+          "date": "2026-12-23",
+          "summary": "A dark charcoal-and-vermilion editorial field atlas with an ember-particle hero plate, numbered section tabs, slide-out model dossiers, a persistent 30s song dock, and an integrated Halite II replay theater."
       }
   };
   for (const k of Object.keys(WEBSITES)) {
