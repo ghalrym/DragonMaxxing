@@ -1,0 +1,35 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Pressroom Sign In — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="auth-card" style="max-width:440px; margin-top:3.5rem;">
+    <span class="badge badge-premium">Restricted Pressroom Gate</span>
+    <h1 style="font-family:var(--font-display); font-size:1.75rem; margin:0.65rem 0 0.4rem;">
+      Administrator Sign In
+    </h1>
+    <p style="font-size:0.88rem; color:var(--ink-secondary); margin:0 0 1.25rem;">
+      Enter the sole Pressroom Administrator credentials configured via <code>create-admin</code>.
+    </p>
+
+    {% if error %}
+      <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="/admin/login">
+      <div class="form-group">
+        <label for="username">Admin Username</label>
+        <input id="username" name="username" type="text" required autofocus class="form-control" placeholder="admin" />
+      </div>
+      <div class="form-group">
+        <label for="password">Admin Password</label>
+        <input id="password" name="password" type="password" required class="form-control" placeholder="••••••••" />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; padding:0.7rem;">
+        Enter Pressroom Control Desk →
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

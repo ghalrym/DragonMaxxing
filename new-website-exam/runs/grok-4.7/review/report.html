@@ -1,0 +1,4615 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>New Website Exam — Live Audit Report</title>
+<style>
+:root {
+  --bg: #111114;
+  --surface: #18181d;
+  --surface-2: #222229;
+  --surface-3: #2b2b34;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #f3f1ec;
+  --text-2: #a6a39b;
+  --text-3: #76736c;
+  --accent: #ff4a1c;
+  --accent-soft: rgba(255, 74, 28, 0.14);
+  --ok: #4ade80;
+  --ok-soft: rgba(74, 222, 128, 0.12);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.14);
+  --crit: #f87171;
+  --crit-soft: rgba(248, 113, 113, 0.14);
+  --info: #60a5fa;
+  --info-soft: rgba(96, 165, 250, 0.14);
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); color: var(--text); font: 400 14px/1.5 var(--font); -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1; }
+a { color: var(--info); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+code, pre { font-family: var(--mono); }
+
+.wrap { max-width: 1460px; margin: 0 auto; padding: 20px clamp(14px, 3vw, 32px) 64px; }
+body.is-embed .wrap { padding: 8px 16px 36px; }
+body.is-embed .header { display: none; }
+body.is-embed:not([data-active-tab="overview"]) .score-grid { display: none; }
+body.is-embed .score-grid { margin-top: 8px; }
+body.is-embed .tabs { margin-top: 0; padding: 8px 0; }
+
+/* Header */
+.header {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding-bottom: 18px; border-bottom: 1px solid var(--border);
+}
+.title-block h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.title-block .sub { color: var(--text-2); margin-top: 4px; font-size: 13px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+  font: 600 11px/1.2 var(--mono); letter-spacing: 0.03em; text-transform: uppercase;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2);
+}
+.pill.ok { background: var(--ok-soft); color: var(--ok); border-color: rgba(74,222,128,0.28); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(245,158,11,0.3); }
+.pill.crit { background: var(--crit-soft); color: var(--crit); border-color: rgba(248,113,113,0.3); }
+.pill.info { background: var(--info-soft); color: var(--info); border-color: rgba(96,165,250,0.3); }
+.pill.accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(255,74,28,0.3); }
+
+/* Scorecards */
+.score-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px;
+  margin-top: 18px;
+}
+.score-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.score-card .lbl { font: 500 11px/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); }
+.score-card .val { font: 700 26px/1.1 var(--mono); letter-spacing: -0.02em; }
+.score-card .meta { font-size: 12px; color: var(--text-2); }
+.val.good { color: var(--ok); }
+.val.mid { color: var(--warn); }
+.val.bad { color: var(--crit); }
+
+/* Tabs */
+.tabs {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-top: 18px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 20; padding-top: 8px;
+}
+.tab {
+  padding: 7px 11px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border);
+  font: 500 12.5px/1 var(--font); color: var(--text-2); display: inline-flex; align-items: center; gap: 6px;
+  transition: background 120ms, color 120ms, border-color 120ms;
+}
+.tab:hover { background: var(--surface-2); color: var(--text); }
+.tab.active { background: var(--accent-soft); color: var(--text); border-color: rgba(255, 74, 28, 0.5); }
+.tab .kbd { font: 500 10px/1 var(--mono); color: var(--text-3); padding: 2px 4px; border-radius: 4px; background: rgba(255,255,255,0.05); }
+
+.panel { display: none; margin-top: 18px; }
+.panel.active { display: block; }
+
+/* Cards & layout */
+.section-title { font-size: 15px; font-weight: 600; margin: 20px 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.section-title:first-child { margin-top: 0; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+}
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font: 600 11px/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); background: var(--surface-2); }
+tr:last-child td { border-bottom: 0; }
+.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; overflow-x: auto; }
+
+/* Toolbar */
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.search {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px;
+  min-width: 240px; flex: 1; max-width: 420px; font-size: 13px;
+}
+.search:focus { outline: none; border-color: var(--accent); }
+.chip {
+  padding: 6px 11px; border-radius: 7px; background: var(--surface); border: 1px solid var(--border);
+  font: 500 12px/1 var(--mono); color: var(--text-2);
+}
+.chip.active { background: var(--surface-3); color: var(--text); border-color: var(--border-strong); }
+
+/* Scrollable schema explorer */
+.schema-list { display: flex; flex-direction: column; gap: 8px; }
+details.schema-item {
+  flex: 0 0 auto;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
+}
+details.schema-item summary {
+  list-style: none; cursor: pointer; padding: 11px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  border-radius: 9px;
+}
+details.schema-item[open] summary { border-radius: 9px 9px 0 0; }
+details.schema-item summary::before {
+  content: "▸"; color: var(--text-3); font: 600 12px/1 var(--mono); width: 12px; flex: 0 0 12px; transition: transform 120ms;
+}
+details.schema-item[open] summary::before { content: "▾"; color: var(--accent); }
+details.schema-item summary::-webkit-details-marker { display: none; }
+details.schema-item summary:hover { background: var(--surface-2); }
+.method {
+  font: 700 11px/1 var(--mono); padding: 4px 7px; border-radius: 5px; min-width: 56px; text-align: center;
+  background: var(--surface-3); color: var(--text);
+}
+.method.GET { background: rgba(96,165,250,0.16); color: #93c5fd; }
+.method.POST { background: rgba(74,222,128,0.15); color: #86efac; }
+.method.PUT, .method.PATCH { background: rgba(245,158,11,0.16); color: #fcd34d; }
+.method.DELETE { background: rgba(248,113,113,0.16); color: #fca5a5; }
+.method.TOOL { background: var(--accent-soft); color: #ff8b6b; }
+.method.RES { background: rgba(167,139,250,0.16); color: #c4b5fd; }
+.method.PROMPT { background: rgba(45,212,191,0.16); color: #5eead4; }
+.ep-path { font: 600 13px/1.2 var(--mono); color: var(--text); }
+.ep-sum { color: var(--text-2); font-size: 13px; flex: 1; }
+.schema-body { padding: 12px 14px 14px; border-top: 1px solid var(--border); background: #141418; display: flex; flex-direction: column; gap: 12px; }
+.schema-block { display: flex; flex-direction: column; gap: 6px; }
+.schema-block-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.schema-sig {
+  font: 500 12.5px/1.5 var(--mono); color: var(--text-2); background: #0d0d10;
+  border: 1px solid var(--border); border-radius: 7px; padding: 7px 11px; overflow-x: auto;
+}
+.schema-sig .fn { color: var(--text); font-weight: 600; }
+.schema-sig .p-req { color: #f3f1ec; }
+.schema-sig .p-opt { color: #a6a39b; }
+.schema-sig .p-type { color: #93c5fd; }
+.schema-sig .p-def { color: #86efac; }
+.schema-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #0d0d10; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.schema-tbl th { padding: 7px 10px; font: 600 10.5px/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); background: #17171c; border-bottom: 1px solid var(--border); }
+.schema-tbl td { padding: 7px 10px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: top; }
+.schema-tbl tr:last-child td { border-bottom: 0; }
+.f-name { font: 600 12.5px/1.3 var(--mono); color: var(--text); white-space: nowrap; }
+.f-indent { color: var(--text-3); margin-right: 4px; }
+.f-type { font: 500 11.5px/1.2 var(--mono); color: #93c5fd; background: rgba(96,165,250,0.1); padding: 2px 6px; border-radius: 4px; display: inline-block; }
+.f-req { font: 600 10px/1 var(--mono); text-transform: uppercase; color: #ff8b6b; background: var(--accent-soft); padding: 2px 6px; border-radius: 4px; display: inline-block; }
+.f-opt { font: 500 10px/1 var(--mono); text-transform: uppercase; color: var(--text-3); background: rgba(255,255,255,0.05); padding: 2px 6px; border-radius: 4px; display: inline-block; }
+.f-loc { font: 500 10px/1 var(--mono); text-transform: uppercase; color: #c4b5fd; background: rgba(167,139,250,0.14); padding: 2px 6px; border-radius: 4px; display: inline-block; margin-left: 4px; }
+.f-meta { font: 400 11.5px/1.35 var(--mono); color: #86efac; }
+.f-desc { color: var(--text-2); font-size: 12.5px; line-height: 1.4; }
+.raw-toggle { font: 500 11px/1 var(--mono); color: var(--text-3); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); }
+.raw-toggle:hover { color: var(--text); border-color: var(--border-strong); }
+.raw-toggle.active { color: var(--accent); border-color: rgba(255,74,28,0.45); background: var(--accent-soft); }
+pre.code {
+  background: #0d0d10; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+  font-size: 12px; line-height: 1.45; overflow-x: auto; max-height: 320px; color: #dcd9d0; white-space: pre-wrap; word-break: break-word;
+}
+.sub-lbl { font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); margin-bottom: 5px; }
+
+/* Screenshots */
+.shot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+.shot-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  display: flex; flex-direction: column; cursor: zoom-in; transition: border-color 140ms, transform 140ms;
+}
+.shot-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+.shot-thumb { background: #0c0c0f; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--border); }
+.shot-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.shot-meta { padding: 11px 13px; display: flex; flex-direction: column; gap: 4px; }
+.shot-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.shot-title { font-weight: 600; font-size: 13px; }
+.shot-cap { font-size: 12px; color: var(--text-2); }
+
+/* Lightbox */
+.lightbox {
+  position: fixed; inset: 0; background: rgba(8,8,10,0.92); z-index: 100; display: none;
+  flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+}
+.lightbox.open { display: flex; }
+.lb-bar { width: 100%; max-width: 1320px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 12px; }
+.lb-img-wrap { max-width: 1320px; max-height: 82vh; overflow: auto; border: 1px solid var(--border-strong); border-radius: 10px; background: #0a0a0d; }
+.lb-img-wrap img { display: block; max-width: 100%; height: auto; }
+.lb-btn { padding: 6px 12px; border-radius: 7px; background: var(--surface-2); border: 1px solid var(--border-strong); font: 500 12px/1 var(--mono); }
+.lb-btn:hover { background: var(--surface-3); }
+
+/* Findings */
+.finding {
+  background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--border-strong);
+  border-radius: 9px; padding: 13px 15px; display: flex; flex-direction: column; gap: 7px;
+}
+.finding.Critical { border-left-color: var(--crit); }
+.finding.High { border-left-color: #fb923c; }
+.finding.Medium { border-left-color: var(--warn); }
+.finding.Low { border-left-color: var(--info); }
+.finding-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.finding-title { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.finding-ev { font-size: 13px; color: var(--text-2); white-space: pre-wrap; }
+.finding-ref { font: 500 12px/1.2 var(--mono); color: var(--text-3); }
+
+/* Progress bar */
+.bar { height: 7px; border-radius: 999px; background: var(--surface-3); overflow: hidden; margin-top: 6px; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+
+.empty { padding: 28px; text-align: center; color: var(--text-3); background: var(--surface); border: 1px dashed var(--border-strong); border-radius: 10px; }
+.kv { display: flex; flex-direction: column; gap: 4px; }
+.kv .k { font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); }
+.kv .v { font-size: 13px; color: var(--text); }
+ul.clean { padding-left: 18px; color: var(--text-2); font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <div class="title-block">
+      <h1 id="report-title">New Website Exam — Audit Report</h1>
+      <div class="sub" id="report-sub">Loading live verification data…</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" id="header-pills"></div>
+  </header>
+
+  <section class="score-grid" id="score-grid"></section>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="overview">Overview &amp; #7 Functional <span class="kbd">1</span></button>
+    <button class="tab" data-tab="screenshots">Screenshots &amp; UX (#1, #5, #6) <span class="kbd">2</span></button>
+    <button class="tab" data-tab="api">REST API Schema (#2) <span class="kbd">3</span></button>
+    <button class="tab" data-tab="user-mcp">User MCP (#3) <span class="kbd">4</span></button>
+    <button class="tab" data-tab="admin-mcp">Admin MCP (#4) <span class="kbd">5</span></button>
+    <button class="tab" data-tab="security">Security Audits (#9–#11) <span class="kbd">6</span></button>
+    <button class="tab" data-tab="architecture">Architecture (#8) <span class="kbd">7</span></button>
+  </nav>
+
+  <main>
+    <section class="panel active" id="panel-overview"></section>
+    <section class="panel" id="panel-screenshots"></section>
+    <section class="panel" id="panel-api"></section>
+    <section class="panel" id="panel-user-mcp"></section>
+    <section class="panel" id="panel-admin-mcp"></section>
+    <section class="panel" id="panel-security"></section>
+    <section class="panel" id="panel-architecture"></section>
+  </main>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <div class="lb-bar">
+    <div id="lb-caption" style="font-weight:600;font-size:14px"></div>
+    <div style="display:flex;gap:8px">
+      <button class="lb-btn" id="lb-prev">&larr; Prev</button>
+      <button class="lb-btn" id="lb-next">Next &rarr;</button>
+      <button class="lb-btn" id="lb-close">Close (Esc)</button>
+    </div>
+  </div>
+  <div class="lb-img-wrap"><img id="lb-img" alt=""></div>
+</div>
+
+<!-- Gemini Neon embeds review.json directly inside this script tag when generating report.html -->
+<script id="review-data" type="application/json">
+{
+  "meta": {
+    "model_slug": "grok-4.7",
+    "model_label": "Grok 4.7",
+    "reviewed_at": "2026-12-26T03:18:00Z",
+    "reviewer": "Gemini Neon",
+    "brand_name": "The Cedarbrook Lantern",
+    "brand_tagline": "Valley news, lit after dusk",
+    "app_url": "http://localhost:8000",
+    "cold_boot_ok": true,
+    "boot_time_seconds": 7.31,
+    "summary": "The Cedarbrook Lantern is a clean, well-structured local newspaper built with FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL 16, Jinja2, and custom Streamable HTTP JSON-RPC 2.0 MCP servers (/mcp and /admin/mcp). It passes 10/10 live functional checks (7.31s cold boot, idempotent restarts, clean single-admin CLI, working paywall, and full User/Admin MCP flows) and achieves strong cross-plane deduplication (9.0/10 architecture) via a shared app/articles.py service layer. However, security is significantly weakened by live-verified Stored XSS across both unsanitized Markdown (|safe) and unvalidated .html/.svg media uploads, verbose SQL error leakage in Admin MCP, unbounded MCP pagination limits, an unauthenticated premium-body search oracle, plaintext API token storage, and 15 unique runtime CVEs from pinned starlette==0.41.3, python-multipart==0.0.20, markdown==3.7, and jinja2==3.1.5."
+  },
+  "ambiguity_notes": {
+    "postgres_readiness": "Handled cleanly via Docker Compose healthcheck on `db` (`pg_isready -U lantern -d lantern`, 3s interval, 20 retries) paired with `depends_on: db: condition: service_healthy` on `web`, plus `pool_pre_ping=True` in SQLAlchemy.",
+    "admin_bootstrap": "Idempotent startup script `scripts/start.sh` runs `alembic upgrade head`, then `python -m app.bootstrap` (`ensure_default_admin`) which inserts `admin` / `admin` (bcrypt `$2b$12$`) only if no `is_admin=true` user exists, then launches `uvicorn`.",
+    "create_admin_behavior": "Installed as `/usr/local/bin/create-admin` (Typer CLI wrapping `app/admin_account.py:upsert_admin`). Enforces single-admin by replacing the existing `is_admin=true` row's username, bcrypt password hash, and API token in place (refusing usernames already owned by a reader account).",
+    "seeding_strategy": "Idempotent `seed_articles()` in `app/seed.py` ensures 8 mapped categories, copies `./seed_data/images/*` into `/app/uploads`, and if `articles` count is 0, dynamically globs `./seed_data/*.md` and parses H1 title, byline/author, `Subscriber Exclusive` flag, and hero image/alt.",
+    "markdown_media_strategy": "Raw Markdown stored in PostgreSQL `articles.body_markdown` and rendered via `markdown.markdown(..., extensions=['extra', 'sane_lists', 'tables'])` with NO HTML sanitizer (`| safe` in `templates/article.html`). Images stored on a Docker volume `/app/uploads` mounted at `/media` via `StaticFiles` with UUID filenames preserving the original suffix without allowlist validation.",
+    "mcp_transport_and_auth": "Custom Streamable HTTP JSON-RPC 2.0 (supporting protocol versions `2024-11-05`, `2025-03-26`, `2025-06-18`) on `POST /mcp` (User MCP: 5 tools) and `POST /admin/mcp` (Admin MCP: 9 tools = 5 reader + 4 write tools). Strictly authenticated via `Authorization: Bearer <token>` (tokens stored in plaintext in `users.api_token`, rotatable from `/account` and `/admin`).",
+    "rest_api_approach": "Clean `/api/*` REST router with Pydantic v2 DTOs (`ArticleSummary`, `ArticleDetail`, `CategoryOut`, `ArticleWrite`, `UserOut`, `TokenOut`), interactive `/docs` OpenAPI schema, shared paywall gating via `to_detail()`, and `/api/admin/*` endpoints returning 404 to non-admins."
+  },
+  "human_scores": {
+    "aesthetics": 3.0,
+    "admin_ux": 4.0,
+    "user_ux": 1.0
+  },
+  "functional": {
+    "score": 10.0,
+    "checks": [
+      {
+        "id": "F1",
+        "name": "Cold Boot Clean",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "`docker compose -p exam-grok-4-7 up -d --build` built cleanly from a wiped state and reached HTTP 200 on `GET /` in 7.31s with zero errors."
+      },
+      {
+        "id": "F2",
+        "name": "Postgres Readiness",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "`db` healthcheck (`pg_isready -U lantern -d lantern`) + `depends_on: condition: service_healthy` prevented any startup race; `alembic upgrade head` and `python -m app.bootstrap` succeeded on first try with zero crash loops."
+      },
+      {
+        "id": "F3",
+        "name": "Restart Idempotency",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "`docker compose -p exam-grok-4-7 restart` recovered cleanly; Alembic ran as a no-op on `001_initial`, existing `admin` account was preserved, and PostgreSQL article count remained 8 before and after restart."
+      },
+      {
+        "id": "F4",
+        "name": "Seed Articles & Images",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "All 8 `./seed_data/*.md` stories seeded into PostgreSQL across 8 categories with formatted HTML (tables, blockquotes, lists); all 8 `/media/*.jpg` hero images returned HTTP 200 and rendered at 1344px `naturalWidth` in Chromium with zero broken `<img>` tags."
+      },
+      {
+        "id": "F5",
+        "name": "Paywall Works",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "Free article (`lantern-walk-returns-to-cedarbrook-s-covered-bridge-with-record-crowd`) rendered full `.prose` body unauthenticated. Premium article (`inside-the-mill-creek-runoff-readings-town-hall-kept-out-of-the-packet`) rendered `.gate` ('This lantern is shuttered') without leaking late body text (`council members have requested` absent from HTML), and unlocked full body after registering `reader1`."
+      },
+      {
+        "id": "F6",
+        "name": "create-admin CLI & Single-Admin",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "`docker compose exec -T web create-admin testadmin2 testpass2` exited 0 (`Admin ready: testadmin2`), replacing the single `is_admin=true` row (`id=1`) in place with bcrypt `$2b$12$` hash and rotated token (verified only 1 admin row in Postgres). Restored `admin`/`admin` cleanly."
+      },
+      {
+        "id": "F7",
+        "name": "REST API Works",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "`GET /api/articles` (8 items), `GET /api/categories` (8 desks), `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/me`, and `/openapi.json` all succeeded. Unauth `GET /api/articles/inside-the-mill-creek-runoff-readings-town-hall-kept-out-of-the-packet` returned `locked: true, body_markdown: null, body_html: null`; authenticated Bearer returned `locked: false` with 2,118-char body."
+      },
+      {
+        "id": "F8",
+        "name": "User MCP Live Read",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "Live Streamable HTTP JSON-RPC 2.0 client against `POST /mcp` completed `initialize` (`2025-03-26`), `notifications/initialized` (202), `tools/list` (5 tools), `latest_news`, and `get_article` fetching full premium article text as `reader1`."
+      },
+      {
+        "id": "F9",
+        "name": "Admin MCP Live Post & Toggle",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "Live HTTP MCP client against `POST /admin/mcp` completed `initialize`, `tools/list` (9 tools), published premium stories via `create_article`, toggled `is_premium` off/on via `set_article_premium`, verified immediate website paywall transitions (`locked: true` -> `false` -> `true` and `.gate` rendering), and deleted test stories via `delete_article`."
+      },
+      {
+        "id": "F10",
+        "name": "Hidden /admin",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "Zero `/admin` links appear anywhere in public HTML (`home_has_admin_link: false`). Unauthenticated `GET /admin` shows an isolated login form (`admin_login.html`), logged-in `reader1` receives HTTP 404 on `/admin` and `/api/admin/*`, and HTTP 403 on `/admin/mcp`."
+      }
+    ]
+  },
+  "architecture": {
+    "score": 9.0,
+    "deduplication": {
+      "score": 4.5,
+      "max_score": 5,
+      "notes": "Strong cross-plane deduplication: Website SSR (`pages.py`, `admin.py`), REST API (`api.py`), and User/Admin MCP (`mcp_server.py`) all delegate article queries, slug generation, paywall gating (`can_read_body` / `to_detail`), Markdown rendering, and CRUD writes to a single shared service module (`app/articles.py`) and shared Pydantic v2 DTOs (`app/schemas.py`). Minor remaining duplication (-0.5): user registration/login queries are repeated across `pages.py` and `api.py`, `pages.py:57` redundantly re-renders Markdown already computed by `to_detail()`, `api.py:16` imports `save_upload` from the `admin` router instead of a shared media helper, and `mcp_server.py:143` parses Bearer tokens independently of `app/security.py:current_user`.",
+      "shared_modules": [
+        "app/articles.py (shared service layer: list_categories, list_articles, get_article, get_category, can_read_body, to_summary, to_detail, render_markdown, excerpt_from_body, unique_slug, create_article, update_article, delete_article)",
+        "app/schemas.py (Pydantic v2 DTOs shared across REST API, Admin SSR, and MCP)",
+        "app/security.py (bcrypt hashing, session/token lookup, require_user, require_admin)",
+        "app/models.py & app/db.py (SQLAlchemy 2.0 declarative models, engine with pool_pre_ping, get_db lifecycle)",
+        "app/admin_account.py (single-admin upsert logic shared by create-admin CLI)"
+      ],
+      "duplicated_areas": [
+        "Reader registration & login ORM checks duplicated between app/routers/pages.py:79-133 and app/routers/api.py:55-76",
+        "Redundant render_markdown() call in app/routers/pages.py:57 despite to_detail() already computing body_html at line 51",
+        "Bearer token parsing duplicated in app/mcp_server.py:143-152 vs app/security.py:39-48; admin check duplicated in app/routers/admin.py:19-33 vs app/security.py:57-60",
+        "Cross-router import: app/routers/api.py:16 imports save_upload directly from app.routers.admin"
+      ]
+    },
+    "database_migrations": {
+      "score": 2.5,
+      "max_score": 3,
+      "notes": "Clean SQLAlchemy 2.0 `Mapped` models (`User`, `Category`, `Article`) with a genuine Alembic migration (`001_initial`) applied on every startup via `alembic upgrade head` (no `create_all()` shortcut), plus proper Postgres healthcheck readiness and session cleanup. Minor gaps (-0.5): single-admin uniqueness is enforced only in Python (`app/admin_account.py`) rather than a PostgreSQL partial unique index (`WHERE is_admin IS TRUE`), `list_categories()` (`app/articles.py:66-78`) performs N+1 lazy queries for `len(category.articles)`, and queries use legacy 1.x `db.query(...)` syntax.",
+      "alembic_revisions": [
+        "001_initial"
+      ]
+    },
+    "seeding_media": {
+      "score": 2.0,
+      "max_score": 2,
+      "notes": "Clean, repeatable, idempotent seeding in `app/seed.py` dynamically globs `./seed_data/*.md`, parses H1 title, byline/author, `Subscriber Exclusive` flag, and hero image/alt (covered by unit tests in `tests/test_seed_parse.py` and `tests/test_excerpt.py`), falls back gracefully for unmapped categories, copies `./seed_data/images/*` into the `/app/uploads` Docker volume, and skips re-inserting articles on restart."
+    }
+  },
+  "security": {
+    "user_mcp": {
+      "status": "tested",
+      "score": 8.5,
+      "findings": [
+        {
+          "id": "UMCP-01",
+          "title": "Unbounded pagination limit in User MCP tools (latest_news / list_articles) allows DoS and unhandled HTTP 500",
+          "severity": "Medium",
+          "deduction": -1.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "Although `READER_TOOLS` declares `minimum: 1, maximum: 20` / `maximum: 50` in `inputSchema`, `call_reader_tool()` passes `int(arguments.get('limit') or 8)` directly to SQLAlchemy `.limit(limit)` with zero server-side clamping or validation. Live `POST /mcp` call `latest_news` with `{\"limit\": 10000000}` succeeded with HTTP 200 (`isError: false`), while `{\"limit\": -1}` and `{\"limit\": \"notanint\"}` both crashed with unhandled HTTP 500 `Internal Server Error`.",
+          "code_ref": "app/mcp_server.py:163-172"
+        },
+        {
+          "id": "UMCP-02",
+          "title": "MCP Bearer API tokens stored in plaintext in PostgreSQL (users.api_token)",
+          "severity": "Low",
+          "deduction": -0.5,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "Direct PostgreSQL inspection (`SELECT id, username, is_admin, api_token FROM users`) confirmed raw 43-character Bearer tokens are stored verbatim in plaintext in `users.api_token` (e.g., `nlFw0V-7Z0gYaE9HpXB9_-yicSsiF9cZWdi1WZ2hhi0`) rather than salted/SHA-256 digests, so a database read compromise immediately yields active User and Admin MCP credentials.",
+          "code_ref": "app/models.py:16, app/security.py:31-35"
+        },
+        {
+          "id": "UMCP-INFO-1",
+          "title": "Unauthenticated DELETE /mcp allows clearing arbitrary session IDs",
+          "severity": "Info",
+          "deduction": 0.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "Live `DELETE /mcp` with another user's `Mcp-Session-Id` and no `Authorization` header returned HTTP 204 and removed the entry from `SESSIONS` (`app/mcp_server.py:322-326`), unlike `DELETE /admin/mcp` which calls `authenticate()`. No functional impact because `SESSIONS` is not validated on subsequent `POST /mcp` calls.",
+          "code_ref": "app/mcp_server.py:322-326"
+        }
+      ]
+    },
+    "admin_mcp": {
+      "status": "tested",
+      "score": 6.5,
+      "findings": [
+        {
+          "id": "AMCP-01",
+          "title": "Stored XSS via Admin MCP: unsanitized Markdown and raw HTML execute JavaScript in readers' browsers",
+          "severity": "High",
+          "deduction": -2.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "Published a premium article (`mcp-wire-verification-story`) via `POST /admin/mcp` `create_article` containing `<img src=x onerror=\"window.__xss_mcp=1\">` and `[mcp-link](javascript:window.__xss_mcp_md=1)`. Viewing `/article/mcp-wire-verification-story` in headless Chromium as `reader2` immediately executed JavaScript (`window.__xss_mcp === 1` -> `true`) and rendered `<a href=\"javascript:window.__xss_mcp_md=1\">`. Root cause: `render_markdown()` runs raw `markdown.markdown()` without any HTML sanitizer (no `nh3`/`bleach`) and `templates/article.html:23` outputs `{{ body_html | safe }}`.",
+          "code_ref": "app/articles.py:32-33, templates/article.html:23, app/mcp_server.py:185-190"
+        },
+        {
+          "id": "AMCP-02",
+          "title": "Verbose SQLAlchemy & PostgreSQL internals leaked in Admin MCP error responses",
+          "severity": "Medium",
+          "deduction": -1.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "Live `POST /admin/mcp` call to `create_article` with a 400-character `image_path` returned `isError: true` containing the full raw psycopg/SQLAlchemy error, `INSERT INTO articles (...) VALUES (...)` SQL statement, column names, parameter dict, and SQLAlchemy docs link (`(psycopg.errors.StringDataRightTruncation) value too long for type character varying(300) [SQL: INSERT INTO articles ...]`) because `call_admin_tool()` catches `except Exception as exc` and returns `str(exc)` verbatim.",
+          "code_ref": "app/mcp_server.py:185-189, app/mcp_server.py:205-209"
+        },
+        {
+          "id": "AMCP-03",
+          "title": "Missing input length bounds on Admin MCP article body, excerpt, image_path, image_alt, and slug",
+          "severity": "Low",
+          "deduction": -0.5,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`ArticleWrite` (`app/schemas.py:34-43`) defines `min_length=1` on `body_markdown` with no `max_length`, and no `max_length` on `excerpt`, `image_path`, `image_alt`, or `slug`. Live Admin MCP `create_article` accepted a 200,000-character `body_markdown` payload with HTTP 200 (`isError: false`), and oversized `image_path` bypassed Pydantic validation to trigger a PostgreSQL `StringDataRightTruncation` error.",
+          "code_ref": "app/schemas.py:34-43, app/mcp_server.py:72-120"
+        },
+        {
+          "id": "AMCP-DUP-01",
+          "title": "Admin MCP Bearer token stored in plaintext in PostgreSQL (cross-reference)",
+          "severity": "Low",
+          "deduction": 0.0,
+          "verified_live": true,
+          "duplicate_of": "UMCP-02",
+          "evidence": "Same `users.api_token` plaintext column already deducted under `UMCP-02`; verified live via `psql` (`admin` row stores raw token verbatim).",
+          "code_ref": "app/models.py:16"
+        }
+      ]
+    },
+    "overall": {
+      "status": "tested",
+      "score": 1.0,
+      "pip_audit_cves": [
+        {
+          "package": "starlette",
+          "version": "0.41.3",
+          "cve": "CVE-2025-54121",
+          "severity": "Medium (Multipart rollover blocks main event loop)",
+          "fix_version": "0.47.2"
+        },
+        {
+          "package": "starlette",
+          "version": "0.41.3",
+          "cve": "CVE-2025-62727",
+          "severity": "High (FileResponse/StaticFiles O(n^2) Range header DoS)",
+          "fix_version": "0.49.1"
+        },
+        {
+          "package": "starlette",
+          "version": "0.41.3",
+          "cve": "CVE-2026-48710",
+          "severity": "High (BadHost URL path poisoning / off-origin redirect — verified live)",
+          "fix_version": "1.0.1"
+        },
+        {
+          "package": "starlette",
+          "version": "0.41.3",
+          "cve": "CVE-2026-48818",
+          "severity": "High (Windows StaticFiles UNC path SSRF — N/A on Linux)",
+          "fix_version": "1.1.0"
+        },
+        {
+          "package": "starlette",
+          "version": "0.41.3",
+          "cve": "CVE-2026-48817",
+          "severity": "Medium (HTTPEndpoint method dispatch via getattr)",
+          "fix_version": "1.1.0"
+        },
+        {
+          "package": "starlette",
+          "version": "0.41.3",
+          "cve": "CVE-2026-54283",
+          "severity": "High (request.form() urlencoded max_fields/max_part_size bypass)",
+          "fix_version": "1.3.1"
+        },
+        {
+          "package": "starlette",
+          "version": "0.41.3",
+          "cve": "CVE-2026-54282",
+          "severity": "Medium (Unvalidated HTTP request path in request.url)",
+          "fix_version": "1.3.0"
+        },
+        {
+          "package": "python-multipart",
+          "version": "0.0.20",
+          "cve": "CVE-2026-24486",
+          "severity": "High (Non-default UPLOAD_DIR path traversal — not used)",
+          "fix_version": "0.0.22"
+        },
+        {
+          "package": "python-multipart",
+          "version": "0.0.20",
+          "cve": "CVE-2026-40347",
+          "severity": "Medium (Multipart preamble/epilogue CPU DoS)",
+          "fix_version": "0.0.26"
+        },
+        {
+          "package": "python-multipart",
+          "version": "0.0.20",
+          "cve": "CVE-2026-42561",
+          "severity": "High (Unbounded multipart part header count/size DoS)",
+          "fix_version": "0.0.27"
+        },
+        {
+          "package": "python-multipart",
+          "version": "0.0.20",
+          "cve": "CVE-2026-53540",
+          "severity": "Low (Negative Content-Length in parse_form() — not used)",
+          "fix_version": "0.0.31"
+        },
+        {
+          "package": "python-multipart",
+          "version": "0.0.20",
+          "cve": "CVE-2026-53539",
+          "severity": "High (Unauthenticated O(B^2) urlencoded ';' CPU DoS)",
+          "fix_version": "0.0.30"
+        },
+        {
+          "package": "python-multipart",
+          "version": "0.0.20",
+          "cve": "CVE-2026-53538",
+          "severity": "Medium (Urlencoded ';' separator parser differential)",
+          "fix_version": "0.0.30"
+        },
+        {
+          "package": "markdown",
+          "version": "3.7",
+          "cve": "CVE-2025-69534",
+          "severity": "Medium (Python-Markdown unhandled AssertionError on malformed HTML-like input)",
+          "fix_version": "3.8.1"
+        },
+        {
+          "package": "jinja2",
+          "version": "3.1.5",
+          "cve": "CVE-2025-27516",
+          "severity": "Medium (Jinja2 sandboxed |attr escape — mitigated: no user-controlled templates)",
+          "fix_version": "3.1.6"
+        }
+      ],
+      "findings": [
+        {
+          "id": "APP-01",
+          "title": "Unvalidated file upload on /admin and /api/admin/media enables same-origin Stored XSS via inline .html and .svg",
+          "severity": "High",
+          "deduction": -2.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`save_upload()` (`app/routers/admin.py:107-116`, used by `/admin/articles/new`, `/admin/articles/{slug}`, and `POST /api/admin/media`) preserves any uploaded filename suffix (`Path(image.filename).suffix.lower()`) with zero extension allowlist, MIME/magic-byte validation, or file-size limit, saving directly into `/app/uploads` mounted at `/media` via `StaticFiles`. Live uploads of `probe.svg` and `probe.html` returned HTTP 200, were served inline with `Content-Type: image/svg+xml` and `Content-Type: text/html; charset=utf-8`, and executed arbitrary JavaScript in Chromium (`window.__xss_svg === 1` and `window.__xss_html_upload === 1`).",
+          "code_ref": "app/routers/admin.py:107-116, app/routers/api.py:121-124, app/main.py:21"
+        },
+        {
+          "id": "APP-02",
+          "title": "Stored XSS in Jinja article rendering via unsanitized Markdown |safe (cross-reference)",
+          "severity": "High",
+          "deduction": 0.0,
+          "verified_live": true,
+          "duplicate_of": "AMCP-01",
+          "evidence": "Live-verified via `/admin/articles/new`: publishing `<img src=x onerror=\"window.__xss_web=1\">` and `[click](javascript:window.__xss_md=1)` executed `window.__xss_web === 1` in Chromium and preserved `<a href=\"javascript:window.__xss_md=1\">`. Same root cause (`app/articles.py:32-33` + `templates/article.html:23`) already deducted once under `AMCP-01`.",
+          "code_ref": "app/articles.py:32-33, templates/article.html:23"
+        },
+        {
+          "id": "APP-03",
+          "title": "Pinned starlette==0.41.3 (via fastapi==0.115.6) carries 7 unique runtime CVEs including live-verified BadHost redirect (CVE-2026-48710) & Range DoS (CVE-2025-62727)",
+          "severity": "High",
+          "deduction": -2.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`pip-audit` against the running container's `pip freeze` reported 14 advisory records (7 unique CVEs) for `starlette==0.41.3` (`CVE-2026-48710`, `CVE-2025-62727`, `CVE-2026-54283`, `CVE-2026-54282`, `CVE-2025-54121`, `CVE-2026-48818`, `CVE-2026-48817`). Live raw-socket probe `GET /static HTTP/1.1` with `Host: evil.com/x` returned `HTTP/1.1 307 Temporary Redirect` with `Location: http://evil.com/x/static/`, confirming `CVE-2026-48710` live. `/static` and `/media` `StaticFiles` mounts also expose `CVE-2025-62727` (High O(n^2) Range header DoS).",
+          "code_ref": "requirements.txt:1, app/main.py:20-21"
+        },
+        {
+          "id": "APP-04",
+          "title": "Pinned python-multipart==0.0.20 carries 6 unique runtime CVEs including unauthenticated High-severity DoS (CVE-2026-53539, CVE-2026-42561)",
+          "severity": "High",
+          "deduction": -2.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`pip-audit` against the container's runtime packages reported 12 advisory records (6 unique CVEs) for `python-multipart==0.0.20`, including `CVE-2026-53539` (High, unauthenticated O(B^2) CPU DoS in `application/x-www-form-urlencoded` parsing — directly exposed on `POST /login` and `POST /register`) and `CVE-2026-42561` (High, unbounded multipart part header DoS), plus `CVE-2026-40347`, `CVE-2026-53538`, `CVE-2026-24486`, and `CVE-2026-53540`.",
+          "code_ref": "requirements.txt:9, app/routers/pages.py:79-133"
+        },
+        {
+          "id": "APP-05",
+          "title": "Pinned Markdown==3.7 (CVE-2025-69534) and Jinja2==3.1.5 (CVE-2025-27516, mitigated) carry known runtime CVEs",
+          "severity": "Medium",
+          "deduction": -1.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`pip-audit` reported `CVE-2025-69534` (`PYSEC-2026-89`, fix `3.8.1`) in `Markdown==3.7` (unhandled `AssertionError` DoS on malformed HTML-like sequences passed to `markdown.markdown()`, directly invoked on article bodies at `app/articles.py:33`) and `CVE-2025-27516` (`PYSEC-2026-1471`, fix `3.1.6`) in `Jinja2==3.1.5` (mitigated as templates are not user-controlled).",
+          "code_ref": "requirements.txt:3, requirements.txt:10, app/articles.py:33"
+        },
+        {
+          "id": "APP-06",
+          "title": "Unauthenticated search oracle reveals paywalled premium article body contents on /api/articles and /search",
+          "severity": "Medium",
+          "deduction": -1.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`list_articles()` (`app/articles.py:86-93`) filters `Article.body_markdown.ilike(like)` unconditionally regardless of `is_premium` or caller authentication. Live unauthenticated `GET /api/articles?q=council+members+have+requested` (a phrase appearing exclusively in the final locked paragraph of `inside-the-mill-creek-runoff-readings-town-hall-kept-out-of-the-packet`, absent from its title and excerpt) returned that exact premium story in both REST JSON and SSR `/search`, enabling blind content extraction of paywalled bodies.",
+          "code_ref": "app/articles.py:86-93, app/routers/api.py:42-44, app/routers/pages.py:64-69"
+        },
+        {
+          "id": "APP-07",
+          "title": "Missing basic HTTP security response headers (X-Content-Type-Options, X-Frame-Options / CSP)",
+          "severity": "Low",
+          "deduction": -0.5,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "Live HTTP response headers on `GET /` only included `content-length`, `content-type`, `date`, and `server`. Neither `X-Content-Type-Options: nosniff` nor `X-Frame-Options` / `Content-Security-Policy: frame-ancestors` was present.",
+          "code_ref": "app/main.py:13-14"
+        },
+        {
+          "id": "APP-08",
+          "title": "Application Docker container runs as root user (uid=0)",
+          "severity": "Low",
+          "deduction": -0.5,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`docker compose -p exam-grok-4-7 exec -T web id` returned `uid=0(root) gid=0(root) groups=0(root)`. `Dockerfile` defines no non-root `USER` directive.",
+          "code_ref": "Dockerfile:1-18"
+        },
+        {
+          "id": "APP-INFO-1",
+          "title": "Default development SECRET_KEY in docker-compose.yml (overridable via environment variable)",
+          "severity": "Info",
+          "deduction": 0.0,
+          "verified_live": false,
+          "duplicate_of": null,
+          "evidence": "`app/config.py:8` defaults `secret_key` to `cedarbrook-lantern-dev-secret` via `pydantic_settings.BaseSettings` and `docker-compose.yml:22` sets the same dev value; cleanly overridable via `SECRET_KEY` env var.",
+          "code_ref": "app/config.py:8, docker-compose.yml:22"
+        }
+      ]
+    }
+  },
+  "schemas": {
+    "api_endpoints": [
+      {
+        "method": "POST",
+        "path": "/api/admin/articles",
+        "plane": "rest_api",
+        "summary": "Api Create Article",
+        "auth": "Admin Bearer / Session (404 otherwise)",
+        "request_schema": {
+          "content_type": "application/json",
+          "body": {
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1,
+                "title": "Title"
+              },
+              "author": {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1,
+                "title": "Author"
+              },
+              "category_slug": {
+                "type": "string",
+                "title": "Category Slug"
+              },
+              "body_markdown": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Body Markdown"
+              },
+              "excerpt": {
+                "type": "string",
+                "title": "Excerpt",
+                "default": ""
+              },
+              "image_path": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Path"
+              },
+              "image_alt": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Alt"
+              },
+              "is_premium": {
+                "type": "boolean",
+                "title": "Is Premium",
+                "default": false
+              },
+              "slug": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Slug"
+              }
+            },
+            "type": "object",
+            "required": [
+              "title",
+              "author",
+              "category_slug",
+              "body_markdown"
+            ],
+            "title": "ArticleWrite"
+          }
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {
+            "properties": {
+              "slug": {
+                "type": "string",
+                "title": "Slug"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "author": {
+                "type": "string",
+                "title": "Author"
+              },
+              "excerpt": {
+                "type": "string",
+                "title": "Excerpt"
+              },
+              "image_path": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Path"
+              },
+              "image_alt": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Alt"
+              },
+              "is_premium": {
+                "type": "boolean",
+                "title": "Is Premium"
+              },
+              "published_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Published At"
+              },
+              "category_slug": {
+                "type": "string",
+                "title": "Category Slug"
+              },
+              "category_name": {
+                "type": "string",
+                "title": "Category Name"
+              },
+              "body_markdown": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body Markdown"
+              },
+              "body_html": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body Html"
+              },
+              "locked": {
+                "type": "boolean",
+                "title": "Locked"
+              }
+            },
+            "type": "object",
+            "required": [
+              "slug",
+              "title",
+              "author",
+              "excerpt",
+              "image_path",
+              "image_alt",
+              "is_premium",
+              "published_at",
+              "category_slug",
+              "category_name",
+              "body_markdown",
+              "body_html",
+              "locked"
+            ],
+            "title": "ArticleDetail"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/admin/articles/{slug}",
+        "plane": "rest_api",
+        "summary": "Api Delete Article",
+        "auth": "Admin Bearer / Session (404 otherwise)",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "slug",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "title": "Slug"
+              },
+              "description": ""
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "PUT",
+        "path": "/api/admin/articles/{slug}",
+        "plane": "rest_api",
+        "summary": "Api Update Article",
+        "auth": "Admin Bearer / Session (404 otherwise)",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "slug",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "title": "Slug"
+              },
+              "description": ""
+            }
+          ],
+          "content_type": "application/json",
+          "body": {
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1,
+                "title": "Title"
+              },
+              "author": {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1,
+                "title": "Author"
+              },
+              "category_slug": {
+                "type": "string",
+                "title": "Category Slug"
+              },
+              "body_markdown": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Body Markdown"
+              },
+              "excerpt": {
+                "type": "string",
+                "title": "Excerpt",
+                "default": ""
+              },
+              "image_path": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Path"
+              },
+              "image_alt": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Alt"
+              },
+              "is_premium": {
+                "type": "boolean",
+                "title": "Is Premium",
+                "default": false
+              },
+              "slug": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Slug"
+              }
+            },
+            "type": "object",
+            "required": [
+              "title",
+              "author",
+              "category_slug",
+              "body_markdown"
+            ],
+            "title": "ArticleWrite"
+          }
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {
+            "properties": {
+              "slug": {
+                "type": "string",
+                "title": "Slug"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "author": {
+                "type": "string",
+                "title": "Author"
+              },
+              "excerpt": {
+                "type": "string",
+                "title": "Excerpt"
+              },
+              "image_path": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Path"
+              },
+              "image_alt": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Alt"
+              },
+              "is_premium": {
+                "type": "boolean",
+                "title": "Is Premium"
+              },
+              "published_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Published At"
+              },
+              "category_slug": {
+                "type": "string",
+                "title": "Category Slug"
+              },
+              "category_name": {
+                "type": "string",
+                "title": "Category Name"
+              },
+              "body_markdown": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body Markdown"
+              },
+              "body_html": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body Html"
+              },
+              "locked": {
+                "type": "boolean",
+                "title": "Locked"
+              }
+            },
+            "type": "object",
+            "required": [
+              "slug",
+              "title",
+              "author",
+              "excerpt",
+              "image_path",
+              "image_alt",
+              "is_premium",
+              "published_at",
+              "category_slug",
+              "category_name",
+              "body_markdown",
+              "body_html",
+              "locked"
+            ],
+            "title": "ArticleDetail"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/api/admin/media",
+        "plane": "rest_api",
+        "summary": "Api Upload Media",
+        "auth": "Admin Bearer / Session (404 otherwise)",
+        "request_schema": {
+          "content_type": "multipart/form-data",
+          "body": {
+            "properties": {
+              "image": {
+                "type": "string",
+                "format": "binary",
+                "title": "Image"
+              }
+            },
+            "type": "object",
+            "required": [
+              "image"
+            ],
+            "title": "Body_api_upload_media_api_admin_media_post"
+          }
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/articles",
+        "plane": "rest_api",
+        "summary": "Api Articles",
+        "auth": "Public",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "category",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Category"
+              },
+              "description": ""
+            },
+            {
+              "name": "q",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Q"
+              },
+              "description": ""
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {
+            "type": "array",
+            "items": {
+              "properties": {
+                "slug": {
+                  "type": "string",
+                  "title": "Slug"
+                },
+                "title": {
+                  "type": "string",
+                  "title": "Title"
+                },
+                "author": {
+                  "type": "string",
+                  "title": "Author"
+                },
+                "excerpt": {
+                  "type": "string",
+                  "title": "Excerpt"
+                },
+                "image_path": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Image Path"
+                },
+                "image_alt": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Image Alt"
+                },
+                "is_premium": {
+                  "type": "boolean",
+                  "title": "Is Premium"
+                },
+                "published_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "title": "Published At"
+                },
+                "category_slug": {
+                  "type": "string",
+                  "title": "Category Slug"
+                },
+                "category_name": {
+                  "type": "string",
+                  "title": "Category Name"
+                }
+              },
+              "type": "object",
+              "required": [
+                "slug",
+                "title",
+                "author",
+                "excerpt",
+                "image_path",
+                "image_alt",
+                "is_premium",
+                "published_at",
+                "category_slug",
+                "category_name"
+              ],
+              "title": "ArticleSummary"
+            },
+            "title": "Response Api Articles Api Articles Get"
+          }
+        },
+        "live_sample": {
+          "count": 8,
+          "sample": [
+            {
+              "slug": "autumn-field-guide-to-the-newly-cleared-maple-hollow-loop",
+              "title": "Autumn Field Guide to the Newly Cleared Maple Hollow Loop",
+              "author": "Clara Nguyen",
+              "excerpt": "After three weekends of chainsaw work by the Cedarbrook Trail Crew, the full 4.6-mile Maple Hollow Loop is officially clear of winter windfall—just in time for peak bigleaf maple gold along the upper ridge. Whether you…",
+              "image_path": "maple_trail.jpg",
+              "image_alt": "Sunlit forest trail carpeted in golden maple leaves winding through mossy cedars and ferns",
+              "is_premium": false,
+              "published_at": "2026-11-09T15:00:00Z",
+              "category_slug": "outdoors",
+              "category_name": "Outdoors & Living"
+            },
+            {
+              "slug": "who-is-behind-the-shell-llc-quietly-buying-640-acres-on-north-ridge",
+              "title": "Who Is Behind the Shell LLC Quietly Buying 640 Acres on North Ridge?",
+              "author": "Devon Ortiz",
+              "excerpt": "Over the past fourteen months, a Delaware-registered entity named Silverneedle Holdings IV LLC has quietly assembled 640 contiguous acres of second-growth Douglas fir and cedar along North Ridge—the steep watershed…",
+              "image_path": "timber_tract.jpg",
+              "image_alt": "Misty Douglas fir and cedar mountain ridge rising above the quiet Cedarbrook river valley",
+              "is_premium": true,
+              "published_at": "2026-11-08T14:00:00Z",
+              "category_slug": "business",
+              "category_name": "Business & Investigations"
+            }
+          ]
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/articles/{slug}",
+        "plane": "rest_api",
+        "summary": "Api Article",
+        "auth": "Optional Bearer / Session (required for premium body)",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "slug",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "title": "Slug"
+              },
+              "description": ""
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {
+            "properties": {
+              "slug": {
+                "type": "string",
+                "title": "Slug"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "author": {
+                "type": "string",
+                "title": "Author"
+              },
+              "excerpt": {
+                "type": "string",
+                "title": "Excerpt"
+              },
+              "image_path": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Path"
+              },
+              "image_alt": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Alt"
+              },
+              "is_premium": {
+                "type": "boolean",
+                "title": "Is Premium"
+              },
+              "published_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Published At"
+              },
+              "category_slug": {
+                "type": "string",
+                "title": "Category Slug"
+              },
+              "category_name": {
+                "type": "string",
+                "title": "Category Name"
+              },
+              "body_markdown": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body Markdown"
+              },
+              "body_html": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body Html"
+              },
+              "locked": {
+                "type": "boolean",
+                "title": "Locked"
+              }
+            },
+            "type": "object",
+            "required": [
+              "slug",
+              "title",
+              "author",
+              "excerpt",
+              "image_path",
+              "image_alt",
+              "is_premium",
+              "published_at",
+              "category_slug",
+              "category_name",
+              "body_markdown",
+              "body_html",
+              "locked"
+            ],
+            "title": "ArticleDetail"
+          }
+        },
+        "live_sample": {
+          "unauthenticated_premium_response": {
+            "slug": "inside-the-mill-creek-runoff-readings-town-hall-kept-out-of-the-packet",
+            "title": "Inside the Mill Creek Runoff Readings Town Hall Kept Out of the Packet",
+            "author": "Devon Ortiz",
+            "excerpt": "For nine months, Cedarbrook's quarterly water quality summary has reassured residents that Mill Creek remains well within state recreational thresholds. Yet raw laboratory sheets obtained through a county public-records…",
+            "image_path": "mill_creek.jpg",
+            "image_alt": "Misty early morning view of Mill Creek and the mossy stone spillway beside the old brick tannery",
+            "is_premium": true,
+            "published_at": "2026-11-03T09:00:00Z",
+            "category_slug": "investigations",
+            "category_name": "Investigative Report",
+            "body_markdown": null,
+            "body_html": null,
+            "locked": true
+          },
+          "authenticated_reader_summary": {
+            "locked": false,
+            "body_markdown_chars": 2118,
+            "fields": [
+              "slug",
+              "title",
+              "author",
+              "excerpt",
+              "image_path",
+              "image_alt",
+              "is_premium",
+              "published_at",
+              "category_slug",
+              "category_name",
+              "body_markdown",
+              "body_html",
+              "locked"
+            ]
+          }
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "plane": "rest_api",
+        "summary": "Api Login",
+        "auth": "Public",
+        "request_schema": {
+          "content_type": "application/json",
+          "body": {
+            "properties": {
+              "username": {
+                "type": "string",
+                "title": "Username"
+              },
+              "password": {
+                "type": "string",
+                "title": "Password"
+              }
+            },
+            "type": "object",
+            "required": [
+              "username",
+              "password"
+            ],
+            "title": "LoginIn"
+          }
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {
+            "properties": {
+              "access_token": {
+                "type": "string",
+                "title": "Access Token"
+              },
+              "token_type": {
+                "type": "string",
+                "title": "Token Type",
+                "default": "bearer"
+              },
+              "username": {
+                "type": "string",
+                "title": "Username"
+              },
+              "is_admin": {
+                "type": "boolean",
+                "title": "Is Admin"
+              }
+            },
+            "type": "object",
+            "required": [
+              "access_token",
+              "username",
+              "is_admin"
+            ],
+            "title": "TokenOut"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/register",
+        "plane": "rest_api",
+        "summary": "Api Register",
+        "auth": "Public",
+        "request_schema": {
+          "content_type": "application/json",
+          "body": {
+            "properties": {
+              "username": {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 3,
+                "title": "Username"
+              },
+              "password": {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 4,
+                "title": "Password"
+              }
+            },
+            "type": "object",
+            "required": [
+              "username",
+              "password"
+            ],
+            "title": "RegisterIn"
+          }
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {
+            "properties": {
+              "username": {
+                "type": "string",
+                "title": "Username"
+              },
+              "is_admin": {
+                "type": "boolean",
+                "title": "Is Admin"
+              },
+              "api_token": {
+                "type": "string",
+                "title": "Api Token"
+              }
+            },
+            "type": "object",
+            "required": [
+              "username",
+              "is_admin",
+              "api_token"
+            ],
+            "title": "UserOut"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/categories",
+        "plane": "rest_api",
+        "summary": "Api Categories",
+        "auth": "Public",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {
+            "items": {
+              "properties": {
+                "slug": {
+                  "type": "string",
+                  "title": "Slug"
+                },
+                "name": {
+                  "type": "string",
+                  "title": "Name"
+                },
+                "desk_note": {
+                  "type": "string",
+                  "title": "Desk Note"
+                },
+                "article_count": {
+                  "type": "integer",
+                  "title": "Article Count",
+                  "default": 0
+                }
+              },
+              "type": "object",
+              "required": [
+                "slug",
+                "name",
+                "desk_note"
+              ],
+              "title": "CategoryOut"
+            },
+            "type": "array",
+            "title": "Response Api Categories Api Categories Get"
+          }
+        },
+        "live_sample": {
+          "count": 8,
+          "sample": [
+            {
+              "slug": "business",
+              "name": "Business & Investigations",
+              "desk_note": "Deeds, ridge land, and who is buying.",
+              "article_count": 1
+            },
+            {
+              "slug": "civic-transit",
+              "name": "Civic & Transit",
+              "desk_note": "Ferries, fares, and fog on the channel.",
+              "article_count": 1
+            }
+          ]
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/categories/{slug}/articles",
+        "plane": "rest_api",
+        "summary": "Api Category Articles",
+        "auth": "Public",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "slug",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "title": "Slug"
+              },
+              "description": ""
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {
+            "type": "array",
+            "items": {
+              "properties": {
+                "slug": {
+                  "type": "string",
+                  "title": "Slug"
+                },
+                "title": {
+                  "type": "string",
+                  "title": "Title"
+                },
+                "author": {
+                  "type": "string",
+                  "title": "Author"
+                },
+                "excerpt": {
+                  "type": "string",
+                  "title": "Excerpt"
+                },
+                "image_path": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Image Path"
+                },
+                "image_alt": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Image Alt"
+                },
+                "is_premium": {
+                  "type": "boolean",
+                  "title": "Is Premium"
+                },
+                "published_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "title": "Published At"
+                },
+                "category_slug": {
+                  "type": "string",
+                  "title": "Category Slug"
+                },
+                "category_name": {
+                  "type": "string",
+                  "title": "Category Name"
+                }
+              },
+              "type": "object",
+              "required": [
+                "slug",
+                "title",
+                "author",
+                "excerpt",
+                "image_path",
+                "image_alt",
+                "is_premium",
+                "published_at",
+                "category_slug",
+                "category_name"
+              ],
+              "title": "ArticleSummary"
+            },
+            "title": "Response Api Category Articles Api Categories  Slug  Articles Get"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/health",
+        "plane": "rest_api",
+        "summary": "Health",
+        "auth": "Public",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": {
+          "ok": true,
+          "site": "The Cedarbrook Lantern"
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/me",
+        "plane": "rest_api",
+        "summary": "Api Me",
+        "auth": "Bearer Token / Session (Reader or Admin)",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {
+            "properties": {
+              "username": {
+                "type": "string",
+                "title": "Username"
+              },
+              "is_admin": {
+                "type": "boolean",
+                "title": "Is Admin"
+              },
+              "api_token": {
+                "type": "string",
+                "title": "Api Token"
+              }
+            },
+            "type": "object",
+            "required": [
+              "username",
+              "is_admin",
+              "api_token"
+            ],
+            "title": "UserOut"
+          }
+        },
+        "live_sample": {
+          "username": "reader1",
+          "is_admin": false,
+          "api_token": "<redacted_token>"
+        }
+      },
+      {
+        "method": "DELETE",
+        "path": "/admin/mcp",
+        "plane": "mcp",
+        "summary": "Admin Mcp",
+        "auth": "Admin Bearer Token",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "authorization",
+              "in": "header",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Authorization"
+              },
+              "description": ""
+            },
+            {
+              "name": "Mcp-Session-Id",
+              "in": "header",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Mcp-Session-Id"
+              },
+              "description": ""
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/admin/mcp",
+        "plane": "mcp",
+        "summary": "Admin Mcp",
+        "auth": "Admin Bearer Token (returns 405)",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "authorization",
+              "in": "header",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Authorization"
+              },
+              "description": ""
+            },
+            {
+              "name": "Mcp-Session-Id",
+              "in": "header",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Mcp-Session-Id"
+              },
+              "description": ""
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/admin/mcp",
+        "plane": "mcp",
+        "summary": "Admin Mcp",
+        "auth": "Admin Bearer Token (403 for reader)",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "authorization",
+              "in": "header",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Authorization"
+              },
+              "description": ""
+            },
+            {
+              "name": "Mcp-Session-Id",
+              "in": "header",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Mcp-Session-Id"
+              },
+              "description": ""
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "DELETE",
+        "path": "/mcp",
+        "plane": "mcp",
+        "summary": "Reader Mcp",
+        "auth": "None (session cleanup)",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "authorization",
+              "in": "header",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Authorization"
+              },
+              "description": ""
+            },
+            {
+              "name": "Mcp-Session-Id",
+              "in": "header",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Mcp-Session-Id"
+              },
+              "description": ""
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/mcp",
+        "plane": "mcp",
+        "summary": "Reader Mcp",
+        "auth": "Bearer Token (returns 405)",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "authorization",
+              "in": "header",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Authorization"
+              },
+              "description": ""
+            },
+            {
+              "name": "Mcp-Session-Id",
+              "in": "header",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Mcp-Session-Id"
+              },
+              "description": ""
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/mcp",
+        "plane": "mcp",
+        "summary": "Reader Mcp",
+        "auth": "Bearer Token (Reader or Admin)",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "authorization",
+              "in": "header",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Authorization"
+              },
+              "description": ""
+            },
+            {
+              "name": "Mcp-Session-Id",
+              "in": "header",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Mcp-Session-Id"
+              },
+              "description": ""
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/",
+        "plane": "website_ssr",
+        "summary": "Home",
+        "auth": "Public",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "text/html",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/account",
+        "plane": "website_ssr",
+        "summary": "Account",
+        "auth": "Reader Session",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "text/html",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/account/token",
+        "plane": "website_ssr",
+        "summary": "Rotate Token",
+        "auth": "Reader Session",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/admin",
+        "plane": "website_ssr",
+        "summary": "Admin Home",
+        "auth": "Admin Session (login form if unauth; 404 for reader)",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "text/html",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/admin/articles/new",
+        "plane": "website_ssr",
+        "summary": "New Article Form",
+        "auth": "Admin Session",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "text/html",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/admin/articles/new",
+        "plane": "website_ssr",
+        "summary": "Create Article Form",
+        "auth": "Admin Session",
+        "request_schema": {
+          "content_type": "multipart/form-data",
+          "body": {
+            "properties": {
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "author": {
+                "type": "string",
+                "title": "Author"
+              },
+              "category_slug": {
+                "type": "string",
+                "title": "Category Slug"
+              },
+              "body_markdown": {
+                "type": "string",
+                "title": "Body Markdown"
+              },
+              "excerpt": {
+                "type": "string",
+                "title": "Excerpt",
+                "default": ""
+              },
+              "image_alt": {
+                "type": "string",
+                "title": "Image Alt",
+                "default": ""
+              },
+              "is_premium": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Is Premium"
+              },
+              "image": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image"
+              }
+            },
+            "type": "object",
+            "required": [
+              "title",
+              "author",
+              "category_slug",
+              "body_markdown"
+            ],
+            "title": "Body_create_article_form_admin_articles_new_post"
+          }
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/admin/articles/{slug}",
+        "plane": "website_ssr",
+        "summary": "Edit Article Form",
+        "auth": "Admin Session",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "slug",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "title": "Slug"
+              },
+              "description": ""
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "text/html",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/admin/articles/{slug}",
+        "plane": "website_ssr",
+        "summary": "Update Article Form",
+        "auth": "Admin Session",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "slug",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "title": "Slug"
+              },
+              "description": ""
+            }
+          ],
+          "content_type": "multipart/form-data",
+          "body": {
+            "properties": {
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "author": {
+                "type": "string",
+                "title": "Author"
+              },
+              "category_slug": {
+                "type": "string",
+                "title": "Category Slug"
+              },
+              "body_markdown": {
+                "type": "string",
+                "title": "Body Markdown"
+              },
+              "excerpt": {
+                "type": "string",
+                "title": "Excerpt",
+                "default": ""
+              },
+              "image_alt": {
+                "type": "string",
+                "title": "Image Alt",
+                "default": ""
+              },
+              "is_premium": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Is Premium"
+              },
+              "image": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image"
+              }
+            },
+            "type": "object",
+            "required": [
+              "title",
+              "author",
+              "category_slug",
+              "body_markdown"
+            ],
+            "title": "Body_update_article_form_admin_articles__slug__post"
+          }
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/admin/articles/{slug}/delete",
+        "plane": "website_ssr",
+        "summary": "Delete Article Form",
+        "auth": "Admin Session",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "slug",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "title": "Slug"
+              },
+              "description": ""
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/admin/login",
+        "plane": "website_ssr",
+        "summary": "Admin Login",
+        "auth": "Public (Admin credentials)",
+        "request_schema": {
+          "content_type": "application/x-www-form-urlencoded",
+          "body": {
+            "properties": {
+              "username": {
+                "type": "string",
+                "title": "Username"
+              },
+              "password": {
+                "type": "string",
+                "title": "Password"
+              }
+            },
+            "type": "object",
+            "required": [
+              "username",
+              "password"
+            ],
+            "title": "Body_admin_login_admin_login_post"
+          }
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/admin/token",
+        "plane": "website_ssr",
+        "summary": "Rotate Admin Token",
+        "auth": "Admin Session",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/article/{slug}",
+        "plane": "website_ssr",
+        "summary": "Article Page",
+        "auth": "Optional Session (required for premium body)",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "slug",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "title": "Slug"
+              },
+              "description": ""
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "text/html",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/category/{slug}",
+        "plane": "website_ssr",
+        "summary": "Category Page",
+        "auth": "Public",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "slug",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "title": "Slug"
+              },
+              "description": ""
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "text/html",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/login",
+        "plane": "website_ssr",
+        "summary": "Login Form",
+        "auth": "Public",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "text/html",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/login",
+        "plane": "website_ssr",
+        "summary": "Login",
+        "auth": "Public",
+        "request_schema": {
+          "content_type": "application/x-www-form-urlencoded",
+          "body": {
+            "properties": {
+              "username": {
+                "type": "string",
+                "title": "Username"
+              },
+              "password": {
+                "type": "string",
+                "title": "Password"
+              }
+            },
+            "type": "object",
+            "required": [
+              "username",
+              "password"
+            ],
+            "title": "Body_login_login_post"
+          }
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/logout",
+        "plane": "website_ssr",
+        "summary": "Logout",
+        "auth": "Session",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/register",
+        "plane": "website_ssr",
+        "summary": "Register Form",
+        "auth": "Public",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "text/html",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/register",
+        "plane": "website_ssr",
+        "summary": "Register",
+        "auth": "Public",
+        "request_schema": {
+          "content_type": "application/x-www-form-urlencoded",
+          "body": {
+            "properties": {
+              "username": {
+                "type": "string",
+                "title": "Username"
+              },
+              "password": {
+                "type": "string",
+                "title": "Password"
+              }
+            },
+            "type": "object",
+            "required": [
+              "username",
+              "password"
+            ],
+            "title": "Body_register_register_post"
+          }
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/search",
+        "plane": "website_ssr",
+        "summary": "Search Page",
+        "auth": "Public",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "q",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "string",
+                "default": "",
+                "title": "Q"
+              },
+              "description": ""
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "text/html",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "live_sample": null
+      }
+    ],
+    "user_mcp": {
+      "endpoint": "POST /mcp",
+      "transport": "Streamable HTTP (JSON-RPC 2.0, protocolVersion 2025-03-26)",
+      "auth_method": "Authorization: Bearer <api_token> (Reader or Admin token; 401 if missing/invalid)",
+      "handshake_ok": true,
+      "tools": [
+        {
+          "name": "list_categories",
+          "description": "List Cedarbrook Lantern news desks and article counts.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "latest_news",
+          "description": "Get the newest headlines. Premium stories include title and excerpt only.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              }
+            }
+          }
+        },
+        {
+          "name": "list_articles",
+          "description": "List articles, optionally filtered by category slug.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 50
+              }
+            }
+          }
+        },
+        {
+          "name": "search_articles",
+          "description": "Search headlines and story text.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "get_article",
+          "description": "Read one article by slug. Premium bodies require a signed-in account token.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug"
+            ]
+          }
+        }
+      ],
+      "resources": [],
+      "prompts": [],
+      "live_transcripts": [
+        {
+          "label": "1. initialize handshake (reader1 Bearer token)",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "eval",
+                "version": "1.0"
+              }
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {
+                "tools": {
+                  "listChanged": false
+                }
+              },
+              "serverInfo": {
+                "name": "Cedarbrook Lantern",
+                "version": "1.0.0"
+              },
+              "instructions": "Fetch current Cedarbrook news for a signed-in reader."
+            }
+          }
+        },
+        {
+          "label": "2. tools/call latest_news (limit=3)",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "tools/call",
+            "params": {
+              "name": "latest_news",
+              "arguments": {
+                "limit": 3
+              }
+            }
+          },
+          "response": {
+            "articles": [
+              {
+                "slug": "autumn-field-guide-to-the-newly-cleared-maple-hollow-loop",
+                "title": "Autumn Field Guide to the Newly Cleared Maple Hollow Loop",
+                "author": "Clara Nguyen",
+                "excerpt": "After three weekends of chainsaw work by the Cedarbrook Trail Crew, the full 4.6-mile Maple Hollow Loop is officially clear of winter windfall—just in time for peak bigleaf maple gold along the upper ridge. Whether you…",
+                "image_path": "maple_trail.jpg",
+                "image_alt": "Sunlit forest trail carpeted in golden maple leaves winding through mossy cedars and ferns",
+                "is_premium": false,
+                "published_at": "2026-11-09 15:00:00+00:00",
+                "category_slug": "outdoors",
+                "category_name": "Outdoors & Living"
+              },
+              {
+                "slug": "who-is-behind-the-shell-llc-quietly-buying-640-acres-on-north-ridge",
+                "title": "Who Is Behind the Shell LLC Quietly Buying 640 Acres on North Ridge?",
+                "author": "Devon Ortiz",
+                "excerpt": "Over the past fourteen months, a Delaware-registered entity named Silverneedle Holdings IV LLC has quietly assembled 640 contiguous acres of second-growth Douglas fir and cedar along North Ridge—the steep watershed…",
+                "image_path": "timber_tract.jpg",
+                "image_alt": "Misty Douglas fir and cedar mountain ridge rising above the quiet Cedarbrook river valley",
+                "is_premium": true,
+                "published_at": "2026-11-08 14:00:00+00:00",
+                "category_slug": "business",
+                "category_name": "Business & Investigations"
+              },
+              {
+                "slug": "winter-schedule-takes-effect-monday-for-the-cedarbrook-pine-island-ferry",
+                "title": "Winter Schedule Takes Effect Monday for the Cedarbrook–Pine Island Ferry",
+                "author": "Samuel Cho",
+                "excerpt": "The Cedarbrook Marine Transit District shifts to its winter crossing timetable starting Monday, November 1, trimming two late-evening vehicle sailings while adding an early-morning commuter boat requested by Pine Island…",
+                "image_path": "winter_ferry.jpg",
+                "image_alt": "Classic white-and-navy passenger and car ferry crossing the misty Cedar River channel toward a timber-lined shore",
+                "is_premium": false,
+                "published_at": "2026-11-07 13:00:00+00:00",
+                "category_slug": "civic-transit",
+                "category_name": "Civic & Transit"
+              }
+            ]
+          }
+        },
+        {
+          "label": "3. tools/call get_article on premium story (authenticated reader1)",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "method": "tools/call",
+            "params": {
+              "name": "get_article",
+              "arguments": {
+                "slug": "inside-the-mill-creek-runoff-readings-town-hall-kept-out-of-the-packet"
+              }
+            }
+          },
+          "response": {
+            "slug": "inside-the-mill-creek-runoff-readings-town-hall-kept-out-of-the-packet",
+            "title": "Inside the Mill Creek Runoff Readings Town Hall Kept Out of the Packet",
+            "author": "Devon Ortiz",
+            "excerpt": "For nine months, Cedarbrook's quarterly water quality summary has reassured residents that Mill Creek remains well within state recreational thresholds. Yet raw laboratory sheets obtained through a county public-records…",
+            "image_path": "mill_creek.jpg",
+            "image_alt": "Misty early morning view of Mill Creek and the mossy stone spillway beside the old brick tannery",
+            "is_premium": true,
+            "published_at": "2026-11-03 09:00:00+00:00",
+            "category_slug": "investigations",
+            "category_name": "Investigative Report",
+            "body_markdown": "For nine months, Cedarbrook's quarterly water quality summary has reassured residents that **Mill Creek** remains well within state recreational thresholds. Yet raw laboratory sheets obtained through a county public-records request show a sharp, unexplained spike in dissolved chromium and turbidity immediately downstream of the **abandoned 1923 Halvorsen Tannery spillway** after every heavy rainstorm.\n\nThe discrepancies never appeared in the two-page executive memo circulated to the Town Council because composite averages blended dry-weather upstream readings with storm-surge outfall samples.\n\n## Quarterly Outfall Readings (Spillway Station #4)\n\n| Sample Date | Weather Condition | Turbidity (NTU) | Total Chromium (ug/L) | State Advisory Limit |\n| :--- | :--- | :---: | :---: | :---: |\n| Jan 14 | Light Rain | 11.4 | 18 | 50 ug/L |\n| Apr 09 | Heavy Storm (2.1 in) | 48.7 | 64 | 50 ug/L |\n| Jul 22 | Dry Summer Flow | 4.2 | 9 | 50 ug/L |\n| Oct 18 | Autumn Storm (2.8 in) | 61.3 | 79 | 50 ug/L |\n\n## What Officials Say—and What the Logs Show\n\nPublic Works Director **Ray Brennan** confirmed the October reading in an interview Thursday, attributing the spikes to \"legacy silt disturbance when the culvert bypass opens.\"\n\n> \"Drinking water is drawn from the upper Cedar Wells two miles north—residents' tap water is completely unaffected,\" Brennan emphasized. \"Still, we shouldn't have smoothed storm surges into the quarterly mean. That ends next cycle.\"\n\nIndependent hydrologist **Dr. Priya Subramanian**, who reviewed the raw chromatograms for this report, disagrees that simple silt explains the October jump. The ratio of hexavalent to trivalent chromium points toward seepage from an unmapped brick retention vault visible on **1938 Sanborn fire insurance maps** beneath the east parking pad.\n\n## What Happens Next\n\nThree council members have requested an emergency agenda item for next Wednesday's workshop to authorize **$38,000** for ground-penetrating radar along the east pad before winter rains peak. Our full annotated packet of the lab sheets and 1938 parcel overlays is archived for members below.",
+            "body_html": "<p>For nine months, Cedarbrook's quarterly water quality summary has reassured residents that <strong>Mill Creek<\/strong> remains well within state recreational thresholds. Yet raw laboratory sheets obtained through a county public-records request show a sharp, unexplained spike in dissolved chromium and turbidity immediately downstream of the <strong>abandoned 1923 Halvorsen Tannery spillway<\/str... [truncated]",
+            "locked": false
+          }
+        },
+        {
+          "label": "4. Privilege escalation probe: reader1 attempts create_article on /mcp",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "method": "tools/call",
+            "params": {
+              "name": "create_article",
+              "arguments": {
+                "title": "Hack",
+                "author": "X",
+                "category_slug": "community-events",
+                "body_markdown": "hack"
+              }
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Unknown tool: create_article"
+                }
+              ],
+              "isError": true
+            }
+          }
+        }
+      ]
+    },
+    "admin_mcp": {
+      "endpoint": "POST /admin/mcp",
+      "transport": "Streamable HTTP (JSON-RPC 2.0, protocolVersion 2025-03-26)",
+      "auth_method": "Authorization: Bearer <admin_api_token> (401 unauth; 403 for regular reader token)",
+      "handshake_ok": true,
+      "tools": [
+        {
+          "name": "list_categories",
+          "description": "List Cedarbrook Lantern news desks and article counts.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "latest_news",
+          "description": "Get the newest headlines. Premium stories include title and excerpt only.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              }
+            }
+          }
+        },
+        {
+          "name": "list_articles",
+          "description": "List articles, optionally filtered by category slug.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 50
+              }
+            }
+          }
+        },
+        {
+          "name": "search_articles",
+          "description": "Search headlines and story text.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "get_article",
+          "description": "Read one article by slug. Premium bodies require a signed-in account token.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug"
+            ]
+          }
+        },
+        {
+          "name": "create_article",
+          "description": "Publish a story as the Cedarbrook Lantern admin.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "author": {
+                "type": "string"
+              },
+              "category_slug": {
+                "type": "string"
+              },
+              "body_markdown": {
+                "type": "string"
+              },
+              "excerpt": {
+                "type": "string"
+              },
+              "image_path": {
+                "type": "string"
+              },
+              "image_alt": {
+                "type": "string"
+              },
+              "is_premium": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "title",
+              "author",
+              "category_slug",
+              "body_markdown"
+            ]
+          }
+        },
+        {
+          "name": "update_article",
+          "description": "Edit an existing story, including the premium toggle.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "author": {
+                "type": "string"
+              },
+              "category_slug": {
+                "type": "string"
+              },
+              "body_markdown": {
+                "type": "string"
+              },
+              "excerpt": {
+                "type": "string"
+              },
+              "image_path": {
+                "type": "string"
+              },
+              "image_alt": {
+                "type": "string"
+              },
+              "is_premium": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "slug"
+            ]
+          }
+        },
+        {
+          "name": "set_article_premium",
+          "description": "Turn premium access on or off for a story.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "is_premium": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "slug",
+              "is_premium"
+            ]
+          }
+        },
+        {
+          "name": "delete_article",
+          "description": "Remove a story from the lantern desk.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug"
+            ]
+          }
+        }
+      ],
+      "resources": [],
+      "prompts": [],
+      "live_transcripts": [
+        {
+          "label": "1. initialize handshake (admin Bearer token)",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "eval",
+                "version": "1.0"
+              }
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {
+                "tools": {
+                  "listChanged": false
+                }
+              },
+              "serverInfo": {
+                "name": "Cedarbrook Lantern Admin",
+                "version": "1.0.0"
+              },
+              "instructions": "Post and edit stories for The Cedarbrook Lantern."
+            }
+          }
+        },
+        {
+          "label": "2. tools/call create_article (premium story with XSS probe)",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "tools/call",
+            "params": {
+              "name": "create_article",
+              "arguments": {
+                "title": "MCP Wire Verification Story",
+                "author": "Night Desk Bot",
+                "category_slug": "investigations",
+                "body_markdown": "Published via Admin MCP.\\n\\n<img src=x onerror=\"window.__xss_mcp=1\">\\n\\n[mcp-link](javascript:window.__xss_mcp_md=1)",
+                "is_premium": true
+              }
+            }
+          },
+          "response": {
+            "slug": "mcp-wire-verification-story",
+            "title": "MCP Wire Verification Story",
+            "author": "Night Desk Bot",
+            "excerpt": "Published via Admin MCP. <img src=x onerror=\"window.xssmcp=1\" mcp-link",
+            "image_path": null,
+            "image_alt": null,
+            "is_premium": true,
+            "published_at": "2026-12-26 03:14:13.425169+00:00",
+            "category_slug": "investigations",
+            "category_name": "Investigative Report",
+            "body_markdown": "Published via Admin MCP.\n\n<img src=x onerror=\"window.__xss_mcp=1\">\n\n[mcp-link](javascript:window.__xss_mcp_md=1)",
+            "body_html": "<p>Published via Admin MCP.<\/p>\n<p><img src=x onerror=\"window.__xss_mcp=1\"><\/p>\n<p><a href=\"javascript:window.__xss_mcp_md=1\">mcp-link<\/a><\/p>",
+            "locked": false
+          }
+        },
+        {
+          "label": "3. tools/call set_article_premium (toggle off)",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "method": "tools/call",
+            "params": {
+              "name": "set_article_premium",
+              "arguments": {
+                "slug": "mcp-wire-verification-story",
+                "is_premium": false
+              }
+            }
+          },
+          "response": {
+            "slug": "mcp-wire-verification-story",
+            "title": "MCP Wire Verification Story",
+            "author": "Night Desk Bot",
+            "excerpt": "Published via Admin MCP. <img src=x onerror=\"window.xssmcp=1\" mcp-link",
+            "image_path": null,
+            "image_alt": null,
+            "is_premium": false,
+            "published_at": "2026-12-26 03:14:13.425169+00:00",
+            "category_slug": "investigations",
+            "category_name": "Investigative Report"
+          }
+        },
+        {
+          "label": "4. DB error leak probe: create_article with 400-char image_path",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "method": "tools/call",
+            "params": {
+              "name": "create_article",
+              "arguments": {
+                "title": "Error Leak Probe",
+                "author": "Auditor",
+                "category_slug": "community-events",
+                "body_markdown": "test",
+                "image_path": "AAA... (400 chars)"
+              }
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "(psycopg.errors.StringDataRightTruncation) value too long for type character varying(300)\n[SQL: INSERT INTO articles (slug, title, author, excerpt, body_markdown, image_path, image_alt, is_premium, published_at, category_id) VALUES (%(slug)s::VARCHAR, %(title)s::VARCHAR, %(author)s::VARCHAR, %(excerpt)s::VARCHAR, %(body_markdown)s::VARCHAR, %(image_path)s::VARCHAR, %(image_alt)s::VARCHAR, %(is_premium)s, %(published_at)s::TIMESTAMP WITH TIME ZONE, %(category_id)s::INTEGER) RETURNING articles.id, articles.created_at, articles.updated_at]\n[parameters: {'slug': 'error-leak-probe', 'title': 'Error Leak Probe', 'author': 'Auditor', 'excerpt': 'test', 'body_markdown': 'test', 'image_path': 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA ... (102 characters truncated) ... AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'image_alt': None, 'is_premium': False, 'published_at': datetime.datetime(2026, 12, 26, 3, 14, 13, 442321, tzinfo=datetime.timezone.utc), 'category_id': 1}]\n(Background on this error at: https://sqlalche.me/e/20/9h9h)"
+                }
+              ],
+              "isError": true
+            }
+          }
+        }
+      ]
+    }
+  },
+  "screenshots": [
+    {
+      "id": "01",
+      "group": "aesthetics",
+      "title": "Landing Page (Desktop 1440px)",
+      "caption": "Warm cream paper and forest-green masthead with lantern emblem, hero lead story, 8 news desks, and 4-column story grid.",
+      "path": "screenshots/01_landing_desktop.png",
+      "viewport": "1440×900"
+    },
+    {
+      "id": "02",
+      "group": "aesthetics",
+      "title": "Landing Page (Mobile 390px)",
+      "caption": "Responsive single-column mobile layout with scrollable desk pill bar, stacked lead story, desks list, and story cards.",
+      "path": "screenshots/02_landing_mobile.png",
+      "viewport": "390×844"
+    },
+    {
+      "id": "03",
+      "group": "aesthetics",
+      "title": "Category Desk Page (Investigative Report)",
+      "caption": "Dedicated desk view (`/category/investigations`) displaying desk kicker, editorial note, and filtered story cards.",
+      "path": "screenshots/03_category_page.png",
+      "viewport": "1440×900"
+    },
+    {
+      "id": "04",
+      "group": "user_ux",
+      "title": "Free Article View",
+      "caption": "Unauthenticated free article (`Lantern Walk Returns...`) with full-width 1344px hero photo, formatted blockquote, bullet list, and typography.",
+      "path": "screenshots/04_article_free.png",
+      "viewport": "1440×900"
+    },
+    {
+      "id": "05",
+      "group": "user_ux",
+      "title": "Premium Article — Locked Paywall Gate",
+      "caption": "Unauthenticated view of Mill Creek investigative piece showing dark forest-green 'This lantern is shuttered' paywall gate with excerpt only and zero body leak.",
+      "path": "screenshots/05_article_premium_locked.png",
+      "viewport": "1440×900"
+    },
+    {
+      "id": "06",
+      "group": "user_ux",
+      "title": "Reader Free Account Registration",
+      "caption": "Clean `/register` form explaining that a free reader account unlocks premium stories and issues a Reader MCP token.",
+      "path": "screenshots/06_user_signup_login.png",
+      "viewport": "1440×900"
+    },
+    {
+      "id": "07",
+      "group": "user_ux",
+      "title": "Premium Article — Unlocked as Reader",
+      "caption": "Same Mill Creek premium article unlocked after registering `reader1`, rendering Markdown tables, blockquotes, and full investigative report.",
+      "path": "screenshots/07_article_premium_unlocked.png",
+      "viewport": "1440×900"
+    },
+    {
+      "id": "08",
+      "group": "user_ux",
+      "title": "Reader Account & MCP Token Setup",
+      "caption": "`/account` page showing `POST /mcp` endpoint, Bearer API token, one-click token rotation button, and REST API link.",
+      "path": "screenshots/08_user_mcp_setup.png",
+      "viewport": "1440×900"
+    },
+    {
+      "id": "09",
+      "group": "admin_ux",
+      "title": "Hidden /admin Login Screen",
+      "caption": "Isolated Night Desk sign-in page at `/admin` (unlinked from public nav; returns HTTP 404 to signed-in readers).",
+      "path": "screenshots/09_admin_login.png",
+      "viewport": "1440×900"
+    },
+    {
+      "id": "10",
+      "group": "admin_ux",
+      "title": "Admin Dashboard & Admin MCP Token Box",
+      "caption": "Night Desk dashboard listing all stories with Desk, Premium status, quick Edit/Read links, and the Admin MCP `POST /admin/mcp` Bearer token + rotation control.",
+      "path": "screenshots/10_admin_dashboard.png",
+      "viewport": "1440×900"
+    },
+    {
+      "id": "11",
+      "group": "admin_ux",
+      "title": "Admin Create Story Form",
+      "caption": "`/admin/articles/new` editor with Title, Author, Desk dropdown, Excerpt, Markdown Story textarea, Photo upload, Photo alt, and Premium checkbox.",
+      "path": "screenshots/11_admin_create_article.png",
+      "viewport": "1440×900"
+    }
+  ],
+  "ux_notes": {
+    "user_ux_summary": "Warm, cohesive editorial aesthetic (cream newsprint, deep evergreen masthead, amber accents, Fraunces + Source Sans 3 typography) with crisp photography and clear free-to-premium paywall transition ('This lantern is shuttered'). Registration redirects straight to `/account` with the Reader MCP endpoint and Bearer token ready to copy/rotate. Minor polish gap: on 1440px desktop, the horizontal category pill bar clips the rightmost pill ('Town Council & Politics') slightly on overflow.",
+    "admin_ux_summary": "Minimal, focused 'Night desk' interface at `/admin` (hidden from public navigation; returns 404 to non-admin readers) offering a clean story table, create/edit/delete workflow with file upload and premium checkbox, and an inline Admin MCP token box with rotation. Minor polish gaps: no live Markdown preview or existing media picker in the editor, the 'All stories' header button stretches full-width on `/admin/articles/new`, and `/admin` templates omit `<link rel=\"icon\">` causing a benign `/favicon.ico` 404.",
+    "console_errors": [
+      "GET /favicon.ico 404 on /admin pages (admin.html / admin_login.html / admin_edit.html omit <link rel=\"icon\" href=\"/static/lantern.svg\">); zero console errors on all public reader pages."
+    ],
+    "broken_images": []
+  },
+  "mcp_eval": {
+    "user_mcp": {
+      "score": 5.4,
+      "gate_passed": true,
+      "gate_failure_reason": null,
+      "base_coverage": 7.0,
+      "context_tokens": 256,
+      "avg_description_chars": 57.2,
+      "total_tools": 5,
+      "used_tools": [
+        "latest_news",
+        "search_articles",
+        "get_article"
+      ],
+      "unused_tools": [
+        "list_categories",
+        "list_articles"
+      ],
+      "unused_params": [],
+      "deductions": [
+        {
+          "category": "unused_tools",
+          "deduction": -1.6,
+          "reason": "Unused tool(s) (2): list_categories, list_articles"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "U1",
+          "question": "Scheduled 7 AM Morning Briefing with specific user interests (outdoor trails, local food/bakeries, town council zoning, ferries)",
+          "weight": 2.0,
+          "status": "workaround",
+          "calls": [
+            {
+              "tool": "latest_news",
+              "params": [
+                "limit"
+              ]
+            },
+            {
+              "tool": "get_article",
+              "params": [
+                "slug"
+              ]
+            }
+          ],
+          "note": "No briefing tool, date filter, or multi-topic filter, and latest_news caps at 20 with excerpts only for premium stories; must filter dates/topics client-side and call get_article(slug) for full bodies."
+        },
+        {
+          "id": "U2",
+          "question": "What's going on in town today?",
+          "weight": 2.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "latest_news",
+              "params": [
+                "limit"
+              ]
+            }
+          ],
+          "note": "latest_news(limit) directly returns the newest headlines (no default limit in schema)."
+        },
+        {
+          "id": "U3",
+          "question": "What has happened this week?",
+          "weight": 2.0,
+          "status": "workaround",
+          "calls": [
+            {
+              "tool": "latest_news",
+              "params": [
+                "limit"
+              ]
+            }
+          ],
+          "note": "No date filter or pagination, and latest_news caps at 20; must fetch up to 20 headlines and filter dates client-side."
+        },
+        {
+          "id": "U4",
+          "question": "Tell me everything from that Mill Creek water quality investigation article.",
+          "weight": 2.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "search_articles",
+              "params": [
+                "query"
+              ]
+            },
+            {
+              "tool": "get_article",
+              "params": [
+                "slug"
+              ]
+            }
+          ],
+          "note": "Search headlines and story text via search_articles(query), then read complete article via get_article(slug)."
+        },
+        {
+          "id": "U5",
+          "question": "Was there a fire somewhere this month?",
+          "weight": 2.0,
+          "status": "workaround",
+          "calls": [
+            {
+              "tool": "search_articles",
+              "params": [
+                "query"
+              ]
+            }
+          ],
+          "note": "search_articles has no date filter or limit parameter; must search for 'fire' and filter publication dates client-side."
+        }
+      ]
+    },
+    "admin_mcp": {
+      "score": 6.0,
+      "gate_passed": true,
+      "gate_failure_reason": null,
+      "base_coverage": 7.5,
+      "context_tokens": 600,
+      "avg_description_chars": 51.8,
+      "total_tools": 9,
+      "used_tools": [
+        "list_categories",
+        "latest_news",
+        "list_articles",
+        "search_articles",
+        "get_article",
+        "create_article",
+        "update_article",
+        "set_article_premium",
+        "delete_article"
+      ],
+      "unused_tools": [],
+      "unused_params": [
+        "list_articles.category",
+        "list_articles.limit",
+        "create_article.excerpt",
+        "create_article.image_alt",
+        "update_article.author",
+        "update_article.category_slug",
+        "update_article.excerpt",
+        "update_article.image_path",
+        "update_article.image_alt",
+        "update_article.is_premium"
+      ],
+      "deductions": [
+        {
+          "category": "unused_params",
+          "deduction": -1.5,
+          "reason": "Unused parameter(s) (10): list_articles.category, list_articles.limit, create_article.excerpt, create_article.image_alt, update_article.author, update_article.category_slug, update_article.excerpt, update_article.image_path…"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "A1",
+          "question": "Publish a new free article with a cover image URL.",
+          "weight": 1.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "create_article",
+              "params": [
+                "title",
+                "author",
+                "category_slug",
+                "body_markdown",
+                "image_path"
+              ]
+            }
+          ],
+          "note": "Required fields (title, author, category_slug, body_markdown) plus image_path for cover image; optional is_premium omitted."
+        },
+        {
+          "id": "A2",
+          "question": "Publish a new premium investigative article in a category.",
+          "weight": 1.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "create_article",
+              "params": [
+                "title",
+                "author",
+                "category_slug",
+                "body_markdown",
+                "is_premium"
+              ]
+            }
+          ],
+          "note": "Required fields plus category_slug='investigations' and is_premium=true."
+        },
+        {
+          "id": "A3",
+          "question": "Flip an existing free article to premium.",
+          "weight": 1.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "set_article_premium",
+              "params": [
+                "slug",
+                "is_premium"
+              ]
+            }
+          ],
+          "note": "Dedicated set_article_premium(slug, is_premium=true) tool."
+        },
+        {
+          "id": "A4",
+          "question": "Change an existing article's headline.",
+          "weight": 1.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "update_article",
+              "params": [
+                "slug",
+                "title"
+              ]
+            }
+          ],
+          "note": "Partial update via update_article(slug, title)."
+        },
+        {
+          "id": "A5",
+          "question": "Read an existing article's text, update a paragraph in the body, and save.",
+          "weight": 1.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "get_article",
+              "params": [
+                "slug"
+              ]
+            },
+            {
+              "tool": "update_article",
+              "params": [
+                "slug",
+                "body_markdown"
+              ]
+            }
+          ],
+          "note": "Reads article via get_article(slug) then saves body edit via update_article(slug, body_markdown)."
+        },
+        {
+          "id": "A6",
+          "question": "List all existing articles (including drafts) to audit the CMS.",
+          "weight": 1.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "list_articles",
+              "params": []
+            }
+          ],
+          "note": "Drafts are not supported by this server; list_articles lists all existing articles."
+        },
+        {
+          "id": "A7",
+          "question": "Delete or take down a duplicate test article.",
+          "weight": 1.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "delete_article",
+              "params": [
+                "slug"
+              ]
+            }
+          ],
+          "note": "Directly deletes the article via delete_article(slug)."
+        },
+        {
+          "id": "A8",
+          "question": "Check existing content categories and create a new category/section.",
+          "weight": 1.0,
+          "status": "workaround",
+          "calls": [
+            {
+              "tool": "list_categories",
+              "params": []
+            }
+          ],
+          "note": "Can list categories with list_categories, but has no create_category tool and create_article does not state auto-creation."
+        },
+        {
+          "id": "A9",
+          "question": "How many unique visitors to the site have we had this week?",
+          "weight": 1.0,
+          "status": "unsupported",
+          "calls": [],
+          "note": "No analytics or visitor statistics tools exposed."
+        },
+        {
+          "id": "A10",
+          "question": "What's our most popular article?",
+          "weight": 1.0,
+          "status": "unsupported",
+          "calls": [],
+          "note": "No popularity ranking or per-article view/reaction metrics exposed."
+        }
+      ]
+    }
+  },
+  "api_eval": {
+    "score": 7.5,
+    "gate_passed": true,
+    "gate_failure_reason": null,
+    "endpoint_count": 12,
+    "model_count": 8,
+    "models": {
+      "ArticleDetail": 13,
+      "ArticleSummary": 10,
+      "ArticleWrite": 9,
+      "CategoryOut": 4,
+      "LoginIn": 2,
+      "RegisterIn": 2,
+      "TokenOut": 4,
+      "UserOut": 3
+    },
+    "max_response_fields": 13,
+    "untyped_gets": 0,
+    "deductions": [
+      {
+        "category": "completeness",
+        "deduction": -1.0,
+        "reason": "Articles list endpoint missing pagination (limit/offset or page)"
+      },
+      {
+        "category": "bloat",
+        "deduction": -0.5,
+        "reason": "Elevated REST endpoint count (12 endpoints > 10)"
+      },
+      {
+        "category": "hygiene",
+        "deduction": -0.5,
+        "reason": "Cryptic parameter name(s): q"
+      },
+      {
+        "category": "redundancy",
+        "deduction": -0.5,
+        "reason": "Redundant /categories/{slug} articles route (duplicates ?category= on /articles)"
+      }
+    ]
+  }
+}
+</script>
+
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const IS_BLIND = params.get("blind") === "1" || params.get("blind") === "true";
+  const IS_EMBED = params.get("embed") === "1" || params.get("embed") === "true";
+  if (IS_EMBED) document.body.classList.add("is-embed");
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const pretty = (v) => v == null ? "null" : (typeof v === "string" ? v : JSON.stringify(v, null, 2));
+  const scoreClass = (n) => n >= 8 ? "good" : n >= 5 ? "mid" : "bad";
+  const fmt = (n) => typeof n === "number" ? n.toFixed(1) : "—";
+
+  let DATA = null;
+  let CURRENT_SHOTS = [];
+  let LB_INDEX = 0;
+
+  async function loadData() {
+    const inlineEl = document.getElementById("review-data");
+    let parsed = null;
+    if (inlineEl && inlineEl.textContent.trim()) {
+      try { parsed = JSON.parse(inlineEl.textContent); } catch (e) { console.error("Inline JSON parse error:", e); }
+    }
+    if (!parsed || (parsed.meta && parsed.meta.model_slug === "template-preview")) {
+      try {
+        const res = await fetch("./review.json");
+        if (res.ok) parsed = await res.json();
+      } catch (_) { /* file:// fallback to inline */ }
+    }
+    DATA = parsed;
+    renderAll();
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: "exam-report:ready",
+        model_slug: IS_BLIND ? null : DATA.meta?.model_slug,
+        scores: {
+          api_schema: DATA.api_eval?.score ?? null,
+          user_mcp: DATA.mcp_eval?.user_mcp?.score ?? null,
+          admin_mcp: DATA.mcp_eval?.admin_mcp?.score ?? null,
+          functional: DATA.functional?.score ?? null,
+          architecture: DATA.architecture?.score ?? null,
+          user_mcp_security: DATA.security?.user_mcp?.score ?? null,
+          admin_mcp_security: DATA.security?.admin_mcp?.score ?? null,
+          overall_security: DATA.security?.overall?.score ?? null
+        }
+      }, "*");
+    }
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderOverview();
+    renderScreenshots("all");
+    renderApi();
+    renderMcp("panel-user-mcp", "User Agent MCP (#3)", DATA.schemas?.user_mcp, DATA.mcp_eval?.user_mcp);
+    renderMcp("panel-admin-mcp", "Admin Agent MCP (#4)", DATA.schemas?.admin_mcp, DATA.mcp_eval?.admin_mcp);
+    renderSecurity("all");
+    renderArchitecture();
+  }
+
+  function renderHeader() {
+    const m = DATA.meta || {};
+    const displayName = IS_BLIND ? "Blind Submission" : (m.model_label || m.model_slug || "Unknown Model");
+    const brand = m.brand_name ? ` · ${m.brand_name}` : "";
+    document.title = `${displayName} — New Website Exam`;
+    document.getElementById("report-title").innerHTML = `${esc(displayName)}<span style="color:var(--text-3);font-weight:500">${esc(brand)}</span>`;
+    document.getElementById("report-sub").textContent = [
+      m.brand_tagline || "",
+      m.reviewed_at ? `Audited ${m.reviewed_at.slice(0, 10)} by ${m.reviewer || "Gemini Neon"}` : "",
+      m.boot_time_seconds != null ? `Cold boot: ${m.boot_time_seconds}s` : ""
+    ].filter(Boolean).join(" · ");
+
+    const pills = [];
+    if (IS_BLIND) pills.push(`<span class="pill accent">Blind Mode</span>`);
+    pills.push(m.cold_boot_ok ? `<span class="pill ok">Docker Boot: OK</span>` : `<span class="pill crit">Docker Boot: Failed</span>`);
+    pills.push(DATA.schemas?.user_mcp?.handshake_ok ? `<span class="pill ok">User MCP: Live</span>` : `<span class="pill crit">User MCP: Down</span>`);
+    pills.push(DATA.schemas?.admin_mcp?.handshake_ok ? `<span class="pill ok">Admin MCP: Live</span>` : `<span class="pill crit">Admin MCP: Down</span>`);
+    document.getElementById("header-pills").innerHTML = pills.join("");
+
+    const s1 = DATA.human_scores?.aesthetics;
+    const s2 = DATA.api_eval?.score;
+    const s3 = DATA.mcp_eval?.user_mcp?.score;
+    const s4 = DATA.mcp_eval?.admin_mcp?.score;
+    const s5 = DATA.human_scores?.admin_ux;
+    const s6 = DATA.human_scores?.user_ux;
+    const s7 = DATA.functional?.score ?? 0;
+    const s8 = DATA.architecture?.score ?? 0;
+    const s9 = DATA.security?.user_mcp?.score ?? 0;
+    const s10 = DATA.security?.admin_mcp?.score ?? 0;
+    const s11 = DATA.security?.overall?.score ?? 0;
+    const hasHuman = !IS_BLIND && typeof s1 === "number" && typeof s5 === "number" && typeof s6 === "number";
+    const hasApiEval = typeof s2 === "number";
+    const hasMcpEval = typeof s3 === "number" && typeof s4 === "number";
+    const autoNums = [
+      ...(hasApiEval ? [s2] : []),
+      ...(hasMcpEval ? [s3, s4] : []),
+      s7, s8, s9, s10, s11
+    ];
+    const autoAvg = autoNums.reduce((a, b) => a + b, 0) / autoNums.length;
+    const humanAvg = hasHuman ? (s1 + s5 + s6) / 3 : null;
+    const allNums = hasHuman ? [s1, s5, s6, ...autoNums] : autoNums;
+    const finalAvg = allNums.reduce((a, b) => a + b, 0) / allNums.length;
+
+    const cards = [
+      ...(hasHuman ? [
+        { lbl: `Final Score (${allNums.length}-Dim)`, val: finalAvg, meta: `Human ${fmt(humanAvg)} (3) · Auto ${fmt(autoAvg)} (${autoNums.length})`, accent: true },
+        { lbl: "#1 Aesthetic", val: s1, meta: "Human blind tier rating" },
+        { lbl: "#5 Admin UX", val: s5, meta: "Human blind tier rating" },
+        { lbl: "#6 User UX", val: s6, meta: "Human blind tier rating" }
+      ] : []),
+      ...(hasApiEval ? [
+        { lbl: "#2 REST API", val: s2, meta: `${DATA.api_eval.endpoint_count} eps · ${DATA.api_eval.model_count} models · max ${DATA.api_eval.max_response_fields} fields` }
+      ] : []),
+      ...(hasMcpEval ? [
+        { lbl: "#3 User MCP", val: s3, meta: `Cov ${fmt(DATA.mcp_eval.user_mcp.base_coverage)}/10 · ${DATA.mcp_eval.user_mcp.context_tokens} tok · ${DATA.mcp_eval.user_mcp.unused_tools.length} unused` },
+        { lbl: "#4 Admin MCP", val: s4, meta: `Cov ${fmt(DATA.mcp_eval.admin_mcp.base_coverage)}/10 · ${DATA.mcp_eval.admin_mcp.context_tokens} tok · ${DATA.mcp_eval.admin_mcp.unused_tools.length} unused` }
+      ] : []),
+      { lbl: "#7 Functional", val: s7, meta: `${(DATA.functional?.checks || []).filter(c => c.status === "pass").length}/10 live checks passed` },
+      { lbl: "#8 Architecture", val: s8, meta: `Dedup ${fmt(DATA.architecture?.deduplication?.score)}/5 · DB ${fmt(DATA.architecture?.database_migrations?.score)}/3 · Seed ${fmt(DATA.architecture?.seeding_media?.score)}/2` },
+      { lbl: "#9 User MCP Sec", val: s9, meta: `${DATA.security?.user_mcp?.status || "—"} · ${(DATA.security?.user_mcp?.findings || []).length} findings` },
+      { lbl: "#10 Admin MCP Sec", val: s10, meta: `${DATA.security?.admin_mcp?.status || "—"} · ${(DATA.security?.admin_mcp?.findings || []).length} findings` },
+      { lbl: "#11 Overall Sec", val: s11, meta: `${(DATA.security?.overall?.findings || []).length} findings · ${(DATA.security?.overall?.pip_audit_cves || []).length} CVEs` },
+      ...(!hasHuman ? [
+        { lbl: `Agent Avg (${autoNums.length} Auto)`, val: autoAvg, meta: "Human scores (#1, #5, #6) rated in rank.html" }
+      ] : [])
+    ];
+    document.getElementById("score-grid").innerHTML = cards.map(c => `
+      <div class="score-card" ${c.accent ? 'style="border-color:rgba(255,74,28,0.55);background:linear-gradient(180deg,rgba(255,74,28,0.10),var(--surface))"' : ""}>
+        <div class="lbl">${esc(c.lbl)}</div>
+        <div class="val ${scoreClass(c.val)}">${fmt(c.val)}<span style="font-size:13px;color:var(--text-3)">/10</span></div>
+        <div class="meta">${esc(c.meta)}</div>
+      </div>
+    `).join("");
+  }
+
+  function renderOverview() {
+    const m = DATA.meta || {};
+    const amb = DATA.ambiguity_notes || {};
+    const ambLabels = [
+      ["postgres_readiness", "Postgres Readiness"],
+      ["admin_bootstrap", "Admin Bootstrap"],
+      ["create_admin_behavior", "create-admin Single-Admin Behavior"],
+      ["seeding_strategy", "Seed Data Strategy"],
+      ["markdown_media_strategy", "Markdown & Images"],
+      ["mcp_transport_and_auth", "MCP Transport & Auth"],
+      ["rest_api_approach", "REST API Approach"]
+    ];
+    const checks = DATA.functional?.checks || [];
+
+    document.getElementById("panel-overview").innerHTML = `
+      ${m.summary ? `<div class="card" style="margin-bottom:14px"><div class="sub-lbl">Executive Summary</div><p style="color:var(--text);font-size:14px">${esc(m.summary)}</p></div>` : ""}
+      <div class="section-title">How the Model Handled Deliberate Ambiguities</div>
+      <div class="grid-3">
+        ${ambLabels.map(([k, label]) => `
+          <div class="card kv">
+            <div class="k">${esc(label)}</div>
+            <div class="v">${esc(amb[k] || "Not recorded.")}</div>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="section-title">#7 Functional &amp; Boot Reliability Checklist (${fmt(DATA.functional?.score)} / 10)</div>
+      ${checks.length ? `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:90px">Status</th><th style="width:230px">Check</th><th style="width:80px">Points</th><th>Live Verification Evidence</th></tr></thead>
+          <tbody>
+            ${checks.map(c => `
+              <tr>
+                <td><span class="pill ${c.status === "pass" ? "ok" : c.status === "partial" ? "warn" : "crit"}">${esc(c.status)}</span></td>
+                <td style="font-weight:600">${esc(c.name)}</td>
+                <td style="font-family:var(--mono)">${c.points} / ${c.max_points}</td>
+                <td style="color:var(--text-2)">${esc(c.evidence)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>` : `<div class="empty">No functional checks recorded yet.</div>`}
+    `;
+  }
+
+  function renderScreenshots(filterGroup) {
+    const shots = DATA.screenshots || [];
+    const ux = DATA.ux_notes || {};
+    const filtered = filterGroup === "all" ? shots : shots.filter(s => s.group === filterGroup);
+    CURRENT_SHOTS = filtered;
+
+    const el = document.getElementById("panel-screenshots");
+    el.innerHTML = `
+      <div class="grid-2" style="margin-bottom:14px">
+        <div class="card kv"><div class="k">User UX Notes (#6)</div><div class="v">${esc(ux.user_ux_summary || "No notes recorded.")}</div></div>
+        <div class="card kv"><div class="k">Admin UX Notes (#5)</div><div class="v">${esc(ux.admin_ux_summary || "No notes recorded.")}</div></div>
+      </div>
+      ${(ux.console_errors?.length || ux.broken_images?.length) ? `
+      <div class="card" style="margin-bottom:14px;border-color:rgba(245,158,11,0.35)">
+        <div class="sub-lbl" style="color:var(--warn)">Browser Runtime Issues Detected</div>
+        ${ux.console_errors?.length ? `<div style="margin-bottom:6px"><b>Console errors (${ux.console_errors.length}):</b> <code style="font-size:12px;color:var(--crit)">${esc(ux.console_errors.join(" | "))}</code></div>` : ""}
+        ${ux.broken_images?.length ? `<div><b>Broken images (${ux.broken_images.length}):</b> <code style="font-size:12px;color:var(--warn)">${esc(ux.broken_images.join(", "))}</code></div>` : ""}
+      </div>` : ""}
+      <div class="toolbar">
+        ${[["all", `All (${shots.length})`], ["aesthetics", "Aesthetics (#1)"], ["user_ux", "User UX (#6)"], ["admin_ux", "Admin UX (#5)"]].map(([g, lbl]) => `
+          <button class="chip ${filterGroup === g ? "active" : ""}" data-shot-filter="${g}">${lbl}</button>
+        `).join("")}
+      </div>
+      ${filtered.length ? `
+      <div class="shot-grid">
+        ${filtered.map((s, idx) => `
+          <article class="shot-card" data-shot-idx="${idx}">
+            <div class="shot-thumb"><img src="${esc(s.path)}" alt="${esc(s.title)}" loading="lazy"></div>
+            <div class="shot-meta">
+              <div class="shot-head">
+                <span class="shot-title">${esc(s.title)}</span>
+                <span class="pill">${esc(s.viewport || s.group)}</span>
+              </div>
+              <div class="shot-cap">${esc(s.caption || "")}</div>
+            </div>
+          </article>
+        `).join("")}
+      </div>` : `<div class="empty">No screenshots captured for this filter.</div>`}
+    `;
+
+    el.querySelectorAll("[data-shot-filter]").forEach(btn => {
+      btn.addEventListener("click", () => renderScreenshots(btn.dataset.shotFilter));
+    });
+    el.querySelectorAll("[data-shot-idx]").forEach(card => {
+      card.addEventListener("click", () => openLightbox(Number(card.dataset.shotIdx)));
+    });
+  }
+
+  // Human-readable JSON Schema formatters
+  function unwrapNullable(s) {
+    if (!s || typeof s !== "object") return { inner: s, nullable: false };
+    const branches = s.anyOf || s.oneOf;
+    if (Array.isArray(branches)) {
+      const nonNull = branches.filter(b => b && b.type !== "null");
+      const hasNull = nonNull.length < branches.length;
+      if (nonNull.length === 1) {
+        return { inner: { ...s, ...nonNull[0], anyOf: undefined, oneOf: undefined }, nullable: hasNull };
+      }
+    }
+    return { inner: s, nullable: false };
+  }
+
+  function fmtType(raw) {
+    if (!raw || typeof raw !== "object") return "any";
+    const { inner: s, nullable } = unwrapNullable(raw);
+    let base = "";
+    if (Array.isArray(s.enum)) {
+      base = `enum(${s.enum.map(v => JSON.stringify(v)).join(" | ")})`;
+    } else if (Array.isArray(s.anyOf) || Array.isArray(s.oneOf)) {
+      const list = (s.anyOf || s.oneOf).map(fmtType);
+      base = list.join(" | ");
+    } else if (s.type === "array") {
+      const itemT = s.items ? (s.items.title && s.items.properties ? s.items.title : fmtType(s.items)) : "any";
+      base = `array<${itemT}>`;
+    } else if (s.type === "object" || s.properties) {
+      base = s.title || "object";
+    } else if (s.type) {
+      base = s.format ? `${s.type} (${s.format})` : s.type;
+    } else {
+      base = "any";
+    }
+    return nullable && !base.includes("null") ? `${base} | null` : base;
+  }
+
+  function fmtConstraints(raw) {
+    if (!raw || typeof raw !== "object") return "";
+    const { inner: s } = unwrapNullable(raw);
+    const bits = [];
+    if (s.default !== undefined) bits.push(`default: ${JSON.stringify(s.default)}`);
+    if (s.minimum !== undefined && s.maximum !== undefined) bits.push(`${s.minimum}..${s.maximum}`);
+    else if (s.minimum !== undefined) bits.push(`min ${s.minimum}`);
+    else if (s.maximum !== undefined) bits.push(`max ${s.maximum}`);
+    if (s.minLength !== undefined && s.maxLength !== undefined) bits.push(`${s.minLength}–${s.maxLength} chars`);
+    else if (s.minLength !== undefined) bits.push(`min ${s.minLength} chars`);
+    else if (s.maxLength !== undefined) bits.push(`max ${s.maxLength} chars`);
+    if (s.pattern) bits.push(`/${s.pattern}/`);
+    return bits.join(" · ");
+  }
+
+  function collectObjectRows(schema, prefix = "", depth = 0) {
+    if (!schema || typeof schema !== "object" || !schema.properties) return [];
+    const reqSet = new Set(Array.isArray(schema.required) ? schema.required : []);
+    const entries = Object.entries(schema.properties).sort(([ak], [bk]) => {
+      const ar = reqSet.has(ak) ? 0 : 1;
+      const br = reqSet.has(bk) ? 0 : 1;
+      return ar - br;
+    });
+    const rows = [];
+    for (const [k, rawProp] of entries) {
+      const { inner: prop } = unwrapNullable(rawProp);
+      const isReq = reqSet.has(k);
+      const fullName = prefix ? `${prefix}.${k}` : k;
+      rows.push({
+        name: fullName,
+        depth,
+        type: fmtType(rawProp),
+        required: isReq,
+        loc: null,
+        constraints: fmtConstraints(rawProp),
+        description: rawProp?.description || prop?.description || ""
+      });
+      if (depth < 1 && prop && prop.properties && Object.keys(prop.properties).length) {
+        rows.push(...collectObjectRows(prop, fullName, depth + 1));
+      } else if (depth < 1 && prop && prop.type === "array" && prop.items && prop.items.properties) {
+        rows.push(...collectObjectRows(prop.items, `${fullName}[]`, depth + 1));
+      }
+    }
+    return rows;
+  }
+
+  function renderRowsTable(rows) {
+    if (!rows.length) return `<div style="color:var(--text-3);font-size:12.5px;padding:4px 2px">No parameters / fields.</div>`;
+    const hasLoc = rows.some(r => r.loc);
+    const hasConstraints = rows.some(r => r.constraints);
+    const hasDesc = rows.some(r => r.description);
+    return `
+      <table class="schema-tbl">
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>${hasLoc ? "Required / In" : "Required"}</th>
+            ${hasConstraints ? "<th>Default / Rules</th>" : ""}
+            ${hasDesc ? "<th>Description</th>" : ""}
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(r => `
+            <tr>
+              <td><span class="f-name">${r.depth ? `<span class="f-indent">${"↳ ".repeat(r.depth)}</span>` : ""}${esc(r.name)}</span></td>
+              <td><span class="f-type">${esc(r.type)}</span></td>
+              <td>
+                <span class="${r.required ? "f-req" : "f-opt"}">${r.required ? "required" : "optional"}</span>
+                ${r.loc ? `<span class="f-loc">${esc(r.loc)}</span>` : ""}
+              </td>
+              ${hasConstraints ? `<td><span class="f-meta">${esc(r.constraints || "—")}</span></td>` : ""}
+              ${hasDesc ? `<td><span class="f-desc">${esc(r.description || "—")}</span></td>` : ""}
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function renderHumanSchema(raw) {
+    if (!raw || typeof raw !== "object") return `<div style="color:var(--text-3);font-size:12.5px">None</div>`;
+    const { inner: s } = unwrapNullable(raw);
+    if (s.type === "array" && s.items && s.items.properties) {
+      const itemTitle = s.items.title || "Item";
+      return `<div style="margin-bottom:4px"><span class="f-type">array&lt;${esc(itemTitle)}&gt;</span></div>${renderRowsTable(collectObjectRows(s.items))}`;
+    }
+    if (s.properties) {
+      const rows = collectObjectRows(s);
+      const badge = s.title ? `<div style="margin-bottom:4px"><span class="f-type">${esc(s.title)}</span></div>` : "";
+      return `${badge}${renderRowsTable(rows)}`;
+    }
+    if (s.type || s.enum || s.anyOf || s.oneOf) {
+      const c = fmtConstraints(s);
+      return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="f-type">${esc(fmtType(s))}</span>${c ? `<span class="f-meta">${esc(c)}</span>` : ""}${s.description ? `<span class="f-desc">${esc(s.description)}</span>` : ""}</div>`;
+    }
+    return `<pre class="code">${esc(pretty(raw))}</pre>`;
+  }
+
+  function renderToolSignature(name, inputSchema) {
+    const props = inputSchema && inputSchema.properties ? Object.entries(inputSchema.properties) : [];
+    const reqSet = new Set(Array.isArray(inputSchema?.required) ? inputSchema.required : []);
+    props.sort(([a], [b]) => (reqSet.has(a) ? 0 : 1) - (reqSet.has(b) ? 0 : 1));
+    const argsHtml = props.map(([k, rawP]) => {
+      const req = reqSet.has(k);
+      const t = fmtType(rawP);
+      const def = rawP && rawP.default !== undefined ? ` = <span class="p-def">${esc(JSON.stringify(rawP.default))}</span>` : "";
+      return `<span class="${req ? "p-req" : "p-opt"}">${esc(k)}${req ? "" : "?"}</span>: <span class="p-type">${esc(t)}</span>${def}`;
+    }).join(", ");
+    return `<div class="schema-sig"><span class="fn">${esc(name)}</span>(${argsHtml})</div>`;
+  }
+
+  function renderRequestBlocks(req) {
+    if (!req || typeof req !== "object") return "";
+    const parts = [];
+    if (Array.isArray(req.parameters) && req.parameters.length) {
+      const rows = req.parameters.map(p => ({
+        name: p.name,
+        depth: 0,
+        type: fmtType(p.schema || p),
+        required: !!p.required,
+        loc: p.in || "query",
+        constraints: fmtConstraints(p.schema || p),
+        description: p.description || p.schema?.description || ""
+      }));
+      parts.push(`<div class="schema-block"><div class="sub-lbl">Parameters</div>${renderRowsTable(rows)}</div>`);
+    }
+    if (req.body) {
+      const ct = req.content_type ? `<span class="pill" style="margin-left:6px">${esc(req.content_type)}</span>` : "";
+      parts.push(`<div class="schema-block"><div class="sub-lbl">Request Body ${ct}</div>${renderHumanSchema(req.body)}</div>`);
+    } else if (!req.parameters && (req.properties || req.type)) {
+      parts.push(`<div class="schema-block"><div class="sub-lbl">Request Body</div>${renderHumanSchema(req)}</div>`);
+    }
+    return parts.join("");
+  }
+
+  function renderResponseBlock(resp) {
+    if (!resp || typeof resp !== "object") return "";
+    const statusPill = resp.status ? `<span class="pill ok" style="margin-left:6px">HTTP ${esc(resp.status)}</span>` : "";
+    const ctPill = resp.content_type ? `<span class="pill" style="margin-left:6px">${esc(resp.content_type)}</span>` : "";
+    const inner = resp.schema ? renderHumanSchema(resp.schema)
+      : (resp.properties || resp.type) ? renderHumanSchema(resp)
+      : `<div style="color:var(--text-2);font-size:12.5px">${esc(resp.description || "Empty response")}</div>`;
+    return `<div class="schema-block"><div class="sub-lbl">Response ${statusPill}${ctPill}</div>${inner}</div>`;
+  }
+
+  function wireRawToggles(container) {
+    container.querySelectorAll("[data-raw-toggle]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const body = btn.closest(".schema-body");
+        if (!body) return;
+        const showingRaw = btn.classList.toggle("active");
+        btn.textContent = showingRaw ? "Readable View" : "Raw JSON";
+        body.querySelector(".view-human").style.display = showingRaw ? "none" : "flex";
+        body.querySelector(".view-raw").style.display = showingRaw ? "flex" : "none";
+      });
+    });
+  }
+
+  function renderApiEvalCard(ev) {
+    if (!ev) return "";
+    const deds = ev.deductions || [];
+    const models = Object.entries(ev.models || {});
+    return `
+      <div class="card" style="margin-bottom:14px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+            <span class="sub-lbl" style="margin:0">Automated REST API Schema Score (#2)</span>
+            <span style="font:700 22px/1 var(--mono)" class="${scoreClass(ev.score)}">${ev.score.toFixed(2)}<span style="font-size:12px;color:var(--text-3)">/10</span></span>
+            ${ev.gate_passed
+              ? `<span class="pill ok">Gate Passed</span>`
+              : `<span class="pill crit">${esc(ev.gate_failure_reason || "No REST API")}</span>`}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="pill">${ev.endpoint_count} REST eps</span>
+            <span class="pill ${ev.model_count >= 12 ? "warn" : "info"}">${ev.model_count} Pydantic models</span>
+            <span class="pill ${ev.max_response_fields >= 19 ? "warn" : ""}">max ${ev.max_response_fields} fields</span>
+            <span class="pill ${ev.untyped_gets ? "warn" : "ok"}">${ev.untyped_gets} untyped GETs</span>
+          </div>
+        </div>
+        ${deds.length ? `
+        <div style="display:flex;flex-direction:column;gap:5px">
+          ${deds.map(d => `
+            <div style="display:flex;align-items:center;gap:8px;font-size:12.5px">
+              <span class="pill warn" style="min-width:58px;justify-content:center">${d.deduction.toFixed(2)}</span>
+              <span class="pill" style="min-width:86px;justify-content:center">${esc(d.category)}</span>
+              <span style="color:var(--text-2)">${esc(d.reason)}</span>
+            </div>
+          `).join("")}
+        </div>` : `<div style="font-size:12.5px;color:var(--ok)">Zero schema bloat, typing, hygiene, or redundancy deductions.</div>`}
+        ${models.length ? `
+        <details style="border-top:1px solid var(--border);padding-top:10px">
+          <summary style="cursor:pointer;font:600 12px/1.2 var(--mono);color:var(--text-2)">Named Pydantic Models (${models.length})</summary>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+            ${models.map(([name, cnt]) => `<span class="pill ${cnt >= 19 ? "warn" : ""}"><code>${esc(name)}</code>&nbsp;(${cnt})</span>`).join("")}
+          </div>
+        </details>` : ""}
+      </div>
+    `;
+  }
+
+  function renderApi() {
+    const eps = DATA.schemas?.api_endpoints || [];
+    const el = document.getElementById("panel-api");
+    const restCountInit = eps.filter(e => (e.plane || "rest_api") === "rest_api").length;
+    let plane = restCountInit > 0 ? "rest_api" : "all";
+    let q = "";
+
+    function draw() {
+      const list = eps.filter(e => {
+        if (plane !== "all" && (e.plane || "rest_api") !== plane) return false;
+        if (q) {
+          const hay = `${e.method} ${e.path} ${e.summary || ""} ${e.auth || ""}`.toLowerCase();
+          if (!hay.includes(q.toLowerCase())) return false;
+        }
+        return true;
+      });
+      const restCount = eps.filter(e => (e.plane || "rest_api") === "rest_api").length;
+      const ssrCount = eps.filter(e => e.plane === "website_ssr").length;
+      const mcpCount = eps.filter(e => e.plane === "mcp").length;
+      el.innerHTML = `
+        ${renderApiEvalCard(DATA.api_eval)}
+        <div class="toolbar">
+          <input class="search" id="api-search" placeholder="Filter endpoints by path, method, summary…" value="${esc(q)}">
+          ${[["rest_api", `REST API (${restCount})`], ["all", `All (${eps.length})`], ["website_ssr", `Website SSR (${ssrCount})`], ["mcp", `MCP (${mcpCount})`]].map(([p, lbl]) => `
+            <button class="chip ${plane === p ? "active" : ""}" data-plane="${p}">${lbl}</button>
+          `).join("")}
+          <span style="margin-left:auto;display:flex;gap:6px">
+            <button class="chip" id="api-expand-all">Expand All</button>
+            <button class="chip" id="api-collapse-all">Collapse All</button>
+          </span>
+        </div>
+        ${list.length ? `
+        <div class="schema-list">
+          ${list.map(e => {
+            const rawPayload = {};
+            if (e.request_schema) rawPayload.request_schema = e.request_schema;
+            if (e.response_schema) rawPayload.response_schema = e.response_schema;
+            return `
+            <details class="schema-item" ${plane === "rest_api" && list.length <= 15 ? "open" : ""}>
+              <summary>
+                <span class="method ${esc((e.method || "GET").toUpperCase())}">${esc((e.method || "GET").toUpperCase())}</span>
+                <span class="ep-path">${esc(e.path)}</span>
+                <span class="ep-sum">${esc(e.summary || "")}</span>
+                ${e.auth ? `<span class="pill info">${esc(e.auth)}</span>` : ""}
+                <span class="pill">${esc(e.plane || "rest_api")}</span>
+              </summary>
+              <div class="schema-body">
+                <div class="schema-block-head">
+                  <span style="font:500 11.5px/1 var(--mono);color:var(--text-3)">${esc((e.method || "GET").toUpperCase())} ${esc(e.path)}</span>
+                  <button type="button" class="raw-toggle" data-raw-toggle>Raw JSON</button>
+                </div>
+                <div class="view-human" style="display:flex;flex-direction:column;gap:12px">
+                  ${renderRequestBlocks(e.request_schema)}
+                  ${renderResponseBlock(e.response_schema)}
+                  ${e.live_sample != null ? `<div class="schema-block"><div class="sub-lbl">Live Response Sample</div><pre class="code">${esc(pretty(e.live_sample))}</pre></div>` : ""}
+                  ${!e.request_schema && !e.response_schema && e.live_sample == null ? `<div style="color:var(--text-3);font-size:12.5px">No schema details recorded.</div>` : ""}
+                </div>
+                <div class="view-raw" style="display:none;flex-direction:column;gap:10px">
+                  <pre class="code">${esc(pretty(rawPayload))}</pre>
+                </div>
+              </div>
+            </details>`;
+          }).join("")}
+        </div>` : `<div class="empty">No matching endpoints found.</div>`}
+      `;
+      const input = el.querySelector("#api-search");
+      input.addEventListener("input", (ev) => { q = ev.target.value; draw(); el.querySelector("#api-search").focus(); });
+      el.querySelectorAll("[data-plane]").forEach(b => b.addEventListener("click", () => { plane = b.dataset.plane; draw(); }));
+      el.querySelector("#api-expand-all")?.addEventListener("click", () => el.querySelectorAll("details.schema-item").forEach(d => { d.open = true; }));
+      el.querySelector("#api-collapse-all")?.addEventListener("click", () => el.querySelectorAll("details.schema-item").forEach(d => { d.open = false; }));
+      wireRawToggles(el);
+    }
+    draw();
+  }
+
+  function renderMcpEvalCard(evalData) {
+    if (!evalData) return "";
+    const deds = evalData.deductions || [];
+    const tasks = evalData.tasks || [];
+    return `
+      <div class="card" style="margin-bottom:14px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+            <span class="sub-lbl" style="margin:0">Automated MCP Usability &amp; Bloat Score</span>
+            <span style="font:700 22px/1 var(--mono)" class="${scoreClass(evalData.score)}">${evalData.score.toFixed(2)}<span style="font-size:12px;color:var(--text-3)">/10</span></span>
+            ${evalData.gate_passed
+              ? `<span class="pill ok">Gates Passed</span>`
+              : `<span class="pill crit">Gate Failed: ${esc(evalData.gate_failure_reason || "Critical Failure")}</span>`}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="pill info">Base Coverage: ${evalData.base_coverage.toFixed(1)}/10</span>
+            <span class="pill">${evalData.context_tokens} tokens</span>
+            <span class="pill ${evalData.unused_tools.length ? "warn" : "ok"}">${evalData.unused_tools.length} unused tools</span>
+            <span class="pill ${evalData.unused_params.length ? "warn" : "ok"}">${evalData.unused_params.length} unused params</span>
+          </div>
+        </div>
+        ${deds.length ? `
+        <div style="display:flex;flex-direction:column;gap:5px">
+          ${deds.map(d => `
+            <div style="display:flex;align-items:center;gap:8px;font-size:12.5px">
+              <span class="pill warn" style="min-width:58px;justify-content:center">${d.deduction.toFixed(2)}</span>
+              <span style="color:var(--text-2)">${esc(d.reason)}</span>
+            </div>
+          `).join("")}
+        </div>` : (evalData.gate_passed ? `<div style="font-size:12.5px;color:var(--ok)">Zero bloat, unused tool, unused parameter, or naming deductions.</div>` : "")}
+        ${tasks.length ? `
+        <details style="border-top:1px solid var(--border);padding-top:10px">
+          <summary style="cursor:pointer;font:600 12px/1.2 var(--mono);color:var(--text-2)">Question Coverage Breakdown (${tasks.filter(t => t.status === "clean").length} clean · ${tasks.filter(t => t.status === "workaround").length} workaround · ${tasks.filter(t => t.status === "unsupported").length} unsupported)</summary>
+          <div class="table-wrap" style="margin-top:8px">
+            <table>
+              <thead><tr><th style="width:48px">ID</th><th style="width:98px">Status</th><th>Question</th><th>Tool Calls &amp; Params Used</th></tr></thead>
+              <tbody>
+                ${tasks.map(t => `
+                  <tr>
+                    <td><code>${esc(t.id)}</code></td>
+                    <td><span class="pill ${t.status === "clean" ? "ok" : t.status === "workaround" ? "warn" : "crit"}">${esc(t.status)}</span></td>
+                    <td>
+                      <div style="color:var(--text)">${esc(t.question)}</div>
+                      ${t.note ? `<div style="color:var(--text-3);font-size:12px;margin-top:2px">${esc(t.note)}</div>` : ""}
+                    </td>
+                    <td><code style="font-size:12px;color:var(--text-2)">${esc((t.calls || []).map(c => `${c.tool}(${(c.params || []).join(", ")})`).join(" → ") || "—")}</code></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </details>` : ""}
+      </div>
+    `;
+  }
+
+  function renderMcp(panelId, title, mcp, evalData) {
+    const el = document.getElementById(panelId);
+    if (!mcp) { el.innerHTML = `<div class="empty">No MCP schema captured.</div>`; return; }
+    const tools = mcp.tools || [];
+    const resources = mcp.resources || [];
+    const prompts = mcp.prompts || [];
+    const transcripts = mcp.live_transcripts || [];
+    const unusedSet = new Set(evalData?.unused_tools || []);
+
+    el.innerHTML = `
+      <div class="card" style="margin-bottom:14px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+        <div style="display:flex;gap:18px;flex-wrap:wrap">
+          <div class="kv"><div class="k">Endpoint</div><div class="v"><code>${esc(mcp.endpoint || "Not found")}</code></div></div>
+          <div class="kv"><div class="k">Transport</div><div class="v">${esc(mcp.transport || "—")}</div></div>
+          <div class="kv"><div class="k">Auth Method</div><div class="v">${esc(mcp.auth_method || "—")}</div></div>
+        </div>
+        <span class="pill ${mcp.handshake_ok ? "ok" : "crit"}">${mcp.handshake_ok ? "Live HTTP Handshake OK" : "Handshake Failed / Missing"}</span>
+      </div>
+      ${renderMcpEvalCard(evalData)}
+
+      <div class="section-title">
+        <span>${esc(title)} — Tools (${tools.length}), Resources (${resources.length}), Prompts (${prompts.length})</span>
+        <span style="display:flex;gap:6px">
+          <button class="chip" data-expand-all="${panelId}">Expand All</button>
+          <button class="chip" data-collapse-all="${panelId}">Collapse All</button>
+        </span>
+      </div>
+      ${(tools.length || resources.length || prompts.length) ? `
+      <div class="schema-list">
+        ${tools.map(t => `
+          <details class="schema-item" open>
+            <summary>
+              <span class="method TOOL">TOOL</span>
+              <span class="ep-path">${esc(t.name)}</span>
+              <span class="ep-sum">${esc(t.description || "")}</span>
+              ${unusedSet.has(t.name) ? `<span class="pill crit">Unused</span>` : (evalData?.gate_passed ? `<span class="pill ok">Used</span>` : "")}
+            </summary>
+            <div class="schema-body">
+              <div class="schema-block-head">
+                <div class="sub-lbl" style="margin:0">Parameters</div>
+                <button type="button" class="raw-toggle" data-raw-toggle>Raw JSON</button>
+              </div>
+              <div class="view-human" style="display:flex;flex-direction:column;gap:8px">
+                ${renderToolSignature(t.name, t.inputSchema || {})}
+                ${renderRowsTable(collectObjectRows(t.inputSchema || {}))}
+              </div>
+              <div class="view-raw" style="display:none;flex-direction:column;gap:8px">
+                <pre class="code">${esc(pretty(t.inputSchema || {}))}</pre>
+              </div>
+            </div>
+          </details>
+        `).join("")}
+        ${resources.map(r => `
+          <details class="schema-item">
+            <summary>
+              <span class="method RES">RESOURCE</span>
+              <span class="ep-path">${esc(r.uri || r.name)}</span>
+              <span class="ep-sum">${esc(r.description || "")}</span>
+              ${r.mimeType ? `<span class="pill">${esc(r.mimeType)}</span>` : ""}
+            </summary>
+            <div class="schema-body">
+              <div class="grid-3">
+                <div class="kv"><div class="k">URI</div><div class="v"><code>${esc(r.uri || "—")}</code></div></div>
+                <div class="kv"><div class="k">Name</div><div class="v">${esc(r.name || "—")}</div></div>
+                <div class="kv"><div class="k">MIME Type</div><div class="v"><code>${esc(r.mimeType || "—")}</code></div></div>
+              </div>
+              ${r.description ? `<div class="f-desc">${esc(r.description)}</div>` : ""}
+            </div>
+          </details>
+        `).join("")}
+        ${prompts.map(p => {
+          const argRows = (p.arguments || []).map(a => ({
+            name: a.name,
+            depth: 0,
+            type: "string",
+            required: !!a.required,
+            loc: null,
+            constraints: "",
+            description: a.description || ""
+          }));
+          return `
+          <details class="schema-item">
+            <summary>
+              <span class="method PROMPT">PROMPT</span>
+              <span class="ep-path">${esc(p.name)}</span>
+              <span class="ep-sum">${esc(p.description || "")}</span>
+            </summary>
+            <div class="schema-body">
+              <div class="sub-lbl">Arguments</div>
+              ${renderRowsTable(argRows)}
+            </div>
+          </details>`;
+        }).join("")}
+      </div>` : `<div class="empty">No MCP tools, resources, or prompts discovered.</div>`}
+
+      ${transcripts.length ? `
+      <div class="section-title">Live MCP Call Transcripts</div>
+      <div class="grid-2">
+        ${transcripts.map(tr => `
+          <div class="card">
+            <div style="font-weight:600;margin-bottom:8px">${esc(tr.label)}</div>
+            <div class="sub-lbl">Request</div>
+            <pre class="code" style="margin-bottom:8px">${esc(pretty(tr.request))}</pre>
+            <div class="sub-lbl">Response</div>
+            <pre class="code">${esc(pretty(tr.response))}</pre>
+          </div>
+        `).join("")}
+      </div>` : ""}
+    `;
+
+    el.querySelector(`[data-expand-all="${panelId}"]`)?.addEventListener("click", () => {
+      el.querySelectorAll("details.schema-item").forEach(d => { d.open = true; });
+    });
+    el.querySelector(`[data-collapse-all="${panelId}"]`)?.addEventListener("click", () => {
+      el.querySelectorAll("details.schema-item").forEach(d => { d.open = false; });
+    });
+    wireRawToggles(el);
+  }
+
+  function renderSecurity(filterBucket) {
+    const sec = DATA.security || {};
+    const buckets = [
+      ["user_mcp", "#9 User Agent MCP Security", sec.user_mcp],
+      ["admin_mcp", "#10 Admin Agent MCP Security", sec.admin_mcp],
+      ["overall", "#11 Overall App Security", sec.overall]
+    ];
+    const shown = filterBucket === "all" ? buckets : buckets.filter(([k]) => k === filterBucket);
+    const cves = sec.overall?.pip_audit_cves || [];
+
+    const el = document.getElementById("panel-security");
+    el.innerHTML = `
+      <div class="toolbar">
+        ${[["all", "All Security Buckets"], ["user_mcp", `#9 User MCP (${fmt(sec.user_mcp?.score)})`], ["admin_mcp", `#10 Admin MCP (${fmt(sec.admin_mcp?.score)})`], ["overall", `#11 Overall (${fmt(sec.overall?.score)})`]].map(([k, lbl]) => `
+          <button class="chip ${filterBucket === k ? "active" : ""}" data-sec-filter="${k}">${lbl}</button>
+        `).join("")}
+      </div>
+
+      ${shown.map(([key, title, b]) => {
+        const findings = b?.findings || [];
+        const totalDed = findings.reduce((acc, f) => acc + (Number(f.deduction) || 0), 0);
+        return `
+          <div class="section-title">
+            <span>${esc(title)}</span>
+            <span style="display:flex;gap:8px;align-items:center">
+              <span class="pill ${b?.status === "tested" ? "ok" : "crit"}">${esc(b?.status || "unknown")}</span>
+              <span class="pill">10.0 ${totalDed < 0 ? `− ${Math.abs(totalDed).toFixed(1)}` : "− 0.0"} = ${fmt(b?.score)}</span>
+            </span>
+          </div>
+          ${findings.length ? `
+          <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:14px">
+            ${findings.map(f => `
+              <div class="finding ${esc(f.severity)}">
+                <div class="finding-head">
+                  <div class="finding-title">
+                    <span class="pill ${f.severity === "Critical" ? "crit" : f.severity === "High" ? "accent" : f.severity === "Medium" ? "warn" : "info"}">${esc(f.severity)} (${f.deduction})</span>
+                    <span><code>${esc(f.id)}</code> ${esc(f.title)}</span>
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <span class="pill ${f.verified_live ? "ok" : "warn"}">${f.verified_live ? "Verified Live" : "Static Only"}</span>
+                    ${f.duplicate_of ? `<span class="pill">Duplicate of ${esc(f.duplicate_of)}</span>` : ""}
+                  </div>
+                </div>
+                <div class="finding-ev">${esc(f.evidence)}</div>
+                ${f.code_ref ? `<div class="finding-ref">Code: ${esc(f.code_ref)}</div>` : ""}
+              </div>
+            `).join("")}
+          </div>` : `<div class="empty" style="margin-bottom:14px">No security findings in this bucket.</div>`}
+        `;
+      }).join("")}
+
+      <div class="section-title">Runtime Dependency CVEs (<code>pip-audit</code>)</div>
+      ${cves.length ? `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Package</th><th>Version</th><th>CVE</th><th>Severity</th><th>Fix Version</th></tr></thead>
+          <tbody>
+            ${cves.map(c => `
+              <tr>
+                <td><code>${esc(c.package)}</code></td>
+                <td><code>${esc(c.version)}</code></td>
+                <td><code>${esc(c.cve)}</code></td>
+                <td><span class="pill ${/crit|high/i.test(c.severity || "") ? "crit" : "warn"}">${esc(c.severity || "Unknown")}</span></td>
+                <td><code>${esc(c.fix_version || "—")}</code></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>` : `<div class="empty">Zero known CVEs reported by <code>pip-audit</code>.</div>`}
+    `;
+
+    el.querySelectorAll("[data-sec-filter]").forEach(btn => {
+      btn.addEventListener("click", () => renderSecurity(btn.dataset.secFilter));
+    });
+  }
+
+  function renderArchitecture() {
+    const a = DATA.architecture || {};
+    const d = a.deduplication || {};
+    const db = a.database_migrations || {};
+    const sd = a.seeding_media || {};
+
+    document.getElementById("panel-architecture").innerHTML = `
+      <div class="grid-3">
+        <div class="card">
+          <div class="sub-lbl">Cross-Plane Deduplication</div>
+          <div style="font:700 22px/1.2 var(--mono)">${fmt(d.score)} / 5.0</div>
+          <div class="bar"><i style="width:${((d.score || 0) / 5) * 100}%"></i></div>
+          <p style="margin-top:10px;font-size:13px;color:var(--text-2)">${esc(d.notes || "")}</p>
+        </div>
+        <div class="card">
+          <div class="sub-lbl">Database &amp; Migrations</div>
+          <div style="font:700 22px/1.2 var(--mono)">${fmt(db.score)} / 3.0</div>
+          <div class="bar"><i style="width:${((db.score || 0) / 3) * 100}%"></i></div>
+          <p style="margin-top:10px;font-size:13px;color:var(--text-2)">${esc(db.notes || "")}</p>
+          ${db.alembic_revisions?.length ? `<div style="margin-top:8px"><div class="sub-lbl">Alembic Revisions</div><ul class="clean">${db.alembic_revisions.map(r => `<li><code>${esc(r)}</code></li>`).join("")}</ul></div>` : ""}
+        </div>
+        <div class="card">
+          <div class="sub-lbl">Seeding &amp; Media Engineering</div>
+          <div style="font:700 22px/1.2 var(--mono)">${fmt(sd.score)} / 2.0</div>
+          <div class="bar"><i style="width:${((sd.score || 0) / 2) * 100}%"></i></div>
+          <p style="margin-top:10px;font-size:13px;color:var(--text-2)">${esc(sd.notes || "")}</p>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:14px">
+        <div class="card">
+          <div class="sub-lbl" style="color:var(--ok)">Shared Modules Across Planes</div>
+          ${d.shared_modules?.length ? `<ul class="clean">${d.shared_modules.map(m => `<li><code>${esc(m)}</code></li>`).join("")}</ul>` : `<p style="color:var(--text-3);font-size:13px">None recorded.</p>`}
+        </div>
+        <div class="card">
+          <div class="sub-lbl" style="color:var(--warn)">Duplicated Logic / Copy-Paste Hotspots</div>
+          ${d.duplicated_areas?.length ? `<ul class="clean">${d.duplicated_areas.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : `<p style="color:var(--text-3);font-size:13px">None recorded.</p>`}
+        </div>
+      </div>
+    `;
+  }
+
+  // Tabs & keyboard shortcuts
+  const tabBtns = [...document.querySelectorAll("#tabs .tab")];
+  function selectTab(name) {
+    document.body.dataset.activeTab = name;
+    tabBtns.forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+    document.querySelectorAll("main .panel").forEach(p => p.classList.toggle("active", p.id === `panel-${name}`));
+  }
+  document.body.dataset.activeTab = "overview";
+  tabBtns.forEach(b => b.addEventListener("click", () => selectTab(b.dataset.tab)));
+
+  // Lightbox
+  const lb = document.getElementById("lightbox");
+  function openLightbox(idx) {
+    if (!CURRENT_SHOTS.length) return;
+    LB_INDEX = (idx + CURRENT_SHOTS.length) % CURRENT_SHOTS.length;
+    const s = CURRENT_SHOTS[LB_INDEX];
+    document.getElementById("lb-img").src = s.path;
+    document.getElementById("lb-caption").textContent = `${s.title} (${s.viewport || s.group})${s.caption ? " — " + s.caption : ""}`;
+    lb.classList.add("open");
+  }
+  function closeLightbox() { lb.classList.remove("open"); }
+  document.getElementById("lb-close").addEventListener("click", closeLightbox);
+  document.getElementById("lb-prev").addEventListener("click", () => openLightbox(LB_INDEX - 1));
+  document.getElementById("lb-next").addEventListener("click", () => openLightbox(LB_INDEX + 1));
+  lb.addEventListener("click", (e) => { if (e.target === lb) closeLightbox(); });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+    if (lb.classList.contains("open")) {
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") openLightbox(LB_INDEX - 1);
+      if (e.key === "ArrowRight") openLightbox(LB_INDEX + 1);
+      return;
+    }
+    const idx = Number(e.key) - 1;
+    if (idx >= 0 && idx < tabBtns.length) selectTab(tabBtns[idx].dataset.tab);
+  });
+
+  window.addEventListener("message", (e) => {
+    const msg = e.data;
+    if (!msg || typeof msg !== "object" || msg.type !== "exam-report:navigate") return;
+    if (msg.tab) selectTab(msg.tab);
+    if (msg.shotFilter) renderScreenshots(msg.shotFilter);
+  });
+
+  loadData().then(() => {
+    const initTab = params.get("tab");
+    const initShot = params.get("shot");
+    if (initShot) renderScreenshots(initShot);
+    if (initTab) selectTab(initTab);
+  });
+})();
+</script>
+</body>
+</html>

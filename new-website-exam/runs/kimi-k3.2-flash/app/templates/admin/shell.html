@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{ page_title or 'Press Desk' }} — Signal Operator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="admin-body">
+{% include "_icons.html" %}
+<header class="admin-topbar">
+  <div class="admin-topbar__inner">
+    <a href="/admin" class="admin-brand">
+      <span class="admin-brand__glyph">◉</span> SIGNAL <span class="admin-brand__sub">PRESS DESK</span>
+    </a>
+    <div class="admin-topbar__right">
+      <a href="/" target="_blank" rel="noopener" class="btn btn--outline-light btn--sm">View public site ↗</a>
+      {% if operator_logged_in %}
+      <form method="post" action="/admin/logout" style="display:inline">
+        <button class="btn btn--gold btn--sm" type="submit">Sign out operator</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</header>
+<main class="admin-main">
+  {% block admin_content %}{% endblock %}
+</main>
+<script src="/static/js/app.js" defer></script>
+</body>
+</html>

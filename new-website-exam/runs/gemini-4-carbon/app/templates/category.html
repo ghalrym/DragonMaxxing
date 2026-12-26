@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category.name }} — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:2rem;">
+  <header style="border-bottom:3px double var(--rule-strong); padding-bottom:1.5rem; margin-bottom:2rem;">
+    <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:0.5rem;">
+      <span class="badge badge-category" style="border-color: {{ category.accent_color }};">Editorial Section Desk</span>
+      <span style="font-family:var(--font-mono); font-size:0.78rem; color:var(--ink-muted);">
+        {{ total_in_category }} Dispatches · {{ premium_in_category }} Subscriber Exclusive
+      </span>
+    </div>
+    <h1 style="font-family:var(--font-display); font-size:clamp(2rem, 3.5vw, 2.85rem); margin:0 0 0.5rem;">
+      {{ category.name }}
+    </h1>
+    <p style="font-family:var(--font-body); font-size:1.15rem; color:var(--ink-secondary); max-width:740px; margin:0 0 1.2rem;">
+      {{ category.description or category.tagline }}
+    </p>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+      <div class="filter-tabs">
+        <a href="/category/{{ category.slug }}?filter=all" class="filter-tab {% if filter_type == 'all' %}active{% endif %}">All ({{ total_in_category }})</a>
+        <a href="/category/{{ category.slug }}?filter=free" class="filter-tab {% if filter_type == 'free' %}active{% endif %}">Public Free ({{ total_in_category - premium_in_category }})</a>
+        <a href="/category/{{ category.slug }}?filter=premium" class="filter-tab {% if filter_type == 'premium' %}active{% endif %}">✦ Subscriber Exclusives ({{ premium_in_category }})</a>
+      </div>
+      <a href="/api/categories/{{ category.slug }}" class="btn btn-outline btn-sm" target="_blank" rel="noopener">
+        { } View Desk JSON via REST API
+      </a>
+    </div>
+  </header>
+
+  {% if articles %}
+  <div class="articles-grid">
+    {% for art in articles %}
+    <article class="story-card">
+      {% if art.image_url %}
+      <a href="/article/{{ art.slug }}" class="story-card-img">
+        <img src="{{ art.image_url }}" alt="{{ art.image_alt or art.title }}" />
+      </a>
+      {% endif %}
+      <div class="story-card-body">
+        <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+          <span class="badge badge-category">{{ category.name }}</span>
+          {% if art.is_premium %}
+            <span class="badge badge-premium">✦ Subscriber Exclusive</span>
+          {% endif %}
+        </div>
+        <h2 class="story-card-title">
+          <a href="/article/{{ art.slug }}">{{ art.title }}</a>
+        </h2>
+        <p class="story-card-excerpt">{{ art.summary }}</p>
+        <div class="byline-row" style="border-top:1px solid var(--rule-light); padding-top:0.7rem; justify-content:space-between;">
+          <span><strong style="color:var(--ink-primary);">By {{ art.author }}</strong> · {{ art.published_at | editorial_date }}</span>
+          <span>{{ art.content | reading_time }} min · 🏮 {{ art.sparks_count }}</span>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div style="background:var(--bg-card); border:1px solid var(--rule-light); border-radius:var(--radius-md); padding:2.5rem; text-align:center; margin-bottom:2.5rem;">
+    <h3 style="font-family:var(--font-display); margin-top:0;">No matching dispatches in this filter</h3>
+    <p style="color:var(--ink-secondary);">Switch back to All dispatches or browse another Cedarbrook desk below.</p>
+    <a href="/category/{{ category.slug }}" class="btn btn-primary btn-sm">Show All in {{ category.name }}</a>
+  </div>
+  {% endif %}
+
+  {% if other_articles %}
+  <section style="margin-top:3rem; padding-top:1.75rem; border-top:2px solid var(--rule-strong);">
+    <h2 style="font-family:var(--font-display); font-size:1.45rem; margin:0 0 1.25rem;">More Across Cedarbrook Desks</h2>
+    <div class="articles-grid">
+      {% for other in other_articles %}
+      <article class="story-card">
+        <div class="story-card-body">
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <a href="/category/{{ other.category.slug }}" class="badge badge-category">{{ other.category.name }}</a>
+            {% if other.is_premium %}
+              <span class="badge badge-premium">Exclusive</span>
+            {% endif %}
+          </div>
+          <h3 class="story-card-title"><a href="/article/{{ other.slug }}">{{ other.title }}</a></h3>
+          <p class="story-card-excerpt">{{ other.summary }}</p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

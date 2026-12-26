@@ -1,0 +1,25 @@
+{% macro label(story) -%}
+<span class="topic">{{ story.category.nav_label }}</span>
+{%- endmacro %}
+
+{% macro member_badge() -%}
+<span class="member-badge"><i aria-hidden="true">✦</i> Premium</span>
+{%- endmacro %}
+
+{% macro art_image(story, classes='', eager=false) -%}
+{% if story.image_url %}
+  <img src="{{ story.image_url }}" alt="{{ story.image_alt }}" class="{{ classes }}" {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+{% else %}
+  <div class="image-placeholder {{ classes }}" aria-hidden="true"><span>✦</span></div>
+{% endif %}
+{%- endmacro %}
+
+{% macro card(story, show_summary=true) -%}
+<article class="story-card">
+  <a class="card-image" href="/articles/{{ story.slug }}" tabindex="-1" aria-hidden="true">{{ art_image(story) }}</a>
+  <div class="story-labels">{{ label(story) }}{% if story.premium %}{{ member_badge() }}{% endif %}</div>
+  <h3><a href="/articles/{{ story.slug }}">{{ story.title }}</a></h3>
+  {% if show_summary %}<p>{{ story.summary }}</p>{% endif %}
+  <div class="story-byline">{{ story.byline }} <span aria-hidden="true">·</span> <time datetime="{{ story.published_at.date() }}">{{ story.published_at | story_date }}</time></div>
+</article>
+{%- endmacro %}

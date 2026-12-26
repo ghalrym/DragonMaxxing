@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "cards.html" import card %}
+{% block title %}{% if section %}{{ section.name }}{% else %}Story archive{% endif %} · The Cedar Post{% endblock %}
+{% block content %}
+<header class="page-heading">
+  {% if section %}
+    <a class="topic" href="/">Front Page</a>
+    <h1>{{ section.name }}</h1>
+    <p>{{ section.description }}</p>
+  {% else %}
+    <h1>Story archive</h1>
+    <form class="archive-search" method="get" action="/search" role="search">
+      <label for="archive-q" class="sr-only">Search by headline, summary or author</label>
+      <input type="search" id="archive-q" name="q" maxlength="100" value="{{ query }}" placeholder="Search by headline, summary or author">
+      <button class="button" type="submit">Search</button>
+    </form>
+  {% endif %}
+</header>
+<div class="results-caption">
+  {{ total }} {% if total == 1 %}story{% else %}stories{% endif %}{% if query %} for “{{ query }}”{% endif %}
+</div>
+{% if stories %}
+<div class="story-grid listing-grid">{% for story in stories %}{{ card(story) }}{% endfor %}</div>
+{% else %}
+<p class="empty">{% if query %}Try a different headline, topic or author.{% else %}There are no stories on this page yet.{% endif %}</p>
+{% endif %}
+{% if current > 1 or has_more %}
+<nav class="pager" aria-label="Story pages">
+  {% if current > 1 %}<a class="button outline" href="?{{ urlencode({'q': query, 'page_number': current - 1} if query else {'page_number': current - 1}) }}">← Previous</a>{% endif %}
+  {% if has_more %}<a class="button outline" href="?{{ urlencode({'q': query, 'page_number': current + 1} if query else {'page_number': current + 1}) }}">Next →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

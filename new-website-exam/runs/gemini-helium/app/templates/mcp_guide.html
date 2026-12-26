@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Connect Your AI Agent (MCP) — {{ site_name }}{% endblock %}
+
+{% block content %}
+  <div class="category-hero" style="border-top-color:var(--lantern);">
+    <span class="badge badge-premium">Streamable HTTP · Model Context Protocol</span>
+    <h1>Connect Your AI Agent to Cedarbrook</h1>
+    <p>
+      Every free Cedarbrook Lantern account includes a personal Bearer token for our Streamable HTTP MCP server at <code>{{ base_url }}/mcp</code>. Your agent gets real-time local headlines, archive search, executive briefings, and full text of Subscriber Exclusive reports.
+    </p>
+    <div style="margin-top:16px;" class="flex-row">
+      {% if current_user %}
+        <a href="/account" class="btn btn-lantern">Manage My Tokens</a>
+      {% else %}
+        <a href="/register" class="btn btn-lantern">Create Free Account</a>
+      {% endif %}
+      <a href="/docs" class="btn btn-outline">Open REST API Docs</a>
+    </div>
+  </div>
+
+  <div class="editor-grid">
+    <div class="panel-card">
+      <h2 class="mt-0">1. Client Configuration JSON</h2>
+      <p class="text-muted" style="font-size:0.9rem;">Paste this into Claude Desktop, Cursor, or any MCP-over-HTTP client:</p>
+      <div class="code-block-wrap">
+        <button type="button" class="copy-btn" data-copy-target="guide-json">Copy</button>
+        <pre id="guide-json" class="code-block">{
+  "mcpServers": {
+    "cedarbrook-lantern": {
+      "url": "{{ base_url }}/mcp",
+      "headers": {
+        "Authorization": "Bearer ctl_u_YOUR_TOKEN"
+      }
+    }
+  }
+}</pre>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h2 class="mt-0">2. Quick Test with cURL</h2>
+      <p class="text-muted" style="font-size:0.9rem;">Test the JSON-RPC 2.0 endpoint directly from your terminal:</p>
+      <div class="code-block-wrap">
+        <button type="button" class="copy-btn" data-copy-target="guide-curl">Copy</button>
+        <pre id="guide-curl" class="code-block">curl -s {{ base_url }}/mcp \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ctl_u_YOUR_TOKEN" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+      "name": "get_latest_news",
+      "arguments": {"limit": 5}
+    }
+  }'</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <h2 class="mt-0">Available Reader MCP Tools</h2>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr><th>Tool</th><th>Arguments</th><th>What It Returns</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="text-mono">get_latest_news</td><td class="text-mono">limit, category, include_premium, include_body</td><td>Most up-to-date published dispatches across Cedarbrook.</td></tr>
+          <tr><td class="text-mono">search_news</td><td class="text-mono">query, category, limit</td><td>Full-text search including Subscriber Exclusive investigations.</td></tr>
+          <tr><td class="text-mono">get_article</td><td class="text-mono">slug_or_id</td><td>Complete Markdown body, image URL, and metadata for one story.</td></tr>
+          <tr><td class="text-mono">list_categories</td><td class="text-mono">—</td><td>All content desks with descriptions and article counts.</td></tr>
+          <tr><td class="text-mono">get_category_news</td><td class="text-mono">category_slug, limit</td><td>Latest stories from a specific section desk.</td></tr>
+          <tr><td class="text-mono">get_front_page</td><td class="text-mono">—</td><td>Lead story, featured briefs, exclusives, and live wire telemetry.</td></tr>
+          <tr><td class="text-mono">get_briefing</td><td class="text-mono">limit, since_hours</td><td>Formatted executive digest ready to summarize aloud.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <h2 class="mt-0">REST API Endpoints</h2>
+    <p class="text-muted" style="font-size:0.9rem;">Prefer plain HTTP JSON? Every resource is also exposed via our REST API (explore interactively at <a href="/docs" style="color:var(--accent);font-weight:600;">/docs</a>).</p>
+    <div class="code-block-wrap">
+      <pre class="code-block">GET  /api/v1/articles                 # Filter: ?category=&is_premium=&q=&limit=&offset=
+GET  /api/v1/articles/{slug_or_id}    # Full body with Bearer token; teaser for premium when unauth
+GET  /api/v1/categories               # All desks with published article counts
+GET  /api/v1/categories/{slug}/articles
+GET  /api/v1/search?q=lantern
+GET  /api/v1/edition/status           # Live Cedarbrook wire telemetry
+POST /api/v1/auth/register            # Create free reader account
+POST /api/v1/auth/login               # Authenticate reader session
+GET  /api/v1/me/tokens                # List reader MCP tokens
+POST /api/v1/me/tokens                # Mint a new reader MCP token</pre>
+    </div>
+  </div>
+{% endblock %}

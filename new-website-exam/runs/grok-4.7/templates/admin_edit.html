@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if article %}Edit story{% else %}New story{% endif %} · Night desk</title>
+  <link rel="stylesheet" href="/static/css/lantern.css">
+</head>
+<body class="admin-body">
+  <header class="mast">
+    <div class="mast-inner">
+      <a class="brand" href="/admin"><strong>Night desk</strong></a>
+      <a class="btn ghost" href="/admin">All stories</a>
+    </div>
+  </header>
+  <main class="wrap narrow">
+    <h1>{% if article %}Edit story{% else %}New story{% endif %}</h1>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    <form class="stack" method="post" enctype="multipart/form-data" action="{% if article %}/admin/articles/{{ article.slug }}{% else %}/admin/articles/new{% endif %}">
+      <label>Title <input name="title" required value="{{ article.title if article else '' }}"></label>
+      <label>Author <input name="author" required value="{{ article.author if article else 'Night desk' }}"></label>
+      <label>Desk
+        <select name="category_slug" required>
+          {% for category in categories %}
+            <option value="{{ category.slug }}" {% if article and article.category.slug == category.slug %}selected{% endif %}>{{ category.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Excerpt <textarea name="excerpt" rows="3">{{ article.excerpt if article else '' }}</textarea></label>
+      <label>Story <textarea name="body_markdown" rows="16" required>{{ article.body_markdown if article else '' }}</textarea></label>
+      <label>Photo <input name="image" type="file" accept="image/*"></label>
+      <label>Photo alt <input name="image_alt" value="{{ article.image_alt if article and article.image_alt else '' }}"></label>
+      <label class="check"><input type="checkbox" name="is_premium" {% if article and article.is_premium %}checked{% endif %}> Premium article</label>
+      <button class="btn" type="submit">Save story</button>
+    </form>
+    {% if article %}
+      <form method="post" action="/admin/articles/{{ article.slug }}/delete" onsubmit="return confirm('Delete this story?')">
+        <button class="btn danger" type="submit">Delete story</button>
+      </form>
+    {% endif %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="auth-card">
+    <span class="badge badge-free" style="margin-bottom:0.65rem;">Reader Press Pass</span>
+    <h1>Sign In to The Lantern</h1>
+    <p style="margin:0 0 1.35rem;color:var(--ink-muted);font-size:0.92rem;">
+      Access all Subscriber Exclusive investigations, your saved Clipping Box, and your personal
+      AI Agent MCP keys.
+    </p>
+
+    {% if error %}
+      <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form action="/login" method="post">
+      <input type="hidden" name="next_url" value="{{ next_url }}" />
+
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input
+          id="username"
+          name="username"
+          type="text"
+          class="form-control"
+          required
+          autofocus
+          value="{{ form_username|default('') }}"
+          placeholder="your_username"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          class="form-control"
+          required
+          placeholder="••••••••"
+        />
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.35rem;">
+        Sign In
+      </button>
+    </form>
+
+    <p style="margin:1.35rem 0 0;text-align:center;font-size:0.88rem;color:var(--ink-muted);">
+      New to Cedarbrook?
+      <a href="/register?next={{ next_url }}" style="color:var(--amber);font-weight:700;">
+        Create a free reader account
+      </a>
+    </p>
+  </div>
+{% endblock %}

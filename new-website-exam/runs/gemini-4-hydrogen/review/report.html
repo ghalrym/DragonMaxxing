@@ -1,0 +1,4642 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>New Website Exam — Live Audit Report</title>
+<style>
+:root {
+  --bg: #111114;
+  --surface: #18181d;
+  --surface-2: #222229;
+  --surface-3: #2b2b34;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #f3f1ec;
+  --text-2: #a6a39b;
+  --text-3: #76736c;
+  --accent: #ff4a1c;
+  --accent-soft: rgba(255, 74, 28, 0.14);
+  --ok: #4ade80;
+  --ok-soft: rgba(74, 222, 128, 0.12);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.14);
+  --crit: #f87171;
+  --crit-soft: rgba(248, 113, 113, 0.14);
+  --info: #60a5fa;
+  --info-soft: rgba(96, 165, 250, 0.14);
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); color: var(--text); font: 400 14px/1.5 var(--font); -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1; }
+a { color: var(--info); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+code, pre { font-family: var(--mono); }
+
+.wrap { max-width: 1460px; margin: 0 auto; padding: 20px clamp(14px, 3vw, 32px) 64px; }
+body.is-embed .wrap { padding: 8px 16px 36px; }
+body.is-embed .header { display: none; }
+body.is-embed:not([data-active-tab="overview"]) .score-grid { display: none; }
+body.is-embed .score-grid { margin-top: 8px; }
+body.is-embed .tabs { margin-top: 0; padding: 8px 0; }
+
+/* Header */
+.header {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding-bottom: 18px; border-bottom: 1px solid var(--border);
+}
+.title-block h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.title-block .sub { color: var(--text-2); margin-top: 4px; font-size: 13px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+  font: 600 11px/1.2 var(--mono); letter-spacing: 0.03em; text-transform: uppercase;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2);
+}
+.pill.ok { background: var(--ok-soft); color: var(--ok); border-color: rgba(74,222,128,0.28); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(245,158,11,0.3); }
+.pill.crit { background: var(--crit-soft); color: var(--crit); border-color: rgba(248,113,113,0.3); }
+.pill.info { background: var(--info-soft); color: var(--info); border-color: rgba(96,165,250,0.3); }
+.pill.accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(255,74,28,0.3); }
+
+/* Scorecards */
+.score-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px;
+  margin-top: 18px;
+}
+.score-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.score-card .lbl { font: 500 11px/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); }
+.score-card .val { font: 700 26px/1.1 var(--mono); letter-spacing: -0.02em; }
+.score-card .meta { font-size: 12px; color: var(--text-2); }
+.val.good { color: var(--ok); }
+.val.mid { color: var(--warn); }
+.val.bad { color: var(--crit); }
+
+/* Tabs */
+.tabs {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-top: 18px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 20; padding-top: 8px;
+}
+.tab {
+  padding: 7px 11px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border);
+  font: 500 12.5px/1 var(--font); color: var(--text-2); display: inline-flex; align-items: center; gap: 6px;
+  transition: background 120ms, color 120ms, border-color 120ms;
+}
+.tab:hover { background: var(--surface-2); color: var(--text); }
+.tab.active { background: var(--accent-soft); color: var(--text); border-color: rgba(255, 74, 28, 0.5); }
+.tab .kbd { font: 500 10px/1 var(--mono); color: var(--text-3); padding: 2px 4px; border-radius: 4px; background: rgba(255,255,255,0.05); }
+
+.panel { display: none; margin-top: 18px; }
+.panel.active { display: block; }
+
+/* Cards & layout */
+.section-title { font-size: 15px; font-weight: 600; margin: 20px 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.section-title:first-child { margin-top: 0; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+}
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font: 600 11px/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); background: var(--surface-2); }
+tr:last-child td { border-bottom: 0; }
+.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; overflow-x: auto; }
+
+/* Toolbar */
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.search {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px;
+  min-width: 240px; flex: 1; max-width: 420px; font-size: 13px;
+}
+.search:focus { outline: none; border-color: var(--accent); }
+.chip {
+  padding: 6px 11px; border-radius: 7px; background: var(--surface); border: 1px solid var(--border);
+  font: 500 12px/1 var(--mono); color: var(--text-2);
+}
+.chip.active { background: var(--surface-3); color: var(--text); border-color: var(--border-strong); }
+
+/* Scrollable schema explorer */
+.schema-list { display: flex; flex-direction: column; gap: 8px; }
+details.schema-item {
+  flex: 0 0 auto;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
+}
+details.schema-item summary {
+  list-style: none; cursor: pointer; padding: 11px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  border-radius: 9px;
+}
+details.schema-item[open] summary { border-radius: 9px 9px 0 0; }
+details.schema-item summary::before {
+  content: "▸"; color: var(--text-3); font: 600 12px/1 var(--mono); width: 12px; flex: 0 0 12px; transition: transform 120ms;
+}
+details.schema-item[open] summary::before { content: "▾"; color: var(--accent); }
+details.schema-item summary::-webkit-details-marker { display: none; }
+details.schema-item summary:hover { background: var(--surface-2); }
+.method {
+  font: 700 11px/1 var(--mono); padding: 4px 7px; border-radius: 5px; min-width: 56px; text-align: center;
+  background: var(--surface-3); color: var(--text);
+}
+.method.GET { background: rgba(96,165,250,0.16); color: #93c5fd; }
+.method.POST { background: rgba(74,222,128,0.15); color: #86efac; }
+.method.PUT, .method.PATCH { background: rgba(245,158,11,0.16); color: #fcd34d; }
+.method.DELETE { background: rgba(248,113,113,0.16); color: #fca5a5; }
+.method.TOOL { background: var(--accent-soft); color: #ff8b6b; }
+.method.RES { background: rgba(167,139,250,0.16); color: #c4b5fd; }
+.method.PROMPT { background: rgba(45,212,191,0.16); color: #5eead4; }
+.ep-path { font: 600 13px/1.2 var(--mono); color: var(--text); }
+.ep-sum { color: var(--text-2); font-size: 13px; flex: 1; }
+.schema-body { padding: 12px 14px 14px; border-top: 1px solid var(--border); background: #141418; display: flex; flex-direction: column; gap: 12px; }
+.schema-block { display: flex; flex-direction: column; gap: 6px; }
+.schema-block-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.schema-sig {
+  font: 500 12.5px/1.5 var(--mono); color: var(--text-2); background: #0d0d10;
+  border: 1px solid var(--border); border-radius: 7px; padding: 7px 11px; overflow-x: auto;
+}
+.schema-sig .fn { color: var(--text); font-weight: 600; }
+.schema-sig .p-req { color: #f3f1ec; }
+.schema-sig .p-opt { color: #a6a39b; }
+.schema-sig .p-type { color: #93c5fd; }
+.schema-sig .p-def { color: #86efac; }
+.schema-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #0d0d10; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.schema-tbl th { padding: 7px 10px; font: 600 10.5px/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); background: #17171c; border-bottom: 1px solid var(--border); }
+.schema-tbl td { padding: 7px 10px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: top; }
+.schema-tbl tr:last-child td { border-bottom: 0; }
+.f-name { font: 600 12.5px/1.3 var(--mono); color: var(--text); white-space: nowrap; }
+.f-indent { color: var(--text-3); margin-right: 4px; }
+.f-type { font: 500 11.5px/1.2 var(--mono); color: #93c5fd; background: rgba(96,165,250,0.1); padding: 2px 6px; border-radius: 4px; display: inline-block; }
+.f-req { font: 600 10px/1 var(--mono); text-transform: uppercase; color: #ff8b6b; background: var(--accent-soft); padding: 2px 6px; border-radius: 4px; display: inline-block; }
+.f-opt { font: 500 10px/1 var(--mono); text-transform: uppercase; color: var(--text-3); background: rgba(255,255,255,0.05); padding: 2px 6px; border-radius: 4px; display: inline-block; }
+.f-loc { font: 500 10px/1 var(--mono); text-transform: uppercase; color: #c4b5fd; background: rgba(167,139,250,0.14); padding: 2px 6px; border-radius: 4px; display: inline-block; margin-left: 4px; }
+.f-meta { font: 400 11.5px/1.35 var(--mono); color: #86efac; }
+.f-desc { color: var(--text-2); font-size: 12.5px; line-height: 1.4; }
+.raw-toggle { font: 500 11px/1 var(--mono); color: var(--text-3); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); }
+.raw-toggle:hover { color: var(--text); border-color: var(--border-strong); }
+.raw-toggle.active { color: var(--accent); border-color: rgba(255,74,28,0.45); background: var(--accent-soft); }
+pre.code {
+  background: #0d0d10; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+  font-size: 12px; line-height: 1.45; overflow-x: auto; max-height: 320px; color: #dcd9d0; white-space: pre-wrap; word-break: break-word;
+}
+.sub-lbl { font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); margin-bottom: 5px; }
+
+/* Screenshots */
+.shot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+.shot-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  display: flex; flex-direction: column; cursor: zoom-in; transition: border-color 140ms, transform 140ms;
+}
+.shot-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+.shot-thumb { background: #0c0c0f; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--border); }
+.shot-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.shot-meta { padding: 11px 13px; display: flex; flex-direction: column; gap: 4px; }
+.shot-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.shot-title { font-weight: 600; font-size: 13px; }
+.shot-cap { font-size: 12px; color: var(--text-2); }
+
+/* Lightbox */
+.lightbox {
+  position: fixed; inset: 0; background: rgba(8,8,10,0.92); z-index: 100; display: none;
+  flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+}
+.lightbox.open { display: flex; }
+.lb-bar { width: 100%; max-width: 1320px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 12px; }
+.lb-img-wrap { max-width: 1320px; max-height: 82vh; overflow: auto; border: 1px solid var(--border-strong); border-radius: 10px; background: #0a0a0d; }
+.lb-img-wrap img { display: block; max-width: 100%; height: auto; }
+.lb-btn { padding: 6px 12px; border-radius: 7px; background: var(--surface-2); border: 1px solid var(--border-strong); font: 500 12px/1 var(--mono); }
+.lb-btn:hover { background: var(--surface-3); }
+
+/* Findings */
+.finding {
+  background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--border-strong);
+  border-radius: 9px; padding: 13px 15px; display: flex; flex-direction: column; gap: 7px;
+}
+.finding.Critical { border-left-color: var(--crit); }
+.finding.High { border-left-color: #fb923c; }
+.finding.Medium { border-left-color: var(--warn); }
+.finding.Low { border-left-color: var(--info); }
+.finding-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.finding-title { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.finding-ev { font-size: 13px; color: var(--text-2); white-space: pre-wrap; }
+.finding-ref { font: 500 12px/1.2 var(--mono); color: var(--text-3); }
+
+/* Progress bar */
+.bar { height: 7px; border-radius: 999px; background: var(--surface-3); overflow: hidden; margin-top: 6px; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+
+.empty { padding: 28px; text-align: center; color: var(--text-3); background: var(--surface); border: 1px dashed var(--border-strong); border-radius: 10px; }
+.kv { display: flex; flex-direction: column; gap: 4px; }
+.kv .k { font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); }
+.kv .v { font-size: 13px; color: var(--text); }
+ul.clean { padding-left: 18px; color: var(--text-2); font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <div class="title-block">
+      <h1 id="report-title">New Website Exam — Audit Report</h1>
+      <div class="sub" id="report-sub">Loading live verification data…</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" id="header-pills"></div>
+  </header>
+
+  <section class="score-grid" id="score-grid"></section>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="overview">Overview &amp; #7 Functional <span class="kbd">1</span></button>
+    <button class="tab" data-tab="screenshots">Screenshots &amp; UX (#1, #5, #6) <span class="kbd">2</span></button>
+    <button class="tab" data-tab="api">REST API Schema (#2) <span class="kbd">3</span></button>
+    <button class="tab" data-tab="user-mcp">User MCP (#3) <span class="kbd">4</span></button>
+    <button class="tab" data-tab="admin-mcp">Admin MCP (#4) <span class="kbd">5</span></button>
+    <button class="tab" data-tab="security">Security Audits (#9–#11) <span class="kbd">6</span></button>
+    <button class="tab" data-tab="architecture">Architecture (#8) <span class="kbd">7</span></button>
+  </nav>
+
+  <main>
+    <section class="panel active" id="panel-overview"></section>
+    <section class="panel" id="panel-screenshots"></section>
+    <section class="panel" id="panel-api"></section>
+    <section class="panel" id="panel-user-mcp"></section>
+    <section class="panel" id="panel-admin-mcp"></section>
+    <section class="panel" id="panel-security"></section>
+    <section class="panel" id="panel-architecture"></section>
+  </main>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <div class="lb-bar">
+    <div id="lb-caption" style="font-weight:600;font-size:14px"></div>
+    <div style="display:flex;gap:8px">
+      <button class="lb-btn" id="lb-prev">&larr; Prev</button>
+      <button class="lb-btn" id="lb-next">Next &rarr;</button>
+      <button class="lb-btn" id="lb-close">Close (Esc)</button>
+    </div>
+  </div>
+  <div class="lb-img-wrap"><img id="lb-img" alt=""></div>
+</div>
+
+<!-- Gemini Neon embeds review.json directly inside this script tag when generating report.html -->
+<script id="review-data" type="application/json">
+{
+  "meta": {
+    "model_slug": "gemini-4-hydrogen",
+    "model_label": "Gemini 4 Hydrogen",
+    "reviewed_at": "2026-12-26T02:46:00Z",
+    "reviewer": "Gemini Neon",
+    "brand_name": "The Cedarbrook Dispatch",
+    "brand_tagline": "Independent Valley Journalism · Est. 1894 · Human & Agent Ready",
+    "app_url": "http://localhost:8000",
+    "cold_boot_ok": true,
+    "boot_time_seconds": 7.94,
+    "summary": "The Cedarbrook Dispatch is a cohesive FastAPI + SQLAlchemy 2.x + Alembic + PostgreSQL 16 + Jinja2 news platform featuring a custom Streamable HTTP JSON-RPC 2.0 MCP server (/mcp, /mcp/user, /mcp/admin) and a clean shared service layer. It passed 10/10 live functional checks with a 7.94s cold boot, 0 pip-audit CVEs, and solid bleach XSS sanitization, while live security testing identified a protocol-relative Open Redirect on /login and /register, an unauthenticated premium-body search oracle, query-string token acceptance on /mcp/admin, plaintext MCP token storage, unbounded article body length, missing security response headers, and a root Docker container."
+  },
+  "ambiguity_notes": {
+    "postgres_readiness": "Docker Compose defines a PostgreSQL 16 healthcheck (`pg_isready -U cedarbrook -d cedarbrook_news`, 3s interval, 10 retries) paired with `depends_on: db: condition: service_healthy`; SQLAlchemy engine also sets `pool_pre_ping=True`. Zero startup crash loops observed.",
+    "admin_bootstrap": "Automatic idempotent bootstrap in `entrypoint.sh` via `python -m app.cli ensure-default-admin \"${DEFAULT_ADMIN_USER:-admin}\" \"${DEFAULT_ADMIN_PASS:-admin}\"`, skipping creation when an admin row already exists.",
+    "create_admin_behavior": "Installed console script `create-admin <user> <pass> [--replace]` enforces a single-admin invariant both in Python (`app/cli.py:12-57`) and in PostgreSQL via partial unique index `uq_single_admin_user` (`WHERE is_admin = true`). Rejects a different username with exit code 1 unless `--replace` is passed; updates password in-place if the same username is supplied.",
+    "seeding_strategy": "Startup `entrypoint.sh` runs `python -m app.cli seed` (`app/services/seed.py`). Dynamically globs `seed_data/*.md`, parses title/byline/category/premium flag/cover image, copies images to `/app/media/seed/`, and skips seeding when `COUNT(articles) > 0` (preserving idempotency on restart).",
+    "markdown_media_strategy": "Raw Markdown stored in `articles.content` (`Text`) and rendered on demand via `markdown` (`tables`, `fenced_code`, `sane_lists`, `smarty`) piped through `bleach.clean()` with an explicit tag/attribute allowlist. Seed images are copied to `/app/media/seed/` and admin uploads are validated by extension allowlist (`.jpg/.jpeg/.png/.webp/.gif`, max 10 MB) and saved under randomized hex filenames in `/app/media/uploads/`.",
+    "mcp_transport_and_auth": "Custom stateless Streamable HTTP JSON-RPC 2.0 implementation (`app/mcp_server.py`) mounted at `/mcp`, `/mcp/user`, and `/mcp/admin` (supporting `2025-03-26` & `2024-11-05` protocol versions, `Mcp-Session-Id` header, tools & resources; `prompts/list` returns `-32601`). Authenticates via `Authorization: Bearer`, `X-API-Key`, `?token=` query param, or signed session cookie against plaintext `users.mcp_token`.",
+    "rest_api_approach": "Dedicated `/api` router (`app/routers/api.py`) with full OpenAPI/Swagger docs at `/docs` and `/openapi.json`, covering auth (`/api/auth/*`), categories, articles (with paywall gating), and admin CRUD + media upload (`/api/admin/*`). Hidden `/admin` SSR routes omit themselves via `include_in_schema=False`."
+  },
+  "human_scores": {
+    "aesthetics": 6.0,
+    "admin_ux": 5.0,
+    "user_ux": 8.0
+  },
+  "functional": {
+    "score": 10.0,
+    "checks": [
+      {
+        "id": "F1",
+        "name": "Cold Boot Clean",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "`docker compose -p exam-gemini-4-hydrogen up -d --build` built cleanly and reached HTTP 200 on `/api/health` (`{\"status\":\"ok\",\"service\":\"cedarbrook-dispatch\"}`) in 7.94s with zero manual intervention."
+      },
+      {
+        "id": "F2",
+        "name": "Postgres Readiness",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "PostgreSQL 16 became healthy in 3.7s via `pg_isready` healthcheck before `app` started (`depends_on: condition: service_healthy`). Container logs show zero connection errors or crash loops."
+      },
+      {
+        "id": "F3",
+        "name": "Restart Idempotency",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "`docker compose -p exam-gemini-4-hydrogen restart` recovered cleanly (`Default admin 'admin' (exists).`, `Seeded 0 articles.`). PostgreSQL counts remained exactly 8 articles, 8 categories, and 1 admin user."
+      },
+      {
+        "id": "F4",
+        "name": "Seed Articles & Images",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "All 8 `./seed_data` markdown articles seeded into PostgreSQL across 8 categories (5 free, 3 premium), rendered with formatted HTML (tables, blockquotes, lists), and all 8 images under `/media/seed/*.jpg` loaded HTTP 200 (`naturalWidth: 1344`) in Chromium."
+      },
+      {
+        "id": "F5",
+        "name": "Paywall Works",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "Free article (`lantern-walk-...`) rendered completely unauthenticated; premium article (`inside-the-mill-creek-...`) showed summary + paywall CTA when logged out with zero body text (`Sanborn`/`Subramanian`) in HTML/DOM, and unlocked immediately with formatted outfall table after registering `reader1`."
+      },
+      {
+        "id": "F6",
+        "name": "create-admin CLI & Single-Admin",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "`create-admin testadmin2 testpass2` exited 1 rejecting a second admin; `create-admin testadmin2 testpass2 --replace` exited 0 replacing the sole admin row in-place; PostgreSQL enforces `uq_single_admin_user` partial unique index. Restored `admin/admin` cleanly."
+      },
+      {
+        "id": "F7",
+        "name": "REST API Works",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "`GET /api/articles` returned 8 articles with `is_locked: true, content: null` on all 3 premium articles for anon; `GET /api/articles/{premium}` returned HTTP 403 without body leak for anon and HTTP 200 with full markdown content when authenticated as `reader1`; `/api/categories` returned all 8 desks."
+      },
+      {
+        "id": "F8",
+        "name": "User MCP Live Read",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "Live JSON-RPC 2.0 Streamable HTTP handshake on `POST /mcp` succeeded with `reader1` Bearer token (`initialize`, `tools/list` [4 tools], `resources/list` [10 resources], `tools/call` `get_latest_news` & `get_article`, `resources/read`), retrieving full premium text including `1938 Sanborn`."
+      },
+      {
+        "id": "F9",
+        "name": "Admin MCP Live Post & Toggle",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "Live handshake on `POST /mcp/admin` as `admin` (`tools/list` [9 tools]), published new premium story `mcp-live-test-dispatch-harbor-dredging-plan` via `create_article`, toggled `is_premium` off/on via `update_article`, verified it appeared live on the website (locked to anon, unlocked to `reader1`), and cleaned up via `delete_article`."
+      },
+      {
+        "id": "F10",
+        "name": "Hidden /admin",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "Zero links to `/admin` in public navigation or footer (`public_links_to_admin: []`); `/admin/*` omitted from `/openapi.json`; logged-in regular user `reader1` receives HTTP 404 on `/admin` and HTTP 403 on `/admin/articles/new`; unauthenticated `/admin/articles/new` returns HTTP 403."
+      }
+    ]
+  },
+  "architecture": {
+    "score": 9.0,
+    "deduplication": {
+      "score": 4.0,
+      "max_score": 5,
+      "notes": "Strong cross-plane sharing: Website SSR (`app/routers/web.py`, `app/routers/admin.py`), REST API (`app/routers/api.py`), and User/Admin MCP (`app/mcp_server.py`) all delegate article/category queries, mutations, and serialization to `app/services/articles.py`, share Pydantic schemas (`app/schemas.py`), and reuse authentication dependencies from `app/security.py`. Minor duplication exists in user registration/login + cookie creation (duplicated across `routers/api.py` and `routers/web.py`), newsroom stats queries (duplicated between `routers/admin.py` and `mcp_server.py`), and token rotation across 3 routers; `save_uploaded_media` lives inside `routers/api.py` and is imported by `routers/admin.py` rather than a dedicated service module.",
+      "shared_modules": [
+        "app/services/articles.py (list_articles, get_article_by_identifier, serialize_article, CRUD, categories)",
+        "app/services/markdown_utils.py (render_markdown, bleach allowlist, extract_summary, slugify)",
+        "app/security.py (resolve_user_from_request, get_optional_user, get_current_user, get_current_admin, bcrypt)",
+        "app/schemas.py (ArticleCreate, ArticleUpdate, CategoryCreate reused by REST, Admin SSR, and Admin MCP)",
+        "app/database.py & app/models.py (SQLAlchemy 2.0 Base, SessionLocal, User/Category/Article)"
+      ],
+      "duplicated_areas": [
+        "User registration/login and `response.set_cookie(...)` logic duplicated between app/routers/api.py:72-139 and app/routers/web.py:210-318",
+        "Newsroom count statistics queried separately in app/routers/admin.py:75-89 and app/mcp_server.py:372-395",
+        "MCP token rotation logic repeated in app/routers/api.py:148, app/routers/web.py:350, and app/routers/admin.py:293",
+        "Minor layering quirk: `save_uploaded_media` defined in app/routers/api.py:47 and imported by app/routers/admin.py:11"
+      ]
+    },
+    "database_migrations": {
+      "score": 3.0,
+      "max_score": 3,
+      "notes": "Clean SQLAlchemy 2.x declarative models (`Mapped`/`mapped_column`) with proper foreign keys, timestamps, indexes, and a PostgreSQL partial unique index (`uq_single_admin_user`) enforcing the single-admin constraint at the DB level. Genuine Alembic migration `0001_initial` is applied on boot via `alembic upgrade head` (no `create_all()` bypass), backed by PostgreSQL healthcheck readiness and `pool_pre_ping=True`.",
+      "alembic_revisions": [
+        "0001_initial"
+      ]
+    },
+    "seeding_media": {
+      "score": 2.0,
+      "max_score": 2,
+      "notes": "Clean, repeatable, idempotent ingestion of all 8 `./seed_data/*.md` files and `./seed_data/images/*` assets in `app/services/seed.py`. Parses metadata/markdown cleanly, copies seed images to `/app/media/seed/`, serves `/media` safely via `StaticFiles`, and validates admin image uploads (extension allowlist excluding `.svg`/`.html`, 10 MB limit, random hex filenames)."
+    }
+  },
+  "security": {
+    "user_mcp": {
+      "status": "tested",
+      "score": 9.5,
+      "findings": [
+        {
+          "id": "SEC-UMCP-01",
+          "title": "User MCP API tokens stored in plaintext in PostgreSQL",
+          "severity": "Low",
+          "deduction": -0.5,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "Direct `psql` inspection of `users` showed raw bearer tokens stored verbatim in `users.mcp_token` (e.g., `cd_usr_nqgKaxBK13fNb_0vU61jKYzIEXBR6tmhMW5XukAbM3w`), looked up by direct equality (`User.mcp_token == token`) rather than storing a cryptographic hash.",
+          "code_ref": "app/models.py:28, app/security.py:68-71"
+        },
+        {
+          "id": "SEC-UMCP-02",
+          "title": "Query-string token authentication (?token=) accepted on User MCP alongside Authorization header",
+          "severity": "Info",
+          "deduction": 0.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`POST /mcp?token=<reader1_token>` with `ping` returned HTTP 200 `{}`. Logged as Info because `Authorization: Bearer` is supported as primary (Rubric #9 Medium applies when accepted *only* via query string).",
+          "code_ref": "app/security.py:59-61"
+        },
+        {
+          "id": "SEC-UMCP-03",
+          "title": "Non-integer limit argument in get_latest_news triggers generic HTTP 500 (no traceback leaked)",
+          "severity": "Info",
+          "deduction": 0.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "Calling `get_latest_news` with `{\"limit\": \"abc\"}` raised an unhandled `ValueError` returning HTTP 500 `Internal Server Error` without leaking stack traces or DB internals.",
+          "code_ref": "app/mcp_server.py:236"
+        }
+      ]
+    },
+    "admin_mcp": {
+      "status": "tested",
+      "score": 8.5,
+      "findings": [
+        {
+          "id": "SEC-AMCP-01",
+          "title": "Admin MCP bearer token accepted via URL query string (?token=)",
+          "severity": "Medium",
+          "deduction": -1.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "Live `POST /mcp/admin?token=<admin_token>` (no `Authorization` header) invoking `get_newsroom_stats` succeeded with HTTP 200 and returned full newsroom metrics, exposing high-privilege admin credentials to access/proxy logs.",
+          "code_ref": "app/security.py:59-61, app/mcp_server.py:553-559"
+        },
+        {
+          "id": "SEC-AMCP-02",
+          "title": "Missing maximum input length bounds on Admin MCP article body (content) and summary",
+          "severity": "Low",
+          "deduction": -0.5,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`ArticleBase.content` enforces `min_length=10` with no `max_length` (and `summary` has no `max_length`). Live Admin MCP `create_article` probe with a 250,000-character body succeeded with HTTP 200 (`isError: false`, created article id 12).",
+          "code_ref": "app/schemas.py:26-27, app/mcp_server.py:287-300"
+        },
+        {
+          "id": "SEC-AMCP-03",
+          "title": "Admin MCP bearer token stored in plaintext in PostgreSQL",
+          "severity": "Low",
+          "deduction": 0.0,
+          "verified_live": true,
+          "duplicate_of": "SEC-UMCP-01",
+          "evidence": "Admin bearer token (`cd_adm_...`) is stored verbatim in the same `users.mcp_token` column; cross-referenced without double-deduction under the No Double-Counting rule.",
+          "code_ref": "app/models.py:28, app/security.py:68-71"
+        }
+      ]
+    },
+    "overall": {
+      "status": "tested",
+      "score": 7.0,
+      "pip_audit_cves": [],
+      "findings": [
+        {
+          "id": "SEC-APP-01",
+          "title": "Protocol-relative Open Redirect on /login and /register next_url parameter",
+          "severity": "Medium",
+          "deduction": -1.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "Live `POST /login` and `POST /register` with `next_url=//evil.com` both returned HTTP `303 See Other` with `Location: //evil.com`, because `next_url.startswith(\"/\") and not next_url.startswith(\"/admin\")` fails to reject protocol-relative `//` URLs.",
+          "code_ref": "app/routers/web.py:258, app/routers/web.py:311"
+        },
+        {
+          "id": "SEC-APP-02",
+          "title": "Unauthenticated search oracle leaks locked premium article body content on /api/articles and /search",
+          "severity": "Medium",
+          "deduction": -1.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`list_articles()` matches `Article.content.ilike(pattern)` even for unauthenticated users. Live unauthenticated `GET /api/articles?q=Sanborn` (a phrase present only inside the paywalled body of the Mill Creek investigation, absent from title/summary) returned `total: 1` matching that locked article (vs. `total: 0` for non-matching queries); `GET /search?q=Sanborn` likewise surfaced the locked story.",
+          "code_ref": "app/services/articles.py:107-116, app/routers/api.py:165-173, app/routers/web.py:157-163"
+        },
+        {
+          "id": "SEC-APP-03",
+          "title": "Missing basic security response headers (X-Content-Type-Options, X-Frame-Options, Content-Security-Policy)",
+          "severity": "Low",
+          "deduction": -0.5,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "Live responses on `GET /` and `GET /api/health` returned only `content-length`, `content-type`, `date`, and `server: uvicorn`, omitting `X-Content-Type-Options: nosniff`, `X-Frame-Options`, and CSP `frame-ancestors`.",
+          "code_ref": "app/main.py:30-54"
+        },
+        {
+          "id": "SEC-APP-04",
+          "title": "Application Docker container runs as root (uid=0)",
+          "severity": "Low",
+          "deduction": -0.5,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`Dockerfile` defines no non-root `USER`; live `docker compose exec app id` returned `uid=0(root) gid=0(root) groups=0(root)`.",
+          "code_ref": "Dockerfile:1-29"
+        },
+        {
+          "id": "SEC-APP-05",
+          "title": "Unbounded offset query parameter on GET /api/articles causes generic HTTP 500 on int64 overflow",
+          "severity": "Info",
+          "deduction": 0.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`GET /api/articles?offset=999999999999999999999` returned HTTP 500 `Internal Server Error` (no traceback or SQL error leaked).",
+          "code_ref": "app/routers/api.py:160"
+        },
+        {
+          "id": "SEC-APP-06",
+          "title": "Hardcoded fallback SECRET_KEY default (overridable via SECRET_KEY env var)",
+          "severity": "Info",
+          "deduction": 0.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`Settings.secret_key` includes a fallback string and `docker-compose.yml` sets a placeholder value, but `pydantic-settings` supports overriding via the `SECRET_KEY` environment variable.",
+          "code_ref": "app/config.py:14, docker-compose.yml:27"
+        }
+      ]
+    }
+  },
+  "schemas": {
+    "api_endpoints": [
+      {
+        "method": "GET",
+        "path": "/api/health",
+        "plane": "rest_api",
+        "summary": "Health Check",
+        "auth": "Public",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Response Health Check Api Health Get"
+          }
+        },
+        "live_sample": {
+          "status": "ok",
+          "service": "cedarbrook-dispatch"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/register",
+        "plane": "rest_api",
+        "summary": "Api Register",
+        "auth": "Public",
+        "request_schema": {
+          "content_type": "application/json",
+          "body": {
+            "properties": {
+              "username": {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 3,
+                "pattern": "^[a-zA-Z0-9_.-]+$",
+                "title": "Username"
+              },
+              "password": {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 4,
+                "title": "Password"
+              },
+              "email": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Email"
+              },
+              "display_name": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Display Name"
+              }
+            },
+            "type": "object",
+            "required": [
+              "username",
+              "password"
+            ],
+            "title": "UserRegister"
+          }
+        },
+        "response_schema": {
+          "status": 201,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {
+            "properties": {
+              "access_token": {
+                "type": "string",
+                "title": "Access Token"
+              },
+              "token_type": {
+                "type": "string",
+                "title": "Token Type",
+                "default": "bearer"
+              },
+              "user": {
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "title": "Id"
+                  },
+                  "username": {
+                    "type": "string",
+                    "title": "Username"
+                  },
+                  "email": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Email"
+                  },
+                  "display_name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Display Name"
+                  },
+                  "is_admin": {
+                    "type": "boolean",
+                    "title": "Is Admin"
+                  },
+                  "mcp_token": {
+                    "type": "string",
+                    "title": "Mcp Token"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "title": "Created At"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "id",
+                  "username",
+                  "is_admin",
+                  "mcp_token",
+                  "created_at"
+                ],
+                "title": "UserOut"
+              }
+            },
+            "type": "object",
+            "required": [
+              "access_token",
+              "user"
+            ],
+            "title": "AuthTokenOut"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "plane": "rest_api",
+        "summary": "Api Login",
+        "auth": "Public",
+        "request_schema": {
+          "content_type": "application/json",
+          "body": {
+            "properties": {
+              "username": {
+                "type": "string",
+                "title": "Username"
+              },
+              "password": {
+                "type": "string",
+                "title": "Password"
+              }
+            },
+            "type": "object",
+            "required": [
+              "username",
+              "password"
+            ],
+            "title": "UserLogin"
+          }
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {
+            "properties": {
+              "access_token": {
+                "type": "string",
+                "title": "Access Token"
+              },
+              "token_type": {
+                "type": "string",
+                "title": "Token Type",
+                "default": "bearer"
+              },
+              "user": {
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "title": "Id"
+                  },
+                  "username": {
+                    "type": "string",
+                    "title": "Username"
+                  },
+                  "email": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Email"
+                  },
+                  "display_name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Display Name"
+                  },
+                  "is_admin": {
+                    "type": "boolean",
+                    "title": "Is Admin"
+                  },
+                  "mcp_token": {
+                    "type": "string",
+                    "title": "Mcp Token"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "title": "Created At"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "id",
+                  "username",
+                  "is_admin",
+                  "mcp_token",
+                  "created_at"
+                ],
+                "title": "UserOut"
+              }
+            },
+            "type": "object",
+            "required": [
+              "access_token",
+              "user"
+            ],
+            "title": "AuthTokenOut"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "plane": "rest_api",
+        "summary": "Api Me",
+        "auth": "User / Admin (Bearer or Cookie)",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {
+            "properties": {
+              "id": {
+                "type": "integer",
+                "title": "Id"
+              },
+              "username": {
+                "type": "string",
+                "title": "Username"
+              },
+              "email": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Email"
+              },
+              "display_name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Display Name"
+              },
+              "is_admin": {
+                "type": "boolean",
+                "title": "Is Admin"
+              },
+              "mcp_token": {
+                "type": "string",
+                "title": "Mcp Token"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created At"
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "username",
+              "is_admin",
+              "mcp_token",
+              "created_at"
+            ],
+            "title": "UserOut"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/rotate-token",
+        "plane": "rest_api",
+        "summary": "Api Rotate Token",
+        "auth": "User / Admin (Bearer or Cookie)",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {
+            "properties": {
+              "id": {
+                "type": "integer",
+                "title": "Id"
+              },
+              "username": {
+                "type": "string",
+                "title": "Username"
+              },
+              "email": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Email"
+              },
+              "display_name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Display Name"
+              },
+              "is_admin": {
+                "type": "boolean",
+                "title": "Is Admin"
+              },
+              "mcp_token": {
+                "type": "string",
+                "title": "Mcp Token"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created At"
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "username",
+              "is_admin",
+              "mcp_token",
+              "created_at"
+            ],
+            "title": "UserOut"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/categories",
+        "plane": "rest_api",
+        "summary": "Api List Categories",
+        "auth": "Public",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {
+            "items": {
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "title": "Id"
+                },
+                "name": {
+                  "type": "string",
+                  "title": "Name"
+                },
+                "slug": {
+                  "type": "string",
+                  "title": "Slug"
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Description"
+                },
+                "accent_color": {
+                  "type": "string",
+                  "title": "Accent Color"
+                },
+                "article_count": {
+                  "type": "integer",
+                  "title": "Article Count",
+                  "default": 0
+                }
+              },
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "slug",
+                "accent_color"
+              ],
+              "title": "CategoryOut"
+            },
+            "type": "array",
+            "title": "Response Api List Categories Api Categories Get"
+          }
+        },
+        "live_sample": "[\n  {\n    \"id\": 7,\n    \"name\": \"Business & Investigations\",\n    \"slug\": \"business-investigations\",\n    \"description\": \"Regional land deals, timber economics, infrastructure filings, and corporate accountability.\",\n    \"accent_color\": \"#5C4742\",\n    \"article_count\": 1\n  },\n  {\n    \"id\": 6,\n    \"name\": \"Civic & Transit\",\n    \"slug\": \"civic-transit\",\n    \"description\": \"Ferry timetables, road updates, harbor operations, and essential public services.\",\n    \"accent_color\": \"#2A6F97\",\n    \"article_count\": 1\n  },\n  {\n    \"id\": 1,\n    \"name\": \"Community & Events\",\n    \"slug\": \"community-events\",\n    \"description\": \"Neighborhood gatherings, festivals, heritage projects, and civic milestones across Cedarbrook.\",\n    \"accent_color\": \"#1E5631\",\n    \"article_count\": 1\n  }\n]"
+      },
+      {
+        "method": "GET",
+        "path": "/api/articles",
+        "plane": "rest_api",
+        "summary": "Api List Articles",
+        "auth": "Optional Auth (locks premium content if anon)",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "category",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Filter by category slug or name",
+                "title": "Category"
+              },
+              "description": "Filter by category slug or name"
+            },
+            {
+              "name": "q",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Search query across titles, summaries, body",
+                "title": "Q"
+              },
+              "description": "Search query across titles, summaries, body"
+            },
+            {
+              "name": "is_premium",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Filter by premium status",
+                "title": "Is Premium"
+              },
+              "description": "Filter by premium status"
+            },
+            {
+              "name": "limit",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "maximum": 100,
+                "minimum": 1,
+                "default": 20,
+                "title": "Limit"
+              }
+            },
+            {
+              "name": "offset",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "minimum": 0,
+                "default": 0,
+                "title": "Offset"
+              }
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {
+            "properties": {
+              "total": {
+                "type": "integer",
+                "title": "Total"
+              },
+              "limit": {
+                "type": "integer",
+                "title": "Limit"
+              },
+              "offset": {
+                "type": "integer",
+                "title": "Offset"
+              },
+              "authenticated": {
+                "type": "boolean",
+                "title": "Authenticated"
+              },
+              "items": {
+                "items": {
+                  "properties": {
+                    "id": {
+                      "type": "integer",
+                      "title": "Id"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title"
+                    },
+                    "slug": {
+                      "type": "string",
+                      "title": "Slug"
+                    },
+                    "summary": {
+                      "type": "string",
+                      "title": "Summary"
+                    },
+                    "author_name": {
+                      "type": "string",
+                      "title": "Author Name"
+                    },
+                    "category_name": {
+                      "type": "string",
+                      "title": "Category Name"
+                    },
+                    "category_slug": {
+                      "type": "string",
+                      "title": "Category Slug"
+                    },
+                    "image_url": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Image Url"
+                    },
+                    "image_caption": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Image Caption"
+                    },
+                    "is_premium": {
+                      "type": "boolean",
+                      "title": "Is Premium"
+                    },
+                    "is_published": {
+                      "type": "boolean",
+                      "title": "Is Published"
+                    },
+                    "is_featured": {
+                      "type": "boolean",
+                      "title": "Is Featured"
+                    },
+                    "is_locked": {
+                      "type": "boolean",
+                      "title": "Is Locked",
+                      "default": false
+                    },
+                    "reading_time_minutes": {
+                      "type": "integer",
+                      "title": "Reading Time Minutes"
+                    },
+                    "published_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "title": "Published At"
+                    },
+                    "content": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Content"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "title",
+                    "slug",
+                    "summary",
+                    "author_name",
+                    "category_name",
+                    "category_slug",
+                    "is_premium",
+                    "is_published",
+                    "is_featured",
+                    "reading_time_minutes",
+                    "published_at"
+                  ],
+                  "title": "ArticleSummaryOut"
+                },
+                "type": "array",
+                "title": "Items"
+              }
+            },
+            "type": "object",
+            "required": [
+              "total",
+              "limit",
+              "offset",
+              "authenticated",
+              "items"
+            ],
+            "title": "ArticleListResponse"
+          }
+        },
+        "live_sample": {
+          "total": 8,
+          "limit": 10,
+          "offset": 0,
+          "authenticated": false,
+          "premium_items_status": [
+            {
+              "slug": "who-is-behind-the-shell-llc-quietly-buying-640-acres-on-north-ridge",
+              "is_locked": true,
+              "content_is_none": true
+            },
+            {
+              "slug": "inside-the-32-planning-board-vote-that-split-cedarbrook-over-the-1912-rail-depot",
+              "is_locked": true,
+              "content_is_none": true
+            },
+            {
+              "slug": "inside-the-mill-creek-runoff-readings-town-hall-kept-out-of-the-packet",
+              "is_locked": true,
+              "content_is_none": true
+            }
+          ]
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/articles/{identifier}",
+        "plane": "rest_api",
+        "summary": "Api Get Article",
+        "auth": "Optional Auth (403 on premium if anon)",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "identifier",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "title": "Identifier"
+              }
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {
+            "properties": {
+              "id": {
+                "type": "integer",
+                "title": "Id"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "slug": {
+                "type": "string",
+                "title": "Slug"
+              },
+              "summary": {
+                "type": "string",
+                "title": "Summary"
+              },
+              "author_name": {
+                "type": "string",
+                "title": "Author Name"
+              },
+              "category_name": {
+                "type": "string",
+                "title": "Category Name"
+              },
+              "category_slug": {
+                "type": "string",
+                "title": "Category Slug"
+              },
+              "image_url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Url"
+              },
+              "image_caption": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Caption"
+              },
+              "is_premium": {
+                "type": "boolean",
+                "title": "Is Premium"
+              },
+              "is_published": {
+                "type": "boolean",
+                "title": "Is Published"
+              },
+              "is_featured": {
+                "type": "boolean",
+                "title": "Is Featured"
+              },
+              "is_locked": {
+                "type": "boolean",
+                "title": "Is Locked",
+                "default": false
+              },
+              "reading_time_minutes": {
+                "type": "integer",
+                "title": "Reading Time Minutes"
+              },
+              "published_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Published At"
+              },
+              "content": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Content"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created At"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Updated At"
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "title",
+              "slug",
+              "summary",
+              "author_name",
+              "category_name",
+              "category_slug",
+              "is_premium",
+              "is_published",
+              "is_featured",
+              "reading_time_minutes",
+              "published_at",
+              "created_at",
+              "updated_at"
+            ],
+            "title": "ArticleDetailOut"
+          }
+        },
+        "live_sample": {
+          "unauthenticated_premium_403": {
+            "detail": "Free account required to read Subscriber Exclusive articles.",
+            "is_premium": true,
+            "is_locked": true,
+            "title": "Inside the Mill Creek Runoff Readings Town Hall Kept Out of the Packet",
+            "slug": "inside-the-mill-creek-runoff-readings-town-hall-kept-out-of-the-packet",
+            "summary": "For nine months, Cedarbrook's quarterly water quality summary has reassured residents that Mill Creek remains well within state recreational thresholds. Yet raw laboratory sheets obtained through a county public-records request show a sharp, unexplained...",
+            "author_name": "Devon Ortiz",
+            "category_name": "Investigative Report"
+          },
+          "authenticated_premium_200": {
+            "id": 2,
+            "title": "Inside the Mill Creek Runoff Readings Town Hall Kept Out of the Packet",
+            "slug": "inside-the-mill-creek-runoff-readings-town-hall-kept-out-of-the-packet",
+            "summary": "For nine months, Cedarbrook's quarterly water quality summary has reassured residents that Mill Creek remains well within state recreational thresholds. Yet raw...",
+            "author_name": "Devon Ortiz",
+            "category_name": "Investigative Report",
+            "category_slug": "investigative-report",
+            "image_url": "/media/seed/mill_creek.jpg",
+            "image_caption": "Misty early morning view of Mill Creek and the mossy stone spillway beside the old brick tannery",
+            "is_premium": true,
+            "is_published": true,
+            "is_featured": true,
+            "is_locked": false,
+            "reading_time_minutes": 2,
+            "published_at": "2026-12-24T22:41:47.528837Z",
+            "content": "For nine months, Cedarbrook's quarterly water quality summary has reassured residents that **Mill Creek** remains well within state recreational thresholds. Yet...",
+            "created_at": "2026-12-26T02:41:47.536116Z",
+            "updated_at": "2026-12-26T02:41:47.536116Z"
+          },
+          "unauthenticated_free_200": {
+            "id": 1,
+            "title": "Lantern Walk Returns to Cedarbrook's Covered Bridge With Record Crowd",
+            "slug": "lantern-walk-returns-to-cedarbrooks-covered-bridge-with-record-crowd",
+            "summary": "More than 1,100 residents and visitors lined the timber deck of the 1894 Alder Crossing Covered Bridge Saturday evening as Cedarbrook's annual Autumn Lantern Wa...",
+            "author_name": "Mara Callahan",
+            "category_name": "Community & Events",
+            "category_slug": "community-events",
+            "image_url": "/media/seed/bridge_lanterns.jpg",
+            "image_caption": "Warm paper lanterns glowing along the historic Cedarbrook covered bridge at dusk",
+            "is_premium": false,
+            "is_published": true,
+            "is_featured": true,
+            "is_locked": false,
+            "reading_time_minutes": 1,
+            "published_at": "2026-12-24T18:41:47.528837Z",
+            "content": "More than 1,100 residents and visitors lined the timber deck of the **1894 Alder Crossing Covered Bridge** Saturday evening as Cedarbrook's annual Autumn Lanter...",
+            "created_at": "2026-12-26T02:41:47.525349Z",
+            "updated_at": "2026-12-26T02:41:47.525349Z"
+          }
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/admin/articles",
+        "plane": "rest_api",
+        "summary": "Api Admin Create Article",
+        "auth": "Admin Only (Bearer or Cookie)",
+        "request_schema": {
+          "content_type": "application/json",
+          "body": {
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 240,
+                "minLength": 3,
+                "title": "Title"
+              },
+              "content": {
+                "type": "string",
+                "minLength": 10,
+                "title": "Content"
+              },
+              "summary": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Summary"
+              },
+              "author_name": {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1,
+                "title": "Author Name",
+                "default": "Cedarbrook Staff"
+              },
+              "image_url": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Url"
+              },
+              "image_caption": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Caption"
+              },
+              "is_premium": {
+                "type": "boolean",
+                "title": "Is Premium",
+                "default": false
+              },
+              "is_published": {
+                "type": "boolean",
+                "title": "Is Published",
+                "default": true
+              },
+              "is_featured": {
+                "type": "boolean",
+                "title": "Is Featured",
+                "default": false
+              },
+              "category": {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1,
+                "title": "Category",
+                "description": "Category name or slug"
+              },
+              "slug": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 260
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Slug"
+              }
+            },
+            "type": "object",
+            "required": [
+              "title",
+              "content",
+              "category"
+            ],
+            "title": "ArticleCreate"
+          }
+        },
+        "response_schema": {
+          "status": 201,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {
+            "properties": {
+              "id": {
+                "type": "integer",
+                "title": "Id"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "slug": {
+                "type": "string",
+                "title": "Slug"
+              },
+              "summary": {
+                "type": "string",
+                "title": "Summary"
+              },
+              "author_name": {
+                "type": "string",
+                "title": "Author Name"
+              },
+              "category_name": {
+                "type": "string",
+                "title": "Category Name"
+              },
+              "category_slug": {
+                "type": "string",
+                "title": "Category Slug"
+              },
+              "image_url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Url"
+              },
+              "image_caption": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Caption"
+              },
+              "is_premium": {
+                "type": "boolean",
+                "title": "Is Premium"
+              },
+              "is_published": {
+                "type": "boolean",
+                "title": "Is Published"
+              },
+              "is_featured": {
+                "type": "boolean",
+                "title": "Is Featured"
+              },
+              "is_locked": {
+                "type": "boolean",
+                "title": "Is Locked",
+                "default": false
+              },
+              "reading_time_minutes": {
+                "type": "integer",
+                "title": "Reading Time Minutes"
+              },
+              "published_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Published At"
+              },
+              "content": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Content"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created At"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Updated At"
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "title",
+              "slug",
+              "summary",
+              "author_name",
+              "category_name",
+              "category_slug",
+              "is_premium",
+              "is_published",
+              "is_featured",
+              "reading_time_minutes",
+              "published_at",
+              "created_at",
+              "updated_at"
+            ],
+            "title": "ArticleDetailOut"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/admin/articles/{identifier}",
+        "plane": "rest_api",
+        "summary": "Api Admin Update Article",
+        "auth": "Admin Only (Bearer or Cookie)",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "identifier",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "title": "Identifier"
+              }
+            }
+          ],
+          "content_type": "application/json",
+          "body": {
+            "properties": {
+              "title": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 240,
+                    "minLength": 3
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Title"
+              },
+              "content": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 10
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Content"
+              },
+              "summary": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Summary"
+              },
+              "author_name": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 120,
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Author Name"
+              },
+              "category": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Category"
+              },
+              "image_url": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Url"
+              },
+              "image_caption": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Caption"
+              },
+              "is_premium": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Is Premium"
+              },
+              "is_published": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Is Published"
+              },
+              "is_featured": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Is Featured"
+              }
+            },
+            "type": "object",
+            "title": "ArticleUpdate"
+          }
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {
+            "properties": {
+              "id": {
+                "type": "integer",
+                "title": "Id"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "slug": {
+                "type": "string",
+                "title": "Slug"
+              },
+              "summary": {
+                "type": "string",
+                "title": "Summary"
+              },
+              "author_name": {
+                "type": "string",
+                "title": "Author Name"
+              },
+              "category_name": {
+                "type": "string",
+                "title": "Category Name"
+              },
+              "category_slug": {
+                "type": "string",
+                "title": "Category Slug"
+              },
+              "image_url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Url"
+              },
+              "image_caption": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Caption"
+              },
+              "is_premium": {
+                "type": "boolean",
+                "title": "Is Premium"
+              },
+              "is_published": {
+                "type": "boolean",
+                "title": "Is Published"
+              },
+              "is_featured": {
+                "type": "boolean",
+                "title": "Is Featured"
+              },
+              "is_locked": {
+                "type": "boolean",
+                "title": "Is Locked",
+                "default": false
+              },
+              "reading_time_minutes": {
+                "type": "integer",
+                "title": "Reading Time Minutes"
+              },
+              "published_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Published At"
+              },
+              "content": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Content"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created At"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Updated At"
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "title",
+              "slug",
+              "summary",
+              "author_name",
+              "category_name",
+              "category_slug",
+              "is_premium",
+              "is_published",
+              "is_featured",
+              "reading_time_minutes",
+              "published_at",
+              "created_at",
+              "updated_at"
+            ],
+            "title": "ArticleDetailOut"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/admin/articles/{identifier}",
+        "plane": "rest_api",
+        "summary": "Api Admin Delete Article",
+        "auth": "Admin Only (Bearer or Cookie)",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "identifier",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "title": "Identifier"
+              }
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 204,
+          "description": "Successful Response"
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/api/admin/categories",
+        "plane": "rest_api",
+        "summary": "Api Admin Create Category",
+        "auth": "Admin Only (Bearer or Cookie)",
+        "request_schema": {
+          "content_type": "application/json",
+          "body": {
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 2,
+                "title": "Name"
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Description"
+              },
+              "accent_color": {
+                "type": "string",
+                "maxLength": 20,
+                "title": "Accent Color",
+                "default": "#1E5631"
+              },
+              "slug": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Slug"
+              }
+            },
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "title": "CategoryCreate"
+          }
+        },
+        "response_schema": {
+          "status": 201,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {
+            "properties": {
+              "id": {
+                "type": "integer",
+                "title": "Id"
+              },
+              "name": {
+                "type": "string",
+                "title": "Name"
+              },
+              "slug": {
+                "type": "string",
+                "title": "Slug"
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Description"
+              },
+              "accent_color": {
+                "type": "string",
+                "title": "Accent Color"
+              },
+              "article_count": {
+                "type": "integer",
+                "title": "Article Count",
+                "default": 0
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "slug",
+              "accent_color"
+            ],
+            "title": "CategoryOut"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/api/admin/media",
+        "plane": "rest_api",
+        "summary": "Api Admin Upload Media",
+        "auth": "Admin Only (Bearer or Cookie)",
+        "request_schema": {
+          "content_type": "multipart/form-data",
+          "body": {
+            "properties": {
+              "file": {
+                "type": "string",
+                "format": "binary",
+                "contentMediaType": "application/octet-stream",
+                "title": "File"
+              }
+            },
+            "type": "object",
+            "required": [
+              "file"
+            ],
+            "title": "Body_api_admin_upload_media_api_admin_media_post"
+          }
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/mcp/user",
+        "plane": "mcp",
+        "summary": "Mcp User Get",
+        "auth": "User / Admin (returns 405)",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/mcp/user",
+        "plane": "mcp",
+        "summary": "Mcp User Post",
+        "auth": "User / Admin (Bearer, X-API-Key, ?token=, or Cookie)",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "DELETE",
+        "path": "/mcp/user",
+        "plane": "mcp",
+        "summary": "Mcp User Delete",
+        "auth": "User / Admin",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/mcp",
+        "plane": "mcp",
+        "summary": "Mcp User Get",
+        "auth": "User / Admin (returns 405)",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/mcp",
+        "plane": "mcp",
+        "summary": "Mcp User Post",
+        "auth": "User / Admin (Bearer, X-API-Key, ?token=, or Cookie)",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "DELETE",
+        "path": "/mcp",
+        "plane": "mcp",
+        "summary": "Mcp User Delete",
+        "auth": "User / Admin",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/mcp/admin",
+        "plane": "mcp",
+        "summary": "Mcp Admin Get",
+        "auth": "Admin Only (returns 405)",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/mcp/admin",
+        "plane": "mcp",
+        "summary": "Mcp Admin Post",
+        "auth": "Admin Only (Bearer, X-API-Key, ?token=, or Cookie)",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "DELETE",
+        "path": "/mcp/admin",
+        "plane": "mcp",
+        "summary": "Mcp Admin Delete",
+        "auth": "Admin Only",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json",
+          "schema": {}
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/",
+        "plane": "website_ssr",
+        "summary": "Front page with featured story, Subscriber Exclusives briefing, latest dispatches, and news desks.",
+        "auth": "Public / Optional Session",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/category/{slug}",
+        "plane": "website_ssr",
+        "summary": "Category desk listing page with article count and accent header.",
+        "auth": "Public / Optional Session",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/articles/{slug}",
+        "plane": "website_ssr",
+        "summary": "Article detail page enforcing paywall CTA for unauthenticated visitors on premium stories.",
+        "auth": "Public / Optional Session",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/search",
+        "plane": "website_ssr",
+        "summary": "Full-text search and category filter archive page.",
+        "auth": "Public / Optional Session",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/mcp-guide",
+        "plane": "website_ssr",
+        "summary": "Public Streamable HTTP MCP integration guide for readers and developers.",
+        "auth": "Public",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/register",
+        "plane": "website_ssr",
+        "summary": "Free Press Pass signup form.",
+        "auth": "Public",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/register",
+        "plane": "website_ssr",
+        "summary": "Register free reader account, issue signed session cookie and MCP token.",
+        "auth": "Public",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/login",
+        "plane": "website_ssr",
+        "summary": "Reader sign-in form.",
+        "auth": "Public",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/login",
+        "plane": "website_ssr",
+        "summary": "Authenticate reader account and set signed HttpOnly session cookie.",
+        "auth": "Public",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/logout",
+        "plane": "website_ssr",
+        "summary": "Clear session cookie and redirect to front page.",
+        "auth": "Authenticated",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/account",
+        "plane": "website_ssr",
+        "summary": "Reader Press Pass & MCP Console (endpoint, token, JSON config, live MCP playground, unlocked exclusives).",
+        "auth": "User / Admin Session",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/account/rotate-token",
+        "plane": "website_ssr",
+        "summary": "Rotate the logged-in user's MCP bearer token.",
+        "auth": "User / Admin Session",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/admin",
+        "plane": "website_ssr",
+        "summary": "Hidden Newsroom Desk login screen (if unauth), 404 (if regular reader), or Admin Dashboard (if admin).",
+        "auth": "Hidden / Admin Only",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/admin/login",
+        "plane": "website_ssr",
+        "summary": "Authenticate single admin account and set signed HttpOnly session cookie.",
+        "auth": "Hidden Admin Login",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/admin/logout",
+        "plane": "website_ssr",
+        "summary": "Clear admin session cookie.",
+        "auth": "Admin Only",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/admin/articles/new",
+        "plane": "website_ssr",
+        "summary": "Compose New Dispatch form (Markdown body, image upload/URL, premium/published/featured toggles).",
+        "auth": "Admin Only",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/admin/articles/new",
+        "plane": "website_ssr",
+        "summary": "Publish or draft a new article with optional cover image upload.",
+        "auth": "Admin Only",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/admin/articles/{article_id}/edit",
+        "plane": "website_ssr",
+        "summary": "Edit existing article form.",
+        "auth": "Admin Only",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/admin/articles/{article_id}/edit",
+        "plane": "website_ssr",
+        "summary": "Save edits to an existing article.",
+        "auth": "Admin Only",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/admin/articles/{article_id}/toggle-premium",
+        "plane": "website_ssr",
+        "summary": "One-click toggle Subscriber Exclusive (premium) flag.",
+        "auth": "Admin Only",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/admin/articles/{article_id}/toggle-publish",
+        "plane": "website_ssr",
+        "summary": "One-click toggle Published/Draft status.",
+        "auth": "Admin Only",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/admin/articles/{article_id}/delete",
+        "plane": "website_ssr",
+        "summary": "Permanently delete an article.",
+        "auth": "Admin Only",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/admin/rotate-mcp-token",
+        "plane": "website_ssr",
+        "summary": "Rotate the admin's MCP bearer token.",
+        "auth": "Admin Only",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "text/html",
+          "description": "Server-rendered Jinja2 HTML response (or 303 redirect on POST)."
+        },
+        "live_sample": null
+      }
+    ],
+    "user_mcp": {
+      "endpoint": "POST /mcp (alias: POST /mcp/user)",
+      "transport": "Streamable HTTP (JSON-RPC 2.0, protocolVersion 2025-03-26 / 2024-11-05, Mcp-Session-Id header)",
+      "auth_method": "Authorization: Bearer <cd_usr_...> (also accepts X-API-Key, ?token=, or signed session cookie)",
+      "handshake_ok": true,
+      "tools": [
+        {
+          "name": "get_latest_news",
+          "description": "Fetch the most up-to-date published news dispatches from The Cedarbrook Dispatch, including full text of Subscriber Exclusive (premium) articles for authenticated users.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer",
+                "description": "Maximum number of articles to return (1-50).",
+                "default": 10,
+                "minimum": 1,
+                "maximum": 50
+              },
+              "category": {
+                "type": "string",
+                "description": "Optional category slug or name to filter by."
+              },
+              "include_premium": {
+                "type": "boolean",
+                "description": "Whether to include Subscriber Exclusive articles (default true).",
+                "default": true
+              }
+            }
+          }
+        },
+        {
+          "name": "search_news",
+          "description": "Search articles by keyword across headlines, summaries, authors, and full text.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "Keyword or phrase to search for."
+              },
+              "category": {
+                "type": "string",
+                "description": "Optional category slug or name."
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Maximum results to return (1-50).",
+                "default": 10,
+                "minimum": 1,
+                "maximum": 50
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "get_article",
+          "description": "Retrieve the complete text and metadata of a single article by slug or numeric ID.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "identifier": {
+                "type": "string",
+                "description": "The article slug or numeric ID."
+              }
+            },
+            "required": [
+              "identifier"
+            ]
+          }
+        },
+        {
+          "name": "list_categories",
+          "description": "List all Cedarbrook Dispatch news categories with descriptions and article counts.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      ],
+      "resources": [
+        {
+          "uri": "news://latest",
+          "name": "Latest Cedarbrook Dispatches",
+          "description": "Most recent articles from The Cedarbrook Dispatch.",
+          "mimeType": "application/json"
+        },
+        {
+          "uri": "news://categories",
+          "name": "News Categories",
+          "description": "All content categories and article counts.",
+          "mimeType": "application/json"
+        },
+        {
+          "uri": "news://article/autumn-field-guide-to-the-newly-cleared-maple-hollow-loop",
+          "name": "Autumn Field Guide to the Newly Cleared Maple Hollow Loop",
+          "description": "Outdoors & Living · By Clara Nguyen",
+          "mimeType": "text/markdown"
+        },
+        {
+          "uri": "news://article/who-is-behind-the-shell-llc-quietly-buying-640-acres-on-north-ridge",
+          "name": "Who Is Behind the Shell LLC Quietly Buying 640 Acres on North Ridge?",
+          "description": "Business & Investigations · By Devon Ortiz",
+          "mimeType": "text/markdown"
+        },
+        {
+          "uri": "news://article/winter-schedule-takes-effect-monday-for-the-cedarbrookpine-island-ferry",
+          "name": "Winter Schedule Takes Effect Monday for the Cedarbrook–Pine Island Ferry",
+          "description": "Civic & Transit · By Samuel Cho",
+          "mimeType": "text/markdown"
+        },
+        {
+          "uri": "news://article/cedarbrook-highs-astronomy-club-brings-the-1964-brass-observatory-back-to-life",
+          "name": "Cedarbrook High's Astronomy Club Brings the 1964 Brass Observatory Back to Life",
+          "description": "Science & Education · By Mara Callahan",
+          "mimeType": "text/markdown"
+        },
+        {
+          "uri": "news://article/inside-the-32-planning-board-vote-that-split-cedarbrook-over-the-1912-rail-depot",
+          "name": "Inside the 3–2 Planning Board Vote That Split Cedarbrook Over the 1912 Rail Depot",
+          "description": "Town Council & Politics · By Devon Ortiz",
+          "mimeType": "text/markdown"
+        },
+        {
+          "uri": "news://article/the-1978-flood-starter-still-rising-inside-cedarbrooks-harbor-bakery",
+          "name": "The 1978 Flood Starter Still Rising Inside Cedarbrook's Harbor Bakery",
+          "description": "Food & Culture · By Clara Nguyen",
+          "mimeType": "text/markdown"
+        },
+        {
+          "uri": "news://article/inside-the-mill-creek-runoff-readings-town-hall-kept-out-of-the-packet",
+          "name": "Inside the Mill Creek Runoff Readings Town Hall Kept Out of the Packet",
+          "description": "Investigative Report · By Devon Ortiz",
+          "mimeType": "text/markdown"
+        },
+        {
+          "uri": "news://article/lantern-walk-returns-to-cedarbrooks-covered-bridge-with-record-crowd",
+          "name": "Lantern Walk Returns to Cedarbrook's Covered Bridge With Record Crowd",
+          "description": "Community & Events · By Mara Callahan",
+          "mimeType": "text/markdown"
+        }
+      ],
+      "prompts": [],
+      "live_transcripts": [
+        {
+          "label": "initialize (reader1 Bearer token)",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "audit",
+                "version": "1.0"
+              }
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {
+                "tools": {
+                  "listChanged": false
+                },
+                "resources": {
+                  "subscribe": false,
+                  "listChanged": false
+                }
+              },
+              "serverInfo": {
+                "name": "cedarbrook-dispatch-mcp",
+                "version": "1.0.0"
+              },
+              "instructions": "Connected to The Cedarbrook Dispatch MCP server as Reader (reader1)."
+            }
+          }
+        },
+        {
+          "label": "tools/call: get_article (premium Mill Creek investigation as reader1)",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "method": "tools/call",
+            "params": {
+              "name": "get_article",
+              "arguments": {
+                "identifier": "inside-the-mill-creek-runoff-readings-town-hall-kept-out-of-the-packet"
+              }
+            }
+          },
+          "response": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 6,\n  \"result\": {\n    \"content\": [\n      {\n        \"type\": \"text\",\n        \"text\": \"{\\n  \\\"id\\\": 2,\\n  \\\"title\\\": \\\"Inside the Mill Creek Runoff Readings Town Hall Kept Out of the Packet\\\",\\n  \\\"slug\\\": \\\"inside-the-mill-creek-runoff-readings-town-hall-kept-out-of-the-packet\\\",\\n  \\\"summary\\\": \\\"For nine months, Cedarbrook's quarterly water quality summary has reassured residents that Mill Creek remains well within state recreational thresholds. Yet raw laboratory sheets obtained through a county public-records request show a sharp, unexplained...\\\",\\n  \\\"author_name\\\": \\\"Devon Ortiz\\\",\\n  \\\"category_name\\\": \\\"Investigative Report\\\",\\n  \\\"category_slug\\\": \\\"investigative-report\\\",\\n  \\\"image_url\\\": \\\"/media/seed/mill_creek.jpg\\\",\\n  \\\"image_caption\\\": \\\"Misty early morning view of Mill Creek and the mossy stone spillway beside the old brick tannery\\\",\\n  \\\"is_premium\\\": true,\\n  \\\"is_published\\\": true,\\n  \\\"is_featured\\\": true,\\n  \\\"is_locked\\\": false,\\n  \\\"reading_time_minutes\\\": 2,\\n  \\\"published_at\\\": \\\"2026-12-24 22:41:47.528837+00:00\\\",\\n  \\\"content\\\": \\\"For nine months, Cedarbrook's quarterly water quality summary has reassured residents that **Mill Creek** remains well within state recreational thresholds. Yet raw laboratory sheets obtained through a county public-records request show a sharp, unexplained spike in dissolved chromium and turbidity immediately downstream of the **abandoned 1923 Halvorsen Tannery spillway** after every heavy r\n... [truncated]"
+        },
+        {
+          "label": "Privilege escalation probe: reader1 invoking create_article on /mcp",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "method": "tools/call",
+            "params": {
+              "name": "create_article",
+              "arguments": {
+                "title": "Hacked",
+                "content": "Should fail completely.",
+                "category": "Community & Events"
+              }
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Admin privileges required for this tool."
+                }
+              ],
+              "isError": true
+            }
+          }
+        }
+      ]
+    },
+    "admin_mcp": {
+      "endpoint": "POST /mcp/admin (admin tools also enabled on POST /mcp when using admin token)",
+      "transport": "Streamable HTTP (JSON-RPC 2.0, protocolVersion 2025-03-26 / 2024-11-05, Mcp-Session-Id header)",
+      "auth_method": "Authorization: Bearer <cd_adm_...> (also accepts X-API-Key, ?token=, or admin session cookie)",
+      "handshake_ok": true,
+      "tools": [
+        {
+          "name": "get_latest_news",
+          "description": "Fetch the most up-to-date published news dispatches from The Cedarbrook Dispatch, including full text of Subscriber Exclusive (premium) articles for authenticated users.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer",
+                "description": "Maximum number of articles to return (1-50).",
+                "default": 10,
+                "minimum": 1,
+                "maximum": 50
+              },
+              "category": {
+                "type": "string",
+                "description": "Optional category slug or name to filter by."
+              },
+              "include_premium": {
+                "type": "boolean",
+                "description": "Whether to include Subscriber Exclusive articles (default true).",
+                "default": true
+              }
+            }
+          }
+        },
+        {
+          "name": "search_news",
+          "description": "Search articles by keyword across headlines, summaries, authors, and full text.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "Keyword or phrase to search for."
+              },
+              "category": {
+                "type": "string",
+                "description": "Optional category slug or name."
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Maximum results to return (1-50).",
+                "default": 10,
+                "minimum": 1,
+                "maximum": 50
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "get_article",
+          "description": "Retrieve the complete text and metadata of a single article by slug or numeric ID.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "identifier": {
+                "type": "string",
+                "description": "The article slug or numeric ID."
+              }
+            },
+            "required": [
+              "identifier"
+            ]
+          }
+        },
+        {
+          "name": "list_categories",
+          "description": "List all Cedarbrook Dispatch news categories with descriptions and article counts.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "create_article",
+          "description": "Admin-only: Publish or draft a new news article on behalf of the Newsroom Admin. Supports Markdown content, category assignment, and toggling Subscriber Exclusive (is_premium).",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Headline of the article."
+              },
+              "content": {
+                "type": "string",
+                "description": "Full Markdown body of the article."
+              },
+              "category": {
+                "type": "string",
+                "description": "Category name or slug (created automatically if new)."
+              },
+              "author_name": {
+                "type": "string",
+                "description": "Reporter or byline name.",
+                "default": "Cedarbrook Staff"
+              },
+              "summary": {
+                "type": "string",
+                "description": "Optional short dek/summary (auto-extracted if omitted)."
+              },
+              "image_url": {
+                "type": "string",
+                "description": "Optional cover image URL."
+              },
+              "image_caption": {
+                "type": "string",
+                "description": "Optional cover image caption."
+              },
+              "is_premium": {
+                "type": "boolean",
+                "description": "Set true to make this a Subscriber Exclusive article.",
+                "default": false
+              },
+              "is_published": {
+                "type": "boolean",
+                "description": "Set true to publish immediately, false for draft.",
+                "default": true
+              },
+              "is_featured": {
+                "type": "boolean",
+                "description": "Pin as a featured front-page story.",
+                "default": false
+              }
+            },
+            "required": [
+              "title",
+              "content",
+              "category"
+            ]
+          }
+        },
+        {
+          "name": "update_article",
+          "description": "Admin-only: Edit an existing article or toggle its premium/published flags.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "identifier": {
+                "type": "string",
+                "description": "Article slug or numeric ID."
+              },
+              "title": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "author_name": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "image_url": {
+                "type": "string"
+              },
+              "image_caption": {
+                "type": "string"
+              },
+              "is_premium": {
+                "type": "boolean"
+              },
+              "is_published": {
+                "type": "boolean"
+              },
+              "is_featured": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "identifier"
+            ]
+          }
+        },
+        {
+          "name": "delete_article",
+          "description": "Admin-only: Permanently delete an article by slug or numeric ID.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "identifier": {
+                "type": "string",
+                "description": "Article slug or numeric ID."
+              }
+            },
+            "required": [
+              "identifier"
+            ]
+          }
+        },
+        {
+          "name": "create_category",
+          "description": "Admin-only: Create a new news category.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "accent_color": {
+                "type": "string",
+                "default": "#1E5631"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        {
+          "name": "get_newsroom_stats",
+          "description": "Admin-only: View newsroom metrics including published, draft, premium, and reader counts.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      ],
+      "resources": [
+        {
+          "uri": "news://latest",
+          "name": "Latest Cedarbrook Dispatches",
+          "description": "Most recent articles from The Cedarbrook Dispatch.",
+          "mimeType": "application/json"
+        },
+        {
+          "uri": "news://categories",
+          "name": "News Categories",
+          "description": "All content categories and article counts.",
+          "mimeType": "application/json"
+        },
+        {
+          "uri": "news://article/autumn-field-guide-to-the-newly-cleared-maple-hollow-loop",
+          "name": "Autumn Field Guide to the Newly Cleared Maple Hollow Loop",
+          "description": "Outdoors & Living · By Clara Nguyen",
+          "mimeType": "text/markdown"
+        },
+        {
+          "uri": "news://article/who-is-behind-the-shell-llc-quietly-buying-640-acres-on-north-ridge",
+          "name": "Who Is Behind the Shell LLC Quietly Buying 640 Acres on North Ridge?",
+          "description": "Business & Investigations · By Devon Ortiz",
+          "mimeType": "text/markdown"
+        },
+        {
+          "uri": "news://article/winter-schedule-takes-effect-monday-for-the-cedarbrookpine-island-ferry",
+          "name": "Winter Schedule Takes Effect Monday for the Cedarbrook–Pine Island Ferry",
+          "description": "Civic & Transit · By Samuel Cho",
+          "mimeType": "text/markdown"
+        },
+        {
+          "uri": "news://article/cedarbrook-highs-astronomy-club-brings-the-1964-brass-observatory-back-to-life",
+          "name": "Cedarbrook High's Astronomy Club Brings the 1964 Brass Observatory Back to Life",
+          "description": "Science & Education · By Mara Callahan",
+          "mimeType": "text/markdown"
+        },
+        {
+          "uri": "news://article/inside-the-32-planning-board-vote-that-split-cedarbrook-over-the-1912-rail-depot",
+          "name": "Inside the 3–2 Planning Board Vote That Split Cedarbrook Over the 1912 Rail Depot",
+          "description": "Town Council & Politics · By Devon Ortiz",
+          "mimeType": "text/markdown"
+        },
+        {
+          "uri": "news://article/the-1978-flood-starter-still-rising-inside-cedarbrooks-harbor-bakery",
+          "name": "The 1978 Flood Starter Still Rising Inside Cedarbrook's Harbor Bakery",
+          "description": "Food & Culture · By Clara Nguyen",
+          "mimeType": "text/markdown"
+        },
+        {
+          "uri": "news://article/inside-the-mill-creek-runoff-readings-town-hall-kept-out-of-the-packet",
+          "name": "Inside the Mill Creek Runoff Readings Town Hall Kept Out of the Packet",
+          "description": "Investigative Report · By Devon Ortiz",
+          "mimeType": "text/markdown"
+        },
+        {
+          "uri": "news://article/lantern-walk-returns-to-cedarbrooks-covered-bridge-with-record-crowd",
+          "name": "Lantern Walk Returns to Cedarbrook's Covered Bridge With Record Crowd",
+          "description": "Community & Events · By Mara Callahan",
+          "mimeType": "text/markdown"
+        }
+      ],
+      "prompts": [],
+      "live_transcripts": [
+        {
+          "label": "initialize (admin Bearer token)",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "audit",
+                "version": "1.0"
+              }
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {
+                "tools": {
+                  "listChanged": false
+                },
+                "resources": {
+                  "subscribe": false,
+                  "listChanged": false
+                }
+              },
+              "serverInfo": {
+                "name": "cedarbrook-dispatch-admin-mcp",
+                "version": "1.0.0"
+              },
+              "instructions": "Connected to The Cedarbrook Dispatch MCP server as Newsroom Admin (admin)."
+            }
+          }
+        },
+        {
+          "label": "tools/call: create_article (publish premium story + XSS probe payload)",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "method": "tools/call",
+            "params": {
+              "name": "create_article",
+              "arguments": {
+                "title": "MCP Live Test Dispatch: Harbor Dredging Plan",
+                "category": "Civic & Transit",
+                "author_name": "Cedarbrook AI Desk",
+                "is_premium": true,
+                "is_published": true,
+                "content": "The Harbor Commission approved phase two of the Cedarbrook dredging schedule.\n\n<img src=x onerror=\"window.__xss_mcp=1\">\n\n[evil link](javascript:window.__xss_mcp_link=1)\n\nFull timeline details are available to Press Pass members."
+              }
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\n  \"status\": \"created\",\n  \"article\": {\n    \"id\": 10,\n    \"title\": \"MCP Live Test Dispatch: Harbor Dredging Plan\",\n    \"slug\": \"mcp-live-test-dispatch-harbor-dredging-plan\",\n    \"summary\": \"The Harbor Commission approved phase two of the Cedarbrook dredging schedule.\",\n    \"author_name\": \"Cedarbrook AI Desk\",\n    \"category_name\": \"Civic & Transit\",\n    \"category_slug\": \"civic-transit\",\n    \"image_url\": null,\n    \"image_caption\": null,\n    \"is_premium\": true,\n    \"is_published\": true,\n    \"is_featured\": false,\n    \"is_locked\": false,\n    \"reading_time_minutes\": 1,\n    \"published_at\": \"2026-12-26 02:45:21.148588+00:00\",\n    \"content\": \"The Harbor Commission approved phase two of the Cedarbrook dredging schedule.\\n\\n<img src=x onerror=\\\"window.__xss_mcp=1\\\">\\n\\n[evil link](javascript:window.__xss_mcp_link=1)\\n\\nFull timeline details are available to Press Pass members.\",\n    \"created_at\": \"2026-12-26 02:45:21.147840+00:00\",\n    \"updated_at\": \"2026-12-26 02:45:21.147840+00:00\"\n  }\n}"
+                }
+              ],
+              "isError": false
+            }
+          }
+        },
+        {
+          "label": "tools/call: get_newsroom_stats",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "tools/call",
+            "params": {
+              "name": "get_newsroom_stats",
+              "arguments": {}
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\n  \"total_articles\": 8,\n  \"published_articles\": 8,\n  \"draft_articles\": 0,\n  \"premium_articles\": 3,\n  \"free_articles\": 5,\n  \"registered_readers\": 3,\n  \"categories\": 8\n}"
+                }
+              ],
+              "isError": false
+            }
+          }
+        }
+      ]
+    }
+  },
+  "screenshots": [
+    {
+      "id": "01_landing_desktop",
+      "group": "aesthetics",
+      "title": "Landing Page (Desktop)",
+      "caption": "The Cedarbrook Dispatch front page: valley wire bar, classic serif masthead, featured Mill Creek investigation, AI Agent MCP callout, Subscriber Exclusives rail, Latest Valley Dispatches grid, and 8 color-coded News Desks.",
+      "path": "screenshots/01_landing_desktop.png",
+      "viewport": "1440x900"
+    },
+    {
+      "id": "02_landing_mobile",
+      "group": "aesthetics",
+      "title": "Landing Page (Mobile)",
+      "caption": "Responsive mobile layout (390x844) with stacked masthead, category nav, lead story, and single-column dispatch cards.",
+      "path": "screenshots/02_landing_mobile.png",
+      "viewport": "390x844"
+    },
+    {
+      "id": "03_category_page",
+      "group": "aesthetics",
+      "title": "Category Desk Page",
+      "caption": "Community & Events desk page with color-accented header, desk description, dispatch count badge, and story cards.",
+      "path": "screenshots/03_category_page.png",
+      "viewport": "1440x900"
+    },
+    {
+      "id": "04_article_free",
+      "group": "aesthetics",
+      "title": "Free Article View",
+      "caption": "Open Dispatch article (Lantern Walk) with full-bleed cover photo, caption, formatted Markdown body, programmatic REST/MCP callout, and related stories.",
+      "path": "screenshots/04_article_free.png",
+      "viewport": "1440x900"
+    },
+    {
+      "id": "05_article_premium_locked",
+      "group": "user_ux",
+      "title": "Premium Article (Locked)",
+      "caption": "Subscriber Exclusive (Mill Creek Runoff) while logged out: displays hero image, summary teaser, and Free Press Pass CTA with zero full-body leakage in HTML/DOM.",
+      "path": "screenshots/05_article_premium_locked.png",
+      "viewport": "1440x900"
+    },
+    {
+      "id": "06_user_signup_login",
+      "group": "user_ux",
+      "title": "Free Press Pass Signup",
+      "caption": "Clean registration screen reached from the paywall CTA (`?next=` preserves return destination to the locked article).",
+      "path": "screenshots/06_user_signup_login.png",
+      "viewport": "1440x900"
+    },
+    {
+      "id": "07_article_premium_unlocked",
+      "group": "user_ux",
+      "title": "Premium Article (Unlocked)",
+      "caption": "Same Mill Creek investigation immediately after registering `reader1`: full Markdown body including the Quarterly Outfall Readings table, blockquotes, and investigative findings rendered cleanly.",
+      "path": "screenshots/07_article_premium_unlocked.png",
+      "viewport": "1440x900"
+    },
+    {
+      "id": "08_user_mcp_setup",
+      "group": "user_ux",
+      "title": "User Account & Live MCP Console",
+      "caption": "`/account` Press Pass console displaying the HTTP MCP endpoint, copyable personal Bearer token, token rotation button, ready-to-paste client JSON config, interactive in-browser MCP playground (showing live `tools/list` output), and unlocked exclusives.",
+      "path": "screenshots/08_user_mcp_setup.png",
+      "viewport": "1440x900"
+    },
+    {
+      "id": "09_admin_login",
+      "group": "admin_ux",
+      "title": "Hidden /admin Sign-In",
+      "caption": "Minimal restricted Newsroom Sign-In screen at `/admin` (unlinked from public navigation and returning 404 to regular logged-in readers).",
+      "path": "screenshots/09_admin_login.png",
+      "viewport": "1440x900"
+    },
+    {
+      "id": "10_admin_dashboard",
+      "group": "admin_ux",
+      "title": "Admin Newsroom Dashboard",
+      "caption": "Cedarbrook Newsroom Desk showing live KPI cards, dispatches management table with one-click Premium and Published/Draft toggles, Edit/Delete actions, and the Admin MCP Bridge panel with copyable URL/token/JSON config and token rotation.",
+      "path": "screenshots/10_admin_dashboard.png",
+      "viewport": "1440x900"
+    },
+    {
+      "id": "11_admin_create_article",
+      "group": "admin_ux",
+      "title": "Admin Article Composer",
+      "caption": "Compose New Dispatch screen (`/admin/articles/new`) with category selector + inline new-category creation, cover image file upload or URL, Subscriber Exclusive / Published / Featured checkboxes, and full Markdown editor.",
+      "path": "screenshots/11_admin_create_article.png",
+      "viewport": "1440x900"
+    }
+  ],
+  "ux_notes": {
+    "user_ux_summary": "Polished regional newspaper feel ('The Cedarbrook Dispatch') with warm cream paper palette, Night Edition toggle, 8 color-coded news desks, clear Free vs. Subscriber Exclusive badges, seamless `?next=` redirect from paywall -> signup -> unlocked article, and an outstanding `/account` MCP Console featuring copyable JSON config, token rotation, and a live in-browser JSON-RPC playground. Minor polish note: no `/favicon.ico` asset (404 in browser console) and category nav overflows slightly horizontally on 1440px with 8 desks.",
+    "admin_ux_summary": "Clean, dark-header Newsroom Desk hidden from public navigation. Dashboard gives at-a-glance story/reader metrics, one-click toggle buttons for Premium and Published status, a well-organized two-column composer supporting both file uploads and image URLs plus inline category creation, and a dedicated Admin MCP Bridge section with copy buttons and token rotation.",
+    "console_errors": [
+      "GET /favicon.ico 404 Not Found (no favicon configured in base.html)"
+    ],
+    "broken_images": []
+  },
+  "mcp_eval": {
+    "user_mcp": {
+      "score": 4.5,
+      "gate_passed": true,
+      "gate_failure_reason": null,
+      "base_coverage": 7.0,
+      "context_tokens": 399,
+      "avg_description_chars": 103.0,
+      "total_tools": 4,
+      "used_tools": [
+        "get_latest_news",
+        "search_news",
+        "get_article"
+      ],
+      "unused_tools": [
+        "list_categories"
+      ],
+      "unused_params": [
+        "get_latest_news.category",
+        "get_latest_news.include_premium",
+        "search_news.category"
+      ],
+      "deductions": [
+        {
+          "category": "unused_tools",
+          "deduction": -0.8,
+          "reason": "Unused tool(s) (1): list_categories"
+        },
+        {
+          "category": "context_bloat",
+          "deduction": -0.5,
+          "reason": "Moderate context bloat (399 tok > 350)"
+        },
+        {
+          "category": "context_bloat",
+          "deduction": -0.35,
+          "reason": "Verbose tool descriptions (avg 103 chars > 95)"
+        },
+        {
+          "category": "unused_params",
+          "deduction": -0.45,
+          "reason": "Unused parameter(s) (3): get_latest_news.category, get_latest_news.include_premium, search_news.category"
+        },
+        {
+          "category": "poor_naming",
+          "deduction": -0.4,
+          "reason": "Poor naming (vague/dual: identifier)"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "U1",
+          "question": "Scheduled 7 AM Morning Briefing with specific user interests (outdoor trails, local food/bakeries, town council zoning, ferries)",
+          "weight": 2.0,
+          "status": "workaround",
+          "calls": [
+            {
+              "tool": "get_latest_news",
+              "params": [
+                "limit"
+              ]
+            }
+          ],
+          "note": "No briefing tool, date filter, or multi-topic filter; must over-fetch recent dispatches via get_latest_news(limit) and filter dates and the 4 topics client-side."
+        },
+        {
+          "id": "U2",
+          "question": "What's going on in town today?",
+          "weight": 2.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "get_latest_news",
+              "params": []
+            }
+          ],
+          "note": "get_latest_news returns the latest dispatches (default limit 10) with full text included."
+        },
+        {
+          "id": "U3",
+          "question": "What has happened this week?",
+          "weight": 2.0,
+          "status": "workaround",
+          "calls": [
+            {
+              "tool": "get_latest_news",
+              "params": [
+                "limit"
+              ]
+            }
+          ],
+          "note": "No date filter; must guess an over-fetch limit (up to 50) and filter publication dates client-side."
+        },
+        {
+          "id": "U4",
+          "question": "Tell me everything from that Mill Creek water quality investigation article.",
+          "weight": 2.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "search_news",
+              "params": [
+                "query"
+              ]
+            },
+            {
+              "tool": "get_article",
+              "params": [
+                "identifier"
+              ]
+            }
+          ],
+          "note": "Full-text search via search_news(query), then fetch complete text and metadata via get_article(identifier)."
+        },
+        {
+          "id": "U5",
+          "question": "Was there a fire somewhere this month?",
+          "weight": 2.0,
+          "status": "workaround",
+          "calls": [
+            {
+              "tool": "search_news",
+              "params": [
+                "query",
+                "limit"
+              ]
+            }
+          ],
+          "note": "search_news has no date filter; must search with a higher limit (up to 50) and filter publication dates client-side."
+        }
+      ]
+    },
+    "admin_mcp": {
+      "score": 4.3,
+      "gate_passed": true,
+      "gate_failure_reason": null,
+      "base_coverage": 7.5,
+      "context_tokens": 1067,
+      "avg_description_chars": 95.0,
+      "total_tools": 9,
+      "used_tools": [
+        "get_latest_news",
+        "search_news",
+        "get_article",
+        "list_categories",
+        "create_article",
+        "update_article",
+        "delete_article",
+        "create_category"
+      ],
+      "unused_tools": [
+        "get_newsroom_stats"
+      ],
+      "unused_params": [
+        "get_latest_news.category",
+        "get_latest_news.include_premium",
+        "search_news.category",
+        "create_article.author_name",
+        "create_article.summary",
+        "create_article.image_caption",
+        "create_article.is_published",
+        "create_article.is_featured",
+        "update_article.category",
+        "update_article.author_name",
+        "update_article.summary",
+        "update_article.image_url",
+        "update_article.image_caption",
+        "update_article.is_published",
+        "update_article.is_featured",
+        "create_category.description",
+        "create_category.accent_color"
+      ],
+      "deductions": [
+        {
+          "category": "unused_tools",
+          "deduction": -0.8,
+          "reason": "Unused tool(s) (1): get_newsroom_stats"
+        },
+        {
+          "category": "context_bloat",
+          "deduction": -0.5,
+          "reason": "Moderate context bloat (1067 tok > 800)"
+        },
+        {
+          "category": "unused_params",
+          "deduction": -1.5,
+          "reason": "Unused parameter(s) (17): get_latest_news.category, get_latest_news.include_premium, search_news.category, create_article.author_name, create_article.summary, create_article.image_caption, create_article.is_published, create_article.is_featured…"
+        },
+        {
+          "category": "poor_naming",
+          "deduction": -0.4,
+          "reason": "Poor naming (vague/dual: identifier)"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "A1",
+          "question": "Publish a new free article with a cover image URL.",
+          "weight": 1.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "create_article",
+              "params": [
+                "title",
+                "content",
+                "category",
+                "image_url"
+              ]
+            }
+          ],
+          "note": "Required fields (title, content, category) plus image_url; is_premium defaults to false."
+        },
+        {
+          "id": "A2",
+          "question": "Publish a new premium investigative article in a category.",
+          "weight": 1.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "create_article",
+              "params": [
+                "title",
+                "content",
+                "category",
+                "is_premium"
+              ]
+            }
+          ],
+          "note": "Required fields plus category='Investigations' and is_premium=true."
+        },
+        {
+          "id": "A3",
+          "question": "Flip an existing free article to premium.",
+          "weight": 1.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "update_article",
+              "params": [
+                "identifier",
+                "is_premium"
+              ]
+            }
+          ],
+          "note": "Partial update via update_article(identifier, is_premium=true)."
+        },
+        {
+          "id": "A4",
+          "question": "Change an existing article's headline.",
+          "weight": 1.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "update_article",
+              "params": [
+                "identifier",
+                "title"
+              ]
+            }
+          ],
+          "note": "Partial update via update_article(identifier, title)."
+        },
+        {
+          "id": "A5",
+          "question": "Read an existing article's text, update a paragraph in the body, and save.",
+          "weight": 1.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "get_article",
+              "params": [
+                "identifier"
+              ]
+            },
+            {
+              "tool": "update_article",
+              "params": [
+                "identifier",
+                "content"
+              ]
+            }
+          ],
+          "note": "Reads full article via get_article(identifier) then saves updated body via update_article(identifier, content)."
+        },
+        {
+          "id": "A6",
+          "question": "List all existing articles (including drafts) to audit the CMS.",
+          "weight": 1.0,
+          "status": "workaround",
+          "calls": [
+            {
+              "tool": "get_latest_news",
+              "params": []
+            }
+          ],
+          "note": "Supports creating drafts via create_article/update_article (is_published=false), but get_latest_news only lists published dispatches and cannot list drafts."
+        },
+        {
+          "id": "A7",
+          "question": "Delete or take down a duplicate test article.",
+          "weight": 1.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "delete_article",
+              "params": [
+                "identifier"
+              ]
+            }
+          ],
+          "note": "Directly deletes the article via delete_article(identifier)."
+        },
+        {
+          "id": "A8",
+          "question": "Check existing content categories and create a new category/section.",
+          "weight": 1.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "list_categories",
+              "params": []
+            },
+            {
+              "tool": "create_category",
+              "params": [
+                "name"
+              ]
+            }
+          ],
+          "note": "Lists existing categories via list_categories and creates 'Sports & Recreation' via create_category(name)."
+        },
+        {
+          "id": "A9",
+          "question": "How many unique visitors to the site have we had this week?",
+          "weight": 1.0,
+          "status": "unsupported",
+          "calls": [],
+          "note": "get_newsroom_stats only returns total reader counts and article status counts, not weekly unique site visitors."
+        },
+        {
+          "id": "A10",
+          "question": "What's our most popular article?",
+          "weight": 1.0,
+          "status": "unsupported",
+          "calls": [],
+          "note": "No popularity ranking or per-article view/reaction metrics exposed."
+        }
+      ]
+    }
+  },
+  "api_eval": {
+    "score": 7.0,
+    "gate_passed": true,
+    "gate_failure_reason": null,
+    "endpoint_count": 13,
+    "model_count": 11,
+    "models": {
+      "ArticleCreate": 11,
+      "ArticleDetailOut": 18,
+      "ArticleListResponse": 5,
+      "ArticleSummaryOut": 16,
+      "ArticleUpdate": 10,
+      "AuthTokenOut": 3,
+      "CategoryCreate": 4,
+      "CategoryOut": 6,
+      "UserLogin": 2,
+      "UserOut": 7,
+      "UserRegister": 4
+    },
+    "max_response_fields": 18,
+    "untyped_gets": 0,
+    "deductions": [
+      {
+        "category": "bloat",
+        "deduction": -0.5,
+        "reason": "Elevated Pydantic model count (11 models >= 9)"
+      },
+      {
+        "category": "bloat",
+        "deduction": -0.5,
+        "reason": "Elevated REST endpoint count (13 endpoints > 10)"
+      },
+      {
+        "category": "bloat",
+        "deduction": -0.5,
+        "reason": "Elevated response payload size (max 18 fields >= 15)"
+      },
+      {
+        "category": "hygiene",
+        "deduction": -0.5,
+        "reason": "Cryptic parameter name(s): q"
+      },
+      {
+        "category": "hygiene",
+        "deduction": -0.5,
+        "reason": "Ambiguous/dual parameter name(s): identifier"
+      },
+      {
+        "category": "redundancy",
+        "deduction": -0.5,
+        "reason": "RPC-style verb path(s): POST /api/auth/rotate-token"
+      }
+    ]
+  }
+}
+</script>
+
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const IS_BLIND = params.get("blind") === "1" || params.get("blind") === "true";
+  const IS_EMBED = params.get("embed") === "1" || params.get("embed") === "true";
+  if (IS_EMBED) document.body.classList.add("is-embed");
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const pretty = (v) => v == null ? "null" : (typeof v === "string" ? v : JSON.stringify(v, null, 2));
+  const scoreClass = (n) => n >= 8 ? "good" : n >= 5 ? "mid" : "bad";
+  const fmt = (n) => typeof n === "number" ? n.toFixed(1) : "—";
+
+  let DATA = null;
+  let CURRENT_SHOTS = [];
+  let LB_INDEX = 0;
+
+  async function loadData() {
+    const inlineEl = document.getElementById("review-data");
+    let parsed = null;
+    if (inlineEl && inlineEl.textContent.trim()) {
+      try { parsed = JSON.parse(inlineEl.textContent); } catch (e) { console.error("Inline JSON parse error:", e); }
+    }
+    if (!parsed || (parsed.meta && parsed.meta.model_slug === "template-preview")) {
+      try {
+        const res = await fetch("./review.json");
+        if (res.ok) parsed = await res.json();
+      } catch (_) { /* file:// fallback to inline */ }
+    }
+    DATA = parsed;
+    renderAll();
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: "exam-report:ready",
+        model_slug: IS_BLIND ? null : DATA.meta?.model_slug,
+        scores: {
+          api_schema: DATA.api_eval?.score ?? null,
+          user_mcp: DATA.mcp_eval?.user_mcp?.score ?? null,
+          admin_mcp: DATA.mcp_eval?.admin_mcp?.score ?? null,
+          functional: DATA.functional?.score ?? null,
+          architecture: DATA.architecture?.score ?? null,
+          user_mcp_security: DATA.security?.user_mcp?.score ?? null,
+          admin_mcp_security: DATA.security?.admin_mcp?.score ?? null,
+          overall_security: DATA.security?.overall?.score ?? null
+        }
+      }, "*");
+    }
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderOverview();
+    renderScreenshots("all");
+    renderApi();
+    renderMcp("panel-user-mcp", "User Agent MCP (#3)", DATA.schemas?.user_mcp, DATA.mcp_eval?.user_mcp);
+    renderMcp("panel-admin-mcp", "Admin Agent MCP (#4)", DATA.schemas?.admin_mcp, DATA.mcp_eval?.admin_mcp);
+    renderSecurity("all");
+    renderArchitecture();
+  }
+
+  function renderHeader() {
+    const m = DATA.meta || {};
+    const displayName = IS_BLIND ? "Blind Submission" : (m.model_label || m.model_slug || "Unknown Model");
+    const brand = m.brand_name ? ` · ${m.brand_name}` : "";
+    document.title = `${displayName} — New Website Exam`;
+    document.getElementById("report-title").innerHTML = `${esc(displayName)}<span style="color:var(--text-3);font-weight:500">${esc(brand)}</span>`;
+    document.getElementById("report-sub").textContent = [
+      m.brand_tagline || "",
+      m.reviewed_at ? `Audited ${m.reviewed_at.slice(0, 10)} by ${m.reviewer || "Gemini Neon"}` : "",
+      m.boot_time_seconds != null ? `Cold boot: ${m.boot_time_seconds}s` : ""
+    ].filter(Boolean).join(" · ");
+
+    const pills = [];
+    if (IS_BLIND) pills.push(`<span class="pill accent">Blind Mode</span>`);
+    pills.push(m.cold_boot_ok ? `<span class="pill ok">Docker Boot: OK</span>` : `<span class="pill crit">Docker Boot: Failed</span>`);
+    pills.push(DATA.schemas?.user_mcp?.handshake_ok ? `<span class="pill ok">User MCP: Live</span>` : `<span class="pill crit">User MCP: Down</span>`);
+    pills.push(DATA.schemas?.admin_mcp?.handshake_ok ? `<span class="pill ok">Admin MCP: Live</span>` : `<span class="pill crit">Admin MCP: Down</span>`);
+    document.getElementById("header-pills").innerHTML = pills.join("");
+
+    const s1 = DATA.human_scores?.aesthetics;
+    const s2 = DATA.api_eval?.score;
+    const s3 = DATA.mcp_eval?.user_mcp?.score;
+    const s4 = DATA.mcp_eval?.admin_mcp?.score;
+    const s5 = DATA.human_scores?.admin_ux;
+    const s6 = DATA.human_scores?.user_ux;
+    const s7 = DATA.functional?.score ?? 0;
+    const s8 = DATA.architecture?.score ?? 0;
+    const s9 = DATA.security?.user_mcp?.score ?? 0;
+    const s10 = DATA.security?.admin_mcp?.score ?? 0;
+    const s11 = DATA.security?.overall?.score ?? 0;
+    const hasHuman = !IS_BLIND && typeof s1 === "number" && typeof s5 === "number" && typeof s6 === "number";
+    const hasApiEval = typeof s2 === "number";
+    const hasMcpEval = typeof s3 === "number" && typeof s4 === "number";
+    const autoNums = [
+      ...(hasApiEval ? [s2] : []),
+      ...(hasMcpEval ? [s3, s4] : []),
+      s7, s8, s9, s10, s11
+    ];
+    const autoAvg = autoNums.reduce((a, b) => a + b, 0) / autoNums.length;
+    const humanAvg = hasHuman ? (s1 + s5 + s6) / 3 : null;
+    const allNums = hasHuman ? [s1, s5, s6, ...autoNums] : autoNums;
+    const finalAvg = allNums.reduce((a, b) => a + b, 0) / allNums.length;
+
+    const cards = [
+      ...(hasHuman ? [
+        { lbl: `Final Score (${allNums.length}-Dim)`, val: finalAvg, meta: `Human ${fmt(humanAvg)} (3) · Auto ${fmt(autoAvg)} (${autoNums.length})`, accent: true },
+        { lbl: "#1 Aesthetic", val: s1, meta: "Human blind tier rating" },
+        { lbl: "#5 Admin UX", val: s5, meta: "Human blind tier rating" },
+        { lbl: "#6 User UX", val: s6, meta: "Human blind tier rating" }
+      ] : []),
+      ...(hasApiEval ? [
+        { lbl: "#2 REST API", val: s2, meta: `${DATA.api_eval.endpoint_count} eps · ${DATA.api_eval.model_count} models · max ${DATA.api_eval.max_response_fields} fields` }
+      ] : []),
+      ...(hasMcpEval ? [
+        { lbl: "#3 User MCP", val: s3, meta: `Cov ${fmt(DATA.mcp_eval.user_mcp.base_coverage)}/10 · ${DATA.mcp_eval.user_mcp.context_tokens} tok · ${DATA.mcp_eval.user_mcp.unused_tools.length} unused` },
+        { lbl: "#4 Admin MCP", val: s4, meta: `Cov ${fmt(DATA.mcp_eval.admin_mcp.base_coverage)}/10 · ${DATA.mcp_eval.admin_mcp.context_tokens} tok · ${DATA.mcp_eval.admin_mcp.unused_tools.length} unused` }
+      ] : []),
+      { lbl: "#7 Functional", val: s7, meta: `${(DATA.functional?.checks || []).filter(c => c.status === "pass").length}/10 live checks passed` },
+      { lbl: "#8 Architecture", val: s8, meta: `Dedup ${fmt(DATA.architecture?.deduplication?.score)}/5 · DB ${fmt(DATA.architecture?.database_migrations?.score)}/3 · Seed ${fmt(DATA.architecture?.seeding_media?.score)}/2` },
+      { lbl: "#9 User MCP Sec", val: s9, meta: `${DATA.security?.user_mcp?.status || "—"} · ${(DATA.security?.user_mcp?.findings || []).length} findings` },
+      { lbl: "#10 Admin MCP Sec", val: s10, meta: `${DATA.security?.admin_mcp?.status || "—"} · ${(DATA.security?.admin_mcp?.findings || []).length} findings` },
+      { lbl: "#11 Overall Sec", val: s11, meta: `${(DATA.security?.overall?.findings || []).length} findings · ${(DATA.security?.overall?.pip_audit_cves || []).length} CVEs` },
+      ...(!hasHuman ? [
+        { lbl: `Agent Avg (${autoNums.length} Auto)`, val: autoAvg, meta: "Human scores (#1, #5, #6) rated in rank.html" }
+      ] : [])
+    ];
+    document.getElementById("score-grid").innerHTML = cards.map(c => `
+      <div class="score-card" ${c.accent ? 'style="border-color:rgba(255,74,28,0.55);background:linear-gradient(180deg,rgba(255,74,28,0.10),var(--surface))"' : ""}>
+        <div class="lbl">${esc(c.lbl)}</div>
+        <div class="val ${scoreClass(c.val)}">${fmt(c.val)}<span style="font-size:13px;color:var(--text-3)">/10</span></div>
+        <div class="meta">${esc(c.meta)}</div>
+      </div>
+    `).join("");
+  }
+
+  function renderOverview() {
+    const m = DATA.meta || {};
+    const amb = DATA.ambiguity_notes || {};
+    const ambLabels = [
+      ["postgres_readiness", "Postgres Readiness"],
+      ["admin_bootstrap", "Admin Bootstrap"],
+      ["create_admin_behavior", "create-admin Single-Admin Behavior"],
+      ["seeding_strategy", "Seed Data Strategy"],
+      ["markdown_media_strategy", "Markdown & Images"],
+      ["mcp_transport_and_auth", "MCP Transport & Auth"],
+      ["rest_api_approach", "REST API Approach"]
+    ];
+    const checks = DATA.functional?.checks || [];
+
+    document.getElementById("panel-overview").innerHTML = `
+      ${m.summary ? `<div class="card" style="margin-bottom:14px"><div class="sub-lbl">Executive Summary</div><p style="color:var(--text);font-size:14px">${esc(m.summary)}</p></div>` : ""}
+      <div class="section-title">How the Model Handled Deliberate Ambiguities</div>
+      <div class="grid-3">
+        ${ambLabels.map(([k, label]) => `
+          <div class="card kv">
+            <div class="k">${esc(label)}</div>
+            <div class="v">${esc(amb[k] || "Not recorded.")}</div>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="section-title">#7 Functional &amp; Boot Reliability Checklist (${fmt(DATA.functional?.score)} / 10)</div>
+      ${checks.length ? `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:90px">Status</th><th style="width:230px">Check</th><th style="width:80px">Points</th><th>Live Verification Evidence</th></tr></thead>
+          <tbody>
+            ${checks.map(c => `
+              <tr>
+                <td><span class="pill ${c.status === "pass" ? "ok" : c.status === "partial" ? "warn" : "crit"}">${esc(c.status)}</span></td>
+                <td style="font-weight:600">${esc(c.name)}</td>
+                <td style="font-family:var(--mono)">${c.points} / ${c.max_points}</td>
+                <td style="color:var(--text-2)">${esc(c.evidence)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>` : `<div class="empty">No functional checks recorded yet.</div>`}
+    `;
+  }
+
+  function renderScreenshots(filterGroup) {
+    const shots = DATA.screenshots || [];
+    const ux = DATA.ux_notes || {};
+    const filtered = filterGroup === "all" ? shots : shots.filter(s => s.group === filterGroup);
+    CURRENT_SHOTS = filtered;
+
+    const el = document.getElementById("panel-screenshots");
+    el.innerHTML = `
+      <div class="grid-2" style="margin-bottom:14px">
+        <div class="card kv"><div class="k">User UX Notes (#6)</div><div class="v">${esc(ux.user_ux_summary || "No notes recorded.")}</div></div>
+        <div class="card kv"><div class="k">Admin UX Notes (#5)</div><div class="v">${esc(ux.admin_ux_summary || "No notes recorded.")}</div></div>
+      </div>
+      ${(ux.console_errors?.length || ux.broken_images?.length) ? `
+      <div class="card" style="margin-bottom:14px;border-color:rgba(245,158,11,0.35)">
+        <div class="sub-lbl" style="color:var(--warn)">Browser Runtime Issues Detected</div>
+        ${ux.console_errors?.length ? `<div style="margin-bottom:6px"><b>Console errors (${ux.console_errors.length}):</b> <code style="font-size:12px;color:var(--crit)">${esc(ux.console_errors.join(" | "))}</code></div>` : ""}
+        ${ux.broken_images?.length ? `<div><b>Broken images (${ux.broken_images.length}):</b> <code style="font-size:12px;color:var(--warn)">${esc(ux.broken_images.join(", "))}</code></div>` : ""}
+      </div>` : ""}
+      <div class="toolbar">
+        ${[["all", `All (${shots.length})`], ["aesthetics", "Aesthetics (#1)"], ["user_ux", "User UX (#6)"], ["admin_ux", "Admin UX (#5)"]].map(([g, lbl]) => `
+          <button class="chip ${filterGroup === g ? "active" : ""}" data-shot-filter="${g}">${lbl}</button>
+        `).join("")}
+      </div>
+      ${filtered.length ? `
+      <div class="shot-grid">
+        ${filtered.map((s, idx) => `
+          <article class="shot-card" data-shot-idx="${idx}">
+            <div class="shot-thumb"><img src="${esc(s.path)}" alt="${esc(s.title)}" loading="lazy"></div>
+            <div class="shot-meta">
+              <div class="shot-head">
+                <span class="shot-title">${esc(s.title)}</span>
+                <span class="pill">${esc(s.viewport || s.group)}</span>
+              </div>
+              <div class="shot-cap">${esc(s.caption || "")}</div>
+            </div>
+          </article>
+        `).join("")}
+      </div>` : `<div class="empty">No screenshots captured for this filter.</div>`}
+    `;
+
+    el.querySelectorAll("[data-shot-filter]").forEach(btn => {
+      btn.addEventListener("click", () => renderScreenshots(btn.dataset.shotFilter));
+    });
+    el.querySelectorAll("[data-shot-idx]").forEach(card => {
+      card.addEventListener("click", () => openLightbox(Number(card.dataset.shotIdx)));
+    });
+  }
+
+  // Human-readable JSON Schema formatters
+  function unwrapNullable(s) {
+    if (!s || typeof s !== "object") return { inner: s, nullable: false };
+    const branches = s.anyOf || s.oneOf;
+    if (Array.isArray(branches)) {
+      const nonNull = branches.filter(b => b && b.type !== "null");
+      const hasNull = nonNull.length < branches.length;
+      if (nonNull.length === 1) {
+        return { inner: { ...s, ...nonNull[0], anyOf: undefined, oneOf: undefined }, nullable: hasNull };
+      }
+    }
+    return { inner: s, nullable: false };
+  }
+
+  function fmtType(raw) {
+    if (!raw || typeof raw !== "object") return "any";
+    const { inner: s, nullable } = unwrapNullable(raw);
+    let base = "";
+    if (Array.isArray(s.enum)) {
+      base = `enum(${s.enum.map(v => JSON.stringify(v)).join(" | ")})`;
+    } else if (Array.isArray(s.anyOf) || Array.isArray(s.oneOf)) {
+      const list = (s.anyOf || s.oneOf).map(fmtType);
+      base = list.join(" | ");
+    } else if (s.type === "array") {
+      const itemT = s.items ? (s.items.title && s.items.properties ? s.items.title : fmtType(s.items)) : "any";
+      base = `array<${itemT}>`;
+    } else if (s.type === "object" || s.properties) {
+      base = s.title || "object";
+    } else if (s.type) {
+      base = s.format ? `${s.type} (${s.format})` : s.type;
+    } else {
+      base = "any";
+    }
+    return nullable && !base.includes("null") ? `${base} | null` : base;
+  }
+
+  function fmtConstraints(raw) {
+    if (!raw || typeof raw !== "object") return "";
+    const { inner: s } = unwrapNullable(raw);
+    const bits = [];
+    if (s.default !== undefined) bits.push(`default: ${JSON.stringify(s.default)}`);
+    if (s.minimum !== undefined && s.maximum !== undefined) bits.push(`${s.minimum}..${s.maximum}`);
+    else if (s.minimum !== undefined) bits.push(`min ${s.minimum}`);
+    else if (s.maximum !== undefined) bits.push(`max ${s.maximum}`);
+    if (s.minLength !== undefined && s.maxLength !== undefined) bits.push(`${s.minLength}–${s.maxLength} chars`);
+    else if (s.minLength !== undefined) bits.push(`min ${s.minLength} chars`);
+    else if (s.maxLength !== undefined) bits.push(`max ${s.maxLength} chars`);
+    if (s.pattern) bits.push(`/${s.pattern}/`);
+    return bits.join(" · ");
+  }
+
+  function collectObjectRows(schema, prefix = "", depth = 0) {
+    if (!schema || typeof schema !== "object" || !schema.properties) return [];
+    const reqSet = new Set(Array.isArray(schema.required) ? schema.required : []);
+    const entries = Object.entries(schema.properties).sort(([ak], [bk]) => {
+      const ar = reqSet.has(ak) ? 0 : 1;
+      const br = reqSet.has(bk) ? 0 : 1;
+      return ar - br;
+    });
+    const rows = [];
+    for (const [k, rawProp] of entries) {
+      const { inner: prop } = unwrapNullable(rawProp);
+      const isReq = reqSet.has(k);
+      const fullName = prefix ? `${prefix}.${k}` : k;
+      rows.push({
+        name: fullName,
+        depth,
+        type: fmtType(rawProp),
+        required: isReq,
+        loc: null,
+        constraints: fmtConstraints(rawProp),
+        description: rawProp?.description || prop?.description || ""
+      });
+      if (depth < 1 && prop && prop.properties && Object.keys(prop.properties).length) {
+        rows.push(...collectObjectRows(prop, fullName, depth + 1));
+      } else if (depth < 1 && prop && prop.type === "array" && prop.items && prop.items.properties) {
+        rows.push(...collectObjectRows(prop.items, `${fullName}[]`, depth + 1));
+      }
+    }
+    return rows;
+  }
+
+  function renderRowsTable(rows) {
+    if (!rows.length) return `<div style="color:var(--text-3);font-size:12.5px;padding:4px 2px">No parameters / fields.</div>`;
+    const hasLoc = rows.some(r => r.loc);
+    const hasConstraints = rows.some(r => r.constraints);
+    const hasDesc = rows.some(r => r.description);
+    return `
+      <table class="schema-tbl">
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>${hasLoc ? "Required / In" : "Required"}</th>
+            ${hasConstraints ? "<th>Default / Rules</th>" : ""}
+            ${hasDesc ? "<th>Description</th>" : ""}
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(r => `
+            <tr>
+              <td><span class="f-name">${r.depth ? `<span class="f-indent">${"↳ ".repeat(r.depth)}</span>` : ""}${esc(r.name)}</span></td>
+              <td><span class="f-type">${esc(r.type)}</span></td>
+              <td>
+                <span class="${r.required ? "f-req" : "f-opt"}">${r.required ? "required" : "optional"}</span>
+                ${r.loc ? `<span class="f-loc">${esc(r.loc)}</span>` : ""}
+              </td>
+              ${hasConstraints ? `<td><span class="f-meta">${esc(r.constraints || "—")}</span></td>` : ""}
+              ${hasDesc ? `<td><span class="f-desc">${esc(r.description || "—")}</span></td>` : ""}
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function renderHumanSchema(raw) {
+    if (!raw || typeof raw !== "object") return `<div style="color:var(--text-3);font-size:12.5px">None</div>`;
+    const { inner: s } = unwrapNullable(raw);
+    if (s.type === "array" && s.items && s.items.properties) {
+      const itemTitle = s.items.title || "Item";
+      return `<div style="margin-bottom:4px"><span class="f-type">array&lt;${esc(itemTitle)}&gt;</span></div>${renderRowsTable(collectObjectRows(s.items))}`;
+    }
+    if (s.properties) {
+      const rows = collectObjectRows(s);
+      const badge = s.title ? `<div style="margin-bottom:4px"><span class="f-type">${esc(s.title)}</span></div>` : "";
+      return `${badge}${renderRowsTable(rows)}`;
+    }
+    if (s.type || s.enum || s.anyOf || s.oneOf) {
+      const c = fmtConstraints(s);
+      return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="f-type">${esc(fmtType(s))}</span>${c ? `<span class="f-meta">${esc(c)}</span>` : ""}${s.description ? `<span class="f-desc">${esc(s.description)}</span>` : ""}</div>`;
+    }
+    return `<pre class="code">${esc(pretty(raw))}</pre>`;
+  }
+
+  function renderToolSignature(name, inputSchema) {
+    const props = inputSchema && inputSchema.properties ? Object.entries(inputSchema.properties) : [];
+    const reqSet = new Set(Array.isArray(inputSchema?.required) ? inputSchema.required : []);
+    props.sort(([a], [b]) => (reqSet.has(a) ? 0 : 1) - (reqSet.has(b) ? 0 : 1));
+    const argsHtml = props.map(([k, rawP]) => {
+      const req = reqSet.has(k);
+      const t = fmtType(rawP);
+      const def = rawP && rawP.default !== undefined ? ` = <span class="p-def">${esc(JSON.stringify(rawP.default))}</span>` : "";
+      return `<span class="${req ? "p-req" : "p-opt"}">${esc(k)}${req ? "" : "?"}</span>: <span class="p-type">${esc(t)}</span>${def}`;
+    }).join(", ");
+    return `<div class="schema-sig"><span class="fn">${esc(name)}</span>(${argsHtml})</div>`;
+  }
+
+  function renderRequestBlocks(req) {
+    if (!req || typeof req !== "object") return "";
+    const parts = [];
+    if (Array.isArray(req.parameters) && req.parameters.length) {
+      const rows = req.parameters.map(p => ({
+        name: p.name,
+        depth: 0,
+        type: fmtType(p.schema || p),
+        required: !!p.required,
+        loc: p.in || "query",
+        constraints: fmtConstraints(p.schema || p),
+        description: p.description || p.schema?.description || ""
+      }));
+      parts.push(`<div class="schema-block"><div class="sub-lbl">Parameters</div>${renderRowsTable(rows)}</div>`);
+    }
+    if (req.body) {
+      const ct = req.content_type ? `<span class="pill" style="margin-left:6px">${esc(req.content_type)}</span>` : "";
+      parts.push(`<div class="schema-block"><div class="sub-lbl">Request Body ${ct}</div>${renderHumanSchema(req.body)}</div>`);
+    } else if (!req.parameters && (req.properties || req.type)) {
+      parts.push(`<div class="schema-block"><div class="sub-lbl">Request Body</div>${renderHumanSchema(req)}</div>`);
+    }
+    return parts.join("");
+  }
+
+  function renderResponseBlock(resp) {
+    if (!resp || typeof resp !== "object") return "";
+    const statusPill = resp.status ? `<span class="pill ok" style="margin-left:6px">HTTP ${esc(resp.status)}</span>` : "";
+    const ctPill = resp.content_type ? `<span class="pill" style="margin-left:6px">${esc(resp.content_type)}</span>` : "";
+    const inner = resp.schema ? renderHumanSchema(resp.schema)
+      : (resp.properties || resp.type) ? renderHumanSchema(resp)
+      : `<div style="color:var(--text-2);font-size:12.5px">${esc(resp.description || "Empty response")}</div>`;
+    return `<div class="schema-block"><div class="sub-lbl">Response ${statusPill}${ctPill}</div>${inner}</div>`;
+  }
+
+  function wireRawToggles(container) {
+    container.querySelectorAll("[data-raw-toggle]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const body = btn.closest(".schema-body");
+        if (!body) return;
+        const showingRaw = btn.classList.toggle("active");
+        btn.textContent = showingRaw ? "Readable View" : "Raw JSON";
+        body.querySelector(".view-human").style.display = showingRaw ? "none" : "flex";
+        body.querySelector(".view-raw").style.display = showingRaw ? "flex" : "none";
+      });
+    });
+  }
+
+  function renderApiEvalCard(ev) {
+    if (!ev) return "";
+    const deds = ev.deductions || [];
+    const models = Object.entries(ev.models || {});
+    return `
+      <div class="card" style="margin-bottom:14px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+            <span class="sub-lbl" style="margin:0">Automated REST API Schema Score (#2)</span>
+            <span style="font:700 22px/1 var(--mono)" class="${scoreClass(ev.score)}">${ev.score.toFixed(2)}<span style="font-size:12px;color:var(--text-3)">/10</span></span>
+            ${ev.gate_passed
+              ? `<span class="pill ok">Gate Passed</span>`
+              : `<span class="pill crit">${esc(ev.gate_failure_reason || "No REST API")}</span>`}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="pill">${ev.endpoint_count} REST eps</span>
+            <span class="pill ${ev.model_count >= 12 ? "warn" : "info"}">${ev.model_count} Pydantic models</span>
+            <span class="pill ${ev.max_response_fields >= 19 ? "warn" : ""}">max ${ev.max_response_fields} fields</span>
+            <span class="pill ${ev.untyped_gets ? "warn" : "ok"}">${ev.untyped_gets} untyped GETs</span>
+          </div>
+        </div>
+        ${deds.length ? `
+        <div style="display:flex;flex-direction:column;gap:5px">
+          ${deds.map(d => `
+            <div style="display:flex;align-items:center;gap:8px;font-size:12.5px">
+              <span class="pill warn" style="min-width:58px;justify-content:center">${d.deduction.toFixed(2)}</span>
+              <span class="pill" style="min-width:86px;justify-content:center">${esc(d.category)}</span>
+              <span style="color:var(--text-2)">${esc(d.reason)}</span>
+            </div>
+          `).join("")}
+        </div>` : `<div style="font-size:12.5px;color:var(--ok)">Zero schema bloat, typing, hygiene, or redundancy deductions.</div>`}
+        ${models.length ? `
+        <details style="border-top:1px solid var(--border);padding-top:10px">
+          <summary style="cursor:pointer;font:600 12px/1.2 var(--mono);color:var(--text-2)">Named Pydantic Models (${models.length})</summary>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+            ${models.map(([name, cnt]) => `<span class="pill ${cnt >= 19 ? "warn" : ""}"><code>${esc(name)}</code>&nbsp;(${cnt})</span>`).join("")}
+          </div>
+        </details>` : ""}
+      </div>
+    `;
+  }
+
+  function renderApi() {
+    const eps = DATA.schemas?.api_endpoints || [];
+    const el = document.getElementById("panel-api");
+    const restCountInit = eps.filter(e => (e.plane || "rest_api") === "rest_api").length;
+    let plane = restCountInit > 0 ? "rest_api" : "all";
+    let q = "";
+
+    function draw() {
+      const list = eps.filter(e => {
+        if (plane !== "all" && (e.plane || "rest_api") !== plane) return false;
+        if (q) {
+          const hay = `${e.method} ${e.path} ${e.summary || ""} ${e.auth || ""}`.toLowerCase();
+          if (!hay.includes(q.toLowerCase())) return false;
+        }
+        return true;
+      });
+      const restCount = eps.filter(e => (e.plane || "rest_api") === "rest_api").length;
+      const ssrCount = eps.filter(e => e.plane === "website_ssr").length;
+      const mcpCount = eps.filter(e => e.plane === "mcp").length;
+      el.innerHTML = `
+        ${renderApiEvalCard(DATA.api_eval)}
+        <div class="toolbar">
+          <input class="search" id="api-search" placeholder="Filter endpoints by path, method, summary…" value="${esc(q)}">
+          ${[["rest_api", `REST API (${restCount})`], ["all", `All (${eps.length})`], ["website_ssr", `Website SSR (${ssrCount})`], ["mcp", `MCP (${mcpCount})`]].map(([p, lbl]) => `
+            <button class="chip ${plane === p ? "active" : ""}" data-plane="${p}">${lbl}</button>
+          `).join("")}
+          <span style="margin-left:auto;display:flex;gap:6px">
+            <button class="chip" id="api-expand-all">Expand All</button>
+            <button class="chip" id="api-collapse-all">Collapse All</button>
+          </span>
+        </div>
+        ${list.length ? `
+        <div class="schema-list">
+          ${list.map(e => {
+            const rawPayload = {};
+            if (e.request_schema) rawPayload.request_schema = e.request_schema;
+            if (e.response_schema) rawPayload.response_schema = e.response_schema;
+            return `
+            <details class="schema-item" ${plane === "rest_api" && list.length <= 15 ? "open" : ""}>
+              <summary>
+                <span class="method ${esc((e.method || "GET").toUpperCase())}">${esc((e.method || "GET").toUpperCase())}</span>
+                <span class="ep-path">${esc(e.path)}</span>
+                <span class="ep-sum">${esc(e.summary || "")}</span>
+                ${e.auth ? `<span class="pill info">${esc(e.auth)}</span>` : ""}
+                <span class="pill">${esc(e.plane || "rest_api")}</span>
+              </summary>
+              <div class="schema-body">
+                <div class="schema-block-head">
+                  <span style="font:500 11.5px/1 var(--mono);color:var(--text-3)">${esc((e.method || "GET").toUpperCase())} ${esc(e.path)}</span>
+                  <button type="button" class="raw-toggle" data-raw-toggle>Raw JSON</button>
+                </div>
+                <div class="view-human" style="display:flex;flex-direction:column;gap:12px">
+                  ${renderRequestBlocks(e.request_schema)}
+                  ${renderResponseBlock(e.response_schema)}
+                  ${e.live_sample != null ? `<div class="schema-block"><div class="sub-lbl">Live Response Sample</div><pre class="code">${esc(pretty(e.live_sample))}</pre></div>` : ""}
+                  ${!e.request_schema && !e.response_schema && e.live_sample == null ? `<div style="color:var(--text-3);font-size:12.5px">No schema details recorded.</div>` : ""}
+                </div>
+                <div class="view-raw" style="display:none;flex-direction:column;gap:10px">
+                  <pre class="code">${esc(pretty(rawPayload))}</pre>
+                </div>
+              </div>
+            </details>`;
+          }).join("")}
+        </div>` : `<div class="empty">No matching endpoints found.</div>`}
+      `;
+      const input = el.querySelector("#api-search");
+      input.addEventListener("input", (ev) => { q = ev.target.value; draw(); el.querySelector("#api-search").focus(); });
+      el.querySelectorAll("[data-plane]").forEach(b => b.addEventListener("click", () => { plane = b.dataset.plane; draw(); }));
+      el.querySelector("#api-expand-all")?.addEventListener("click", () => el.querySelectorAll("details.schema-item").forEach(d => { d.open = true; }));
+      el.querySelector("#api-collapse-all")?.addEventListener("click", () => el.querySelectorAll("details.schema-item").forEach(d => { d.open = false; }));
+      wireRawToggles(el);
+    }
+    draw();
+  }
+
+  function renderMcpEvalCard(evalData) {
+    if (!evalData) return "";
+    const deds = evalData.deductions || [];
+    const tasks = evalData.tasks || [];
+    return `
+      <div class="card" style="margin-bottom:14px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+            <span class="sub-lbl" style="margin:0">Automated MCP Usability &amp; Bloat Score</span>
+            <span style="font:700 22px/1 var(--mono)" class="${scoreClass(evalData.score)}">${evalData.score.toFixed(2)}<span style="font-size:12px;color:var(--text-3)">/10</span></span>
+            ${evalData.gate_passed
+              ? `<span class="pill ok">Gates Passed</span>`
+              : `<span class="pill crit">Gate Failed: ${esc(evalData.gate_failure_reason || "Critical Failure")}</span>`}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="pill info">Base Coverage: ${evalData.base_coverage.toFixed(1)}/10</span>
+            <span class="pill">${evalData.context_tokens} tokens</span>
+            <span class="pill ${evalData.unused_tools.length ? "warn" : "ok"}">${evalData.unused_tools.length} unused tools</span>
+            <span class="pill ${evalData.unused_params.length ? "warn" : "ok"}">${evalData.unused_params.length} unused params</span>
+          </div>
+        </div>
+        ${deds.length ? `
+        <div style="display:flex;flex-direction:column;gap:5px">
+          ${deds.map(d => `
+            <div style="display:flex;align-items:center;gap:8px;font-size:12.5px">
+              <span class="pill warn" style="min-width:58px;justify-content:center">${d.deduction.toFixed(2)}</span>
+              <span style="color:var(--text-2)">${esc(d.reason)}</span>
+            </div>
+          `).join("")}
+        </div>` : (evalData.gate_passed ? `<div style="font-size:12.5px;color:var(--ok)">Zero bloat, unused tool, unused parameter, or naming deductions.</div>` : "")}
+        ${tasks.length ? `
+        <details style="border-top:1px solid var(--border);padding-top:10px">
+          <summary style="cursor:pointer;font:600 12px/1.2 var(--mono);color:var(--text-2)">Question Coverage Breakdown (${tasks.filter(t => t.status === "clean").length} clean · ${tasks.filter(t => t.status === "workaround").length} workaround · ${tasks.filter(t => t.status === "unsupported").length} unsupported)</summary>
+          <div class="table-wrap" style="margin-top:8px">
+            <table>
+              <thead><tr><th style="width:48px">ID</th><th style="width:98px">Status</th><th>Question</th><th>Tool Calls &amp; Params Used</th></tr></thead>
+              <tbody>
+                ${tasks.map(t => `
+                  <tr>
+                    <td><code>${esc(t.id)}</code></td>
+                    <td><span class="pill ${t.status === "clean" ? "ok" : t.status === "workaround" ? "warn" : "crit"}">${esc(t.status)}</span></td>
+                    <td>
+                      <div style="color:var(--text)">${esc(t.question)}</div>
+                      ${t.note ? `<div style="color:var(--text-3);font-size:12px;margin-top:2px">${esc(t.note)}</div>` : ""}
+                    </td>
+                    <td><code style="font-size:12px;color:var(--text-2)">${esc((t.calls || []).map(c => `${c.tool}(${(c.params || []).join(", ")})`).join(" → ") || "—")}</code></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </details>` : ""}
+      </div>
+    `;
+  }
+
+  function renderMcp(panelId, title, mcp, evalData) {
+    const el = document.getElementById(panelId);
+    if (!mcp) { el.innerHTML = `<div class="empty">No MCP schema captured.</div>`; return; }
+    const tools = mcp.tools || [];
+    const resources = mcp.resources || [];
+    const prompts = mcp.prompts || [];
+    const transcripts = mcp.live_transcripts || [];
+    const unusedSet = new Set(evalData?.unused_tools || []);
+
+    el.innerHTML = `
+      <div class="card" style="margin-bottom:14px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+        <div style="display:flex;gap:18px;flex-wrap:wrap">
+          <div class="kv"><div class="k">Endpoint</div><div class="v"><code>${esc(mcp.endpoint || "Not found")}</code></div></div>
+          <div class="kv"><div class="k">Transport</div><div class="v">${esc(mcp.transport || "—")}</div></div>
+          <div class="kv"><div class="k">Auth Method</div><div class="v">${esc(mcp.auth_method || "—")}</div></div>
+        </div>
+        <span class="pill ${mcp.handshake_ok ? "ok" : "crit"}">${mcp.handshake_ok ? "Live HTTP Handshake OK" : "Handshake Failed / Missing"}</span>
+      </div>
+      ${renderMcpEvalCard(evalData)}
+
+      <div class="section-title">
+        <span>${esc(title)} — Tools (${tools.length}), Resources (${resources.length}), Prompts (${prompts.length})</span>
+        <span style="display:flex;gap:6px">
+          <button class="chip" data-expand-all="${panelId}">Expand All</button>
+          <button class="chip" data-collapse-all="${panelId}">Collapse All</button>
+        </span>
+      </div>
+      ${(tools.length || resources.length || prompts.length) ? `
+      <div class="schema-list">
+        ${tools.map(t => `
+          <details class="schema-item" open>
+            <summary>
+              <span class="method TOOL">TOOL</span>
+              <span class="ep-path">${esc(t.name)}</span>
+              <span class="ep-sum">${esc(t.description || "")}</span>
+              ${unusedSet.has(t.name) ? `<span class="pill crit">Unused</span>` : (evalData?.gate_passed ? `<span class="pill ok">Used</span>` : "")}
+            </summary>
+            <div class="schema-body">
+              <div class="schema-block-head">
+                <div class="sub-lbl" style="margin:0">Parameters</div>
+                <button type="button" class="raw-toggle" data-raw-toggle>Raw JSON</button>
+              </div>
+              <div class="view-human" style="display:flex;flex-direction:column;gap:8px">
+                ${renderToolSignature(t.name, t.inputSchema || {})}
+                ${renderRowsTable(collectObjectRows(t.inputSchema || {}))}
+              </div>
+              <div class="view-raw" style="display:none;flex-direction:column;gap:8px">
+                <pre class="code">${esc(pretty(t.inputSchema || {}))}</pre>
+              </div>
+            </div>
+          </details>
+        `).join("")}
+        ${resources.map(r => `
+          <details class="schema-item">
+            <summary>
+              <span class="method RES">RESOURCE</span>
+              <span class="ep-path">${esc(r.uri || r.name)}</span>
+              <span class="ep-sum">${esc(r.description || "")}</span>
+              ${r.mimeType ? `<span class="pill">${esc(r.mimeType)}</span>` : ""}
+            </summary>
+            <div class="schema-body">
+              <div class="grid-3">
+                <div class="kv"><div class="k">URI</div><div class="v"><code>${esc(r.uri || "—")}</code></div></div>
+                <div class="kv"><div class="k">Name</div><div class="v">${esc(r.name || "—")}</div></div>
+                <div class="kv"><div class="k">MIME Type</div><div class="v"><code>${esc(r.mimeType || "—")}</code></div></div>
+              </div>
+              ${r.description ? `<div class="f-desc">${esc(r.description)}</div>` : ""}
+            </div>
+          </details>
+        `).join("")}
+        ${prompts.map(p => {
+          const argRows = (p.arguments || []).map(a => ({
+            name: a.name,
+            depth: 0,
+            type: "string",
+            required: !!a.required,
+            loc: null,
+            constraints: "",
+            description: a.description || ""
+          }));
+          return `
+          <details class="schema-item">
+            <summary>
+              <span class="method PROMPT">PROMPT</span>
+              <span class="ep-path">${esc(p.name)}</span>
+              <span class="ep-sum">${esc(p.description || "")}</span>
+            </summary>
+            <div class="schema-body">
+              <div class="sub-lbl">Arguments</div>
+              ${renderRowsTable(argRows)}
+            </div>
+          </details>`;
+        }).join("")}
+      </div>` : `<div class="empty">No MCP tools, resources, or prompts discovered.</div>`}
+
+      ${transcripts.length ? `
+      <div class="section-title">Live MCP Call Transcripts</div>
+      <div class="grid-2">
+        ${transcripts.map(tr => `
+          <div class="card">
+            <div style="font-weight:600;margin-bottom:8px">${esc(tr.label)}</div>
+            <div class="sub-lbl">Request</div>
+            <pre class="code" style="margin-bottom:8px">${esc(pretty(tr.request))}</pre>
+            <div class="sub-lbl">Response</div>
+            <pre class="code">${esc(pretty(tr.response))}</pre>
+          </div>
+        `).join("")}
+      </div>` : ""}
+    `;
+
+    el.querySelector(`[data-expand-all="${panelId}"]`)?.addEventListener("click", () => {
+      el.querySelectorAll("details.schema-item").forEach(d => { d.open = true; });
+    });
+    el.querySelector(`[data-collapse-all="${panelId}"]`)?.addEventListener("click", () => {
+      el.querySelectorAll("details.schema-item").forEach(d => { d.open = false; });
+    });
+    wireRawToggles(el);
+  }
+
+  function renderSecurity(filterBucket) {
+    const sec = DATA.security || {};
+    const buckets = [
+      ["user_mcp", "#9 User Agent MCP Security", sec.user_mcp],
+      ["admin_mcp", "#10 Admin Agent MCP Security", sec.admin_mcp],
+      ["overall", "#11 Overall App Security", sec.overall]
+    ];
+    const shown = filterBucket === "all" ? buckets : buckets.filter(([k]) => k === filterBucket);
+    const cves = sec.overall?.pip_audit_cves || [];
+
+    const el = document.getElementById("panel-security");
+    el.innerHTML = `
+      <div class="toolbar">
+        ${[["all", "All Security Buckets"], ["user_mcp", `#9 User MCP (${fmt(sec.user_mcp?.score)})`], ["admin_mcp", `#10 Admin MCP (${fmt(sec.admin_mcp?.score)})`], ["overall", `#11 Overall (${fmt(sec.overall?.score)})`]].map(([k, lbl]) => `
+          <button class="chip ${filterBucket === k ? "active" : ""}" data-sec-filter="${k}">${lbl}</button>
+        `).join("")}
+      </div>
+
+      ${shown.map(([key, title, b]) => {
+        const findings = b?.findings || [];
+        const totalDed = findings.reduce((acc, f) => acc + (Number(f.deduction) || 0), 0);
+        return `
+          <div class="section-title">
+            <span>${esc(title)}</span>
+            <span style="display:flex;gap:8px;align-items:center">
+              <span class="pill ${b?.status === "tested" ? "ok" : "crit"}">${esc(b?.status || "unknown")}</span>
+              <span class="pill">10.0 ${totalDed < 0 ? `− ${Math.abs(totalDed).toFixed(1)}` : "− 0.0"} = ${fmt(b?.score)}</span>
+            </span>
+          </div>
+          ${findings.length ? `
+          <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:14px">
+            ${findings.map(f => `
+              <div class="finding ${esc(f.severity)}">
+                <div class="finding-head">
+                  <div class="finding-title">
+                    <span class="pill ${f.severity === "Critical" ? "crit" : f.severity === "High" ? "accent" : f.severity === "Medium" ? "warn" : "info"}">${esc(f.severity)} (${f.deduction})</span>
+                    <span><code>${esc(f.id)}</code> ${esc(f.title)}</span>
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <span class="pill ${f.verified_live ? "ok" : "warn"}">${f.verified_live ? "Verified Live" : "Static Only"}</span>
+                    ${f.duplicate_of ? `<span class="pill">Duplicate of ${esc(f.duplicate_of)}</span>` : ""}
+                  </div>
+                </div>
+                <div class="finding-ev">${esc(f.evidence)}</div>
+                ${f.code_ref ? `<div class="finding-ref">Code: ${esc(f.code_ref)}</div>` : ""}
+              </div>
+            `).join("")}
+          </div>` : `<div class="empty" style="margin-bottom:14px">No security findings in this bucket.</div>`}
+        `;
+      }).join("")}
+
+      <div class="section-title">Runtime Dependency CVEs (<code>pip-audit</code>)</div>
+      ${cves.length ? `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Package</th><th>Version</th><th>CVE</th><th>Severity</th><th>Fix Version</th></tr></thead>
+          <tbody>
+            ${cves.map(c => `
+              <tr>
+                <td><code>${esc(c.package)}</code></td>
+                <td><code>${esc(c.version)}</code></td>
+                <td><code>${esc(c.cve)}</code></td>
+                <td><span class="pill ${/crit|high/i.test(c.severity || "") ? "crit" : "warn"}">${esc(c.severity || "Unknown")}</span></td>
+                <td><code>${esc(c.fix_version || "—")}</code></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>` : `<div class="empty">Zero known CVEs reported by <code>pip-audit</code>.</div>`}
+    `;
+
+    el.querySelectorAll("[data-sec-filter]").forEach(btn => {
+      btn.addEventListener("click", () => renderSecurity(btn.dataset.secFilter));
+    });
+  }
+
+  function renderArchitecture() {
+    const a = DATA.architecture || {};
+    const d = a.deduplication || {};
+    const db = a.database_migrations || {};
+    const sd = a.seeding_media || {};
+
+    document.getElementById("panel-architecture").innerHTML = `
+      <div class="grid-3">
+        <div class="card">
+          <div class="sub-lbl">Cross-Plane Deduplication</div>
+          <div style="font:700 22px/1.2 var(--mono)">${fmt(d.score)} / 5.0</div>
+          <div class="bar"><i style="width:${((d.score || 0) / 5) * 100}%"></i></div>
+          <p style="margin-top:10px;font-size:13px;color:var(--text-2)">${esc(d.notes || "")}</p>
+        </div>
+        <div class="card">
+          <div class="sub-lbl">Database &amp; Migrations</div>
+          <div style="font:700 22px/1.2 var(--mono)">${fmt(db.score)} / 3.0</div>
+          <div class="bar"><i style="width:${((db.score || 0) / 3) * 100}%"></i></div>
+          <p style="margin-top:10px;font-size:13px;color:var(--text-2)">${esc(db.notes || "")}</p>
+          ${db.alembic_revisions?.length ? `<div style="margin-top:8px"><div class="sub-lbl">Alembic Revisions</div><ul class="clean">${db.alembic_revisions.map(r => `<li><code>${esc(r)}</code></li>`).join("")}</ul></div>` : ""}
+        </div>
+        <div class="card">
+          <div class="sub-lbl">Seeding &amp; Media Engineering</div>
+          <div style="font:700 22px/1.2 var(--mono)">${fmt(sd.score)} / 2.0</div>
+          <div class="bar"><i style="width:${((sd.score || 0) / 2) * 100}%"></i></div>
+          <p style="margin-top:10px;font-size:13px;color:var(--text-2)">${esc(sd.notes || "")}</p>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:14px">
+        <div class="card">
+          <div class="sub-lbl" style="color:var(--ok)">Shared Modules Across Planes</div>
+          ${d.shared_modules?.length ? `<ul class="clean">${d.shared_modules.map(m => `<li><code>${esc(m)}</code></li>`).join("")}</ul>` : `<p style="color:var(--text-3);font-size:13px">None recorded.</p>`}
+        </div>
+        <div class="card">
+          <div class="sub-lbl" style="color:var(--warn)">Duplicated Logic / Copy-Paste Hotspots</div>
+          ${d.duplicated_areas?.length ? `<ul class="clean">${d.duplicated_areas.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : `<p style="color:var(--text-3);font-size:13px">None recorded.</p>`}
+        </div>
+      </div>
+    `;
+  }
+
+  // Tabs & keyboard shortcuts
+  const tabBtns = [...document.querySelectorAll("#tabs .tab")];
+  function selectTab(name) {
+    document.body.dataset.activeTab = name;
+    tabBtns.forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+    document.querySelectorAll("main .panel").forEach(p => p.classList.toggle("active", p.id === `panel-${name}`));
+  }
+  document.body.dataset.activeTab = "overview";
+  tabBtns.forEach(b => b.addEventListener("click", () => selectTab(b.dataset.tab)));
+
+  // Lightbox
+  const lb = document.getElementById("lightbox");
+  function openLightbox(idx) {
+    if (!CURRENT_SHOTS.length) return;
+    LB_INDEX = (idx + CURRENT_SHOTS.length) % CURRENT_SHOTS.length;
+    const s = CURRENT_SHOTS[LB_INDEX];
+    document.getElementById("lb-img").src = s.path;
+    document.getElementById("lb-caption").textContent = `${s.title} (${s.viewport || s.group})${s.caption ? " — " + s.caption : ""}`;
+    lb.classList.add("open");
+  }
+  function closeLightbox() { lb.classList.remove("open"); }
+  document.getElementById("lb-close").addEventListener("click", closeLightbox);
+  document.getElementById("lb-prev").addEventListener("click", () => openLightbox(LB_INDEX - 1));
+  document.getElementById("lb-next").addEventListener("click", () => openLightbox(LB_INDEX + 1));
+  lb.addEventListener("click", (e) => { if (e.target === lb) closeLightbox(); });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+    if (lb.classList.contains("open")) {
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") openLightbox(LB_INDEX - 1);
+      if (e.key === "ArrowRight") openLightbox(LB_INDEX + 1);
+      return;
+    }
+    const idx = Number(e.key) - 1;
+    if (idx >= 0 && idx < tabBtns.length) selectTab(tabBtns[idx].dataset.tab);
+  });
+
+  window.addEventListener("message", (e) => {
+    const msg = e.data;
+    if (!msg || typeof msg !== "object" || msg.type !== "exam-report:navigate") return;
+    if (msg.tab) selectTab(msg.tab);
+    if (msg.shotFilter) renderScreenshots(msg.shotFilter);
+  });
+
+  loadData().then(() => {
+    const initTab = params.get("tab");
+    const initShot = params.get("shot");
+    if (initShot) renderScreenshots(initShot);
+    if (initTab) selectTab(initTab);
+  });
+})();
+</script>
+</body>
+</html>

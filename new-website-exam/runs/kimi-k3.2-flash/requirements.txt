@@ -1,0 +1,13 @@
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.32
+sqlalchemy>=2.0,<3.0
+alembic>=1.13
+psycopg[binary]>=3.2
+pydantic>=2.9
+pydantic-settings>=2.6
+jinja2>=3.1
+python-multipart>=0.0.12
+markdown>=3.7
+mcp>=1.10,<2.0
+httpx>=0.28
+itsdangerous>=2.2

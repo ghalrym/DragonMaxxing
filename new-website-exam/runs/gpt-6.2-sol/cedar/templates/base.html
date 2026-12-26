@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}The Cedar Post · Cedarbrook and the valley{% endblock %}</title>
+  <meta name="description" content="{% block description %}Independent local reporting from Cedarbrook and the Cedar River valley.{% endblock %}">
+  <link rel="icon" href="/static/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="utility">
+    <div class="shell utility-inner">
+      <span><i class="edition-dot"></i>Cedarbrook, Pacific Northwest</span>
+      <div class="utility-links">
+        {% if viewer %}
+          <a href="/account">{{ viewer.username }}</a>
+          <form method="post" action="/logout">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button class="text-button" type="submit">Sign out</button>
+          </form>
+        {% else %}
+          <a href="/login">Sign in</a>
+          <a href="/signup" class="utility-join">Join free <span aria-hidden="true">↗</span></a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="shell masthead">
+    <div class="mast-note">Independent reporting<br><em>From the Cedar River valley</em></div>
+    <a href="/" class="brand" aria-label="The Cedar Post home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="wordmark">The Cedar Post<span>.</span></span>
+    </a>
+    <form action="/search" method="get" role="search" class="mast-search">
+      <label class="sr-only" for="mast-q">Search stories</label>
+      <input name="q" id="mast-q" type="search" placeholder="Search the Post" maxlength="100" value="{{ query | default('') }}">
+      <button type="submit" aria-label="Search"><i class="search-symbol" aria-hidden="true"></i></button>
+    </form>
+  </div>
+  <nav class="section-nav shell" aria-label="Sections">
+    <a href="/" {% if request.url.path == '/' %}aria-current="page"{% endif %}>Front Page</a>
+    {% for item in sections %}
+      <a href="/category/{{ item.slug }}" {% if (section and section.slug == item.slug) or (article and article.category_slug == item.slug) %}aria-current="true"{% endif %}>{{ item.nav_label }}</a>
+    {% endfor %}
+  </nav>
+</header>
+<main id="main" class="shell {% block main_class %}{% endblock %}">
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <div class="shell footer-main">
+    <div>
+      <a class="footer-brand" href="/">The Cedar Post<span>.</span></a>
+      <p>Independent reporting from Cedarbrook and the valley.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/search">Story archive</a>
+      <a href="/developers">REST API &amp; MCP</a>
+      {% if viewer %}<a href="/account">My account</a>{% else %}<a href="/signup">Join the Post</a>{% endif %}
+    </nav>
+  </div>
+  <div class="shell footer-bottom">The Cedar Post · Cedarbrook, Pacific Northwest</div>
+</footer>
+</body>
+</html>

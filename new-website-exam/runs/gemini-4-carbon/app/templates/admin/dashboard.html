@@ -1,0 +1,282 @@
+{% extends "admin/base_admin.html" %}
+
+{% block content %}
+<div class="container" style="padding-top:1.5rem;">
+  {% if notice == 'created' %}
+    <div class="alert alert-success">✦ New dispatch published to The Cedarbrook Lantern!</div>
+  {% elif notice == 'updated' %}
+    <div class="alert alert-success">✓ Dispatch updated.</div>
+  {% elif notice == 'toggled' %}
+    <div class="alert alert-success">✓ Premium (Subscriber Exclusive) status updated.</div>
+  {% elif notice == 'deleted' %}
+    <div class="alert alert-success">Dispatch deleted from archive.</div>
+  {% elif notice == 'token_created' %}
+    <div class="alert alert-success">⚡ New Admin MCP Publishing Agent key minted below.</div>
+  {% endif %}
+
+  <!-- Metrics Summary -->
+  <section class="metrics-row" aria-label="Pressroom Metrics">
+    <div class="metric-card">
+      <div class="metric-label">Published Dispatches</div>
+      <div class="metric-val">{{ metrics.published_articles }} <span style="font-size:0.95rem; color:var(--ink-muted);">/ {{ metrics.total_articles }}</span></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Subscriber Exclusives</div>
+      <div class="metric-val" style="color:var(--accent-amber);">{{ metrics.premium_articles }}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Public Free Stories</div>
+      <div class="metric-val" style="color:var(--accent-spruce);">{{ metrics.free_articles }}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Posted via Admin MCP</div>
+      <div class="metric-val">{{ metrics.mcp_posted_articles }}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Registered Readers</div>
+      <div class="metric-val">{{ metrics.readers }}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Reads / Lantern Sparks</div>
+      <div class="metric-val">{{ metrics.total_views }} <span style="font-size:0.95rem; color:var(--accent-amber);">· 🏮 {{ metrics.total_sparks }}</span></div>
+    </div>
+  </section>
+
+  <!-- Dispatches Management Table with Instant Premium Toggle -->
+  <section style="margin-bottom:2.75rem;">
+    <div class="section-heading-bar">
+      <div>
+        <h2>Editorial Archive &amp; Premium Toggles</h2>
+        <span style="font-size:0.85rem; color:var(--ink-secondary);">
+          Flip the <strong>Premium Toggle</strong> on any story to require a free Citizen Press Pass &amp; unlock via MCP.
+        </span>
+      </div>
+      <a href="/admin/articles/new" class="btn btn-primary">+ Compose New Dispatch</a>
+    </div>
+
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Headline &amp; Byline</th>
+            <th>Category Desk</th>
+            <th>Origin</th>
+            <th>Premium Article Toggle</th>
+            <th>Front Page</th>
+            <th>Stats</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for art in articles %}
+          <tr>
+            <td style="max-width:340px;">
+              <div style="font-weight:700; font-family:var(--font-display); font-size:1rem; line-height:1.25;">
+                <a href="/article/{{ art.slug }}" target="_blank">{{ art.title }}</a>
+              </div>
+              <div style="font-size:0.77rem; color:var(--ink-muted); margin-top:0.2rem;">
+                By {{ art.author }} · {{ art.published_at | editorial_date }}
+                {% if not art.is_published %}
+                  <span class="badge" style="background:#991b1b; color:#fff;">DRAFT</span>
+                {% endif %}
+              </div>
+            </td>
+            <td>
+              <span class="badge badge-category">{{ art.category.name }}</span>
+            </td>
+            <td style="font-family:var(--font-mono); font-size:0.75rem;">
+              {% if art.created_via == 'admin_mcp' %}
+                <span class="badge badge-mcp">⚡ Admin MCP</span>
+              {% elif art.created_via == 'seed' %}
+                <span style="color:var(--ink-muted);">Seed Archive</span>
+              {% else %}
+                <span>Pressroom UI</span>
+              {% endif %}
+            </td>
+            <td>
+              <div style="display:flex; align-items:center; gap:0.55rem;">
+                <label class="toggle-switch" title="Toggle Premium (Subscriber Exclusive)">
+                  <input
+                    type="checkbox"
+                    class="js-premium-toggle"
+                    data-article-id="{{ art.id }}"
+                    {% if art.is_premium %}checked{% endif %}
+                  />
+                </label>
+                <span id="prem-label-{{ art.id }}" class="badge {% if art.is_premium %}badge-premium{% else %}badge-category{% endif %}">
+                  {% if art.is_premium %}Subscriber Exclusive{% else %}Free Public{% endif %}
+                </span>
+                <noscript>
+                  <form method="post" action="/admin/articles/{{ art.id }}/toggle-premium" style="display:inline;">
+                    <button type="submit" class="almanac-btn">Flip</button>
+                  </form>
+                </noscript>
+              </div>
+            </td>
+            <td>
+              <form method="post" action="/admin/articles/{{ art.id }}/toggle-featured">
+                <button type="submit" class="almanac-btn" title="Toggle Featured">
+                  {% if art.is_featured %}★ Featured{% else %}☆ Standard{% endif %}
+                </button>
+              </form>
+            </td>
+            <td style="font-family:var(--font-mono); font-size:0.76rem; color:var(--ink-muted);">
+              {{ art.views_count }} views<br/>🏮 {{ art.sparks_count }}
+            </td>
+            <td>
+              <div style="display:flex; gap:0.4rem;">
+                <a href="/admin/articles/{{ art.id }}/edit" class="btn btn-outline btn-sm">Edit</a>
+                <form method="post" action="/admin/articles/{{ art.id }}/delete" onsubmit="return confirm('Delete this dispatch permanently?');">
+                  <button type="submit" class="btn btn-outline btn-sm" style="color:var(--accent-crimson);">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Admin MCP Agent Command Center -->
+  <section id="mcp-pressroom" style="background:var(--bg-card); border:2px solid var(--accent-amber); border-radius:var(--radius-lg); padding:1.75rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+      <div>
+        <span class="badge badge-premium">⚡ Admin MCP over HTTP · Autonomous Publishing</span>
+        <h2 style="font-family:var(--font-display); font-size:1.65rem; margin:0.4rem 0 0;">
+          Connect an AI Agent to Post on Behalf of the Admin
+        </h2>
+      </div>
+      <form method="post" action="/admin/tokens" style="display:flex; gap:0.45rem;">
+        <input type="text" name="name" placeholder="Agent label (e.g. Newsroom Bot)" class="form-control" style="width:210px; font-size:0.83rem; padding:0.4rem 0.65rem;" />
+        <button type="submit" class="btn btn-primary btn-sm">+ Mint Admin MCP Key</button>
+      </form>
+    </div>
+
+    <p style="color:var(--ink-secondary); font-size:0.93rem; margin:0 0 1.25rem;">
+      Connect any MCP agent over HTTP to <code>{{ site_base_url }}/mcp/admin</code> (or <code>{{ site_base_url }}/mcp</code>) using an Admin Bearer token below.
+      Admin agents gain exclusive publishing tools: <code>create_article</code> (including setting <code>is_premium: true|false</code>), <code>update_article</code>, <code>toggle_premium</code>, <code>delete_article</code>, and <code>list_admin_articles</code>.
+    </p>
+
+    <div class="data-table-wrap" style="margin-bottom:1.35rem;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Agent Key Label</th>
+            <th>Admin Bearer Token</th>
+            <th>Last Used</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tok in admin_tokens %}
+          <tr>
+            <td><strong>{{ tok.name }}</strong></td>
+            <td>
+              <div style="display:flex; gap:0.4rem; align-items:center;">
+                <input id="adm-tok-{{ tok.id }}" type="text" readonly value="{{ tok.raw_token }}" class="form-control" style="font-family:var(--font-mono); font-size:0.77rem; padding:0.28rem 0.55rem; max-width:320px;" />
+                <button type="button" class="btn btn-outline btn-sm" data-copy-target="adm-tok-{{ tok.id }}">Copy</button>
+              </div>
+            </td>
+            <td style="font-family:var(--font-mono); font-size:0.76rem; color:var(--ink-muted);">
+              {{ (tok.last_used_at | time_ago) if tok.last_used_at else "Ready" }}
+            </td>
+            <td>
+              {% if admin_tokens | length > 1 %}
+              <form method="post" action="/admin/tokens/{{ tok.id }}/revoke">
+                <button type="submit" class="almanac-btn" style="color:var(--accent-crimson);">Revoke</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="editor-split">
+      <div>
+        <div class="code-terminal" style="margin-bottom:1rem;">
+          <div class="terminal-bar">
+            <span>Admin Agent mcpServers JSON (Streamable HTTP)</span>
+            <button type="button" class="almanac-btn" style="color:#fff; border-color:rgba(255,255,255,0.25);" data-copy-target="admin-mcp-cfg">Copy</button>
+          </div>
+          <pre id="admin-mcp-cfg">{
+  "mcpServers": {
+    "cedarbrook-pressroom-admin": {
+      "type": "http",
+      "url": "{{ site_base_url }}/mcp/admin",
+      "headers": {
+        "Authorization": "Bearer {{ primary_admin_token }}"
+      }
+    }
+  }
+}</pre>
+        </div>
+
+        <div class="code-terminal">
+          <div class="terminal-bar">
+            <span>Example: Agent Publishes a Premium Article via MCP HTTP</span>
+            <button type="button" class="almanac-btn" style="color:#fff; border-color:rgba(255,255,255,0.25);" data-copy-target="admin-mcp-curl">Copy cURL</button>
+          </div>
+          <pre id="admin-mcp-curl">curl -X POST {{ site_base_url }}/mcp/admin \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer {{ primary_admin_token }}" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+      "name": "create_article",
+      "arguments": {
+        "title": "Late River Watch: Cedar Dam Spillway Holds Steady",
+        "category": "Civic & Transit",
+        "author": "Lantern Autonomous Wire",
+        "is_premium": true,
+        "content": "Overnight sensor telemetry confirms **Cedar Dam** remains stable following two inches of mountain rain."
+      }
+    }
+  }'</pre>
+        </div>
+      </div>
+
+      <div>
+        <div style="background:var(--bg-paper); border:1px solid var(--rule-light); border-radius:var(--radius-md); padding:1.15rem; margin-bottom:1rem;">
+          <h3 style="font-family:var(--font-display); font-size:1.15rem; margin:0 0 0.5rem;">
+            Live Admin MCP Endpoint Check
+          </h3>
+          <input type="hidden" id="admin-mcp-token-val" value="{{ primary_admin_token }}" />
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+            <button type="button" class="btn btn-outline btn-sm" data-admin-mcp="tools_list">Inspect Admin tools/list</button>
+            <button type="button" class="btn btn-primary btn-sm" data-admin-mcp="list_articles">Call list_admin_articles</button>
+          </div>
+          <div class="code-terminal" style="max-height:210px; overflow-y:auto;">
+            <pre id="admin-mcp-console-out">Click above to verify POST /mcp/admin live...</pre>
+          </div>
+        </div>
+
+        <div style="background:var(--bg-paper); border:1px solid var(--rule-light); border-radius:var(--radius-md); padding:1.15rem;">
+          <h3 style="font-family:var(--font-display); font-size:1.1rem; margin:0 0 0.6rem;">
+            Recent MCP Wire Audit Log (All Agents)
+          </h3>
+          {% if mcp_logs %}
+          <ul class="desk-story-list" style="max-height:190px; overflow-y:auto;">
+            {% for log in mcp_logs %}
+            <li style="font-weight:400; font-size:0.8rem; display:flex; justify-content:space-between; gap:0.5rem;">
+              <span>
+                <strong>@{{ log.user.username }}</strong> ·
+                <code style="color:var(--accent-amber);">{{ log.tool_name }}</code> — {{ log.summary }}
+              </span>
+              <span style="color:var(--ink-muted); font-family:var(--font-mono); white-space:nowrap;">{{ log.created_at | time_ago }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p style="font-size:0.82rem; color:var(--ink-muted); margin:0;">No MCP tool calls recorded yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

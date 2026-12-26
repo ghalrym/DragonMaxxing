@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Create Free Account — {{ site_name }}{% endblock %}
+
+{% block content %}
+  <div class="auth-card">
+    <div style="text-align:center;margin-bottom:22px;">
+      <img src="/static/img/logo.svg" alt="" style="width:42px;height:42px;margin:0 auto 10px;">
+      <h1>Claim Your Free Press Pass</h1>
+      <p class="text-muted" style="margin:0;font-size:0.92rem;">Free forever. Read every Subscriber Exclusive and connect your AI agent via HTTP MCP.</p>
+    </div>
+
+    {% if error %}
+      <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="/register">
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <div class="form-group">
+        <label class="form-label" for="display_name">Full Name or Alias</label>
+        <input id="display_name" name="display_name" type="text" value="{{ form_data.display_name|default('') }}" class="form-input" placeholder="e.g. River Walker">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="username">Username</label>
+        <input id="username" name="username" type="text" required value="{{ form_data.username|default('') }}" autocomplete="username" class="form-input" placeholder="e.g. riverwalker">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input id="email" name="email" type="email" required value="{{ form_data.email|default('') }}" autocomplete="email" class="form-input" placeholder="you@cedarbrook.org">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input id="password" name="password" type="password" required minlength="6" autocomplete="new-password" class="form-input" placeholder="At least 6 characters">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="confirm_password">Confirm Password</label>
+        <input id="confirm_password" name="confirm_password" type="password" required minlength="6" autocomplete="new-password" class="form-input">
+      </div>
+      <button type="submit" class="btn btn-lantern btn-lg" style="width:100%;margin-top:8px;">Create Free Account</button>
+    </form>
+
+    <p style="text-align:center;margin:20px 0 0;font-size:0.88rem;color:var(--text-muted);">
+      Already have a Press Pass? <a href="/login?next={{ next_url }}" style="color:var(--accent);font-weight:600;">Sign in →</a>
+    </p>
+  </div>
+{% endblock %}

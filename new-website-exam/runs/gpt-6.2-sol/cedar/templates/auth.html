@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{% if admin_login %}Newsroom sign in{% elif signup %}Join the Post{% else %}Sign in{% endif %} · The Cedar Post{% endblock %}
+{% block main_class %}auth-page{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <div class="auth-title">
+    <div class="gate-mark" aria-hidden="true">✦</div>
+    <h1>{% if admin_login %}Newsroom sign in{% elif signup %}Join the Post.{% else %}Sign in.{% endif %}</h1>
+    {% if signup %}<p>Read every story and connect your own news agent with a free account.</p>{% endif %}
+  </div>
+  {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ '/signup' if signup else '/login' }}" class="stack-form">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="next" value="{{ next_path }}">
+    <label for="username">Username</label>
+    <input id="username" name="username" value="{{ username }}" autocomplete="username" maxlength="40" required {% if signup %}minlength="3"{% endif %}>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="{{ 'new-password' if signup else 'current-password' }}" maxlength="128" required {% if signup %}minlength="8" aria-describedby="password-hint"{% endif %}>
+    {% if signup %}<small id="password-hint">At least 8 characters.</small>{% endif %}
+    <button class="button" type="submit">{{ 'Create free account' if signup else 'Sign in' }} <span aria-hidden="true">↗</span></button>
+  </form>
+  {% if not admin_login %}
+    {% if signup %}<p class="auth-switch">Already have an account? <a href="/login?{{ urlencode({'next': next_path}) }}">Sign in</a></p>
+    {% else %}<p class="auth-switch">New to the Post? <a href="/signup?{{ urlencode({'next': next_path}) }}">Join free</a></p>{% endif %}
+  {% endif %}
+</section>
+{% endblock %}

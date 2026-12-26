@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% from "ui.html" import card,icon %}
+{% block title %}{{heading}} | Northline{% endblock %}{% block content %}
+<section class="page"><span class="kicker">NORTHLINE / {% if search %}ARCHIVE{% elif saved %}READING LIST{% else %}SECTION{% endif %}</span><h1>{{heading}}</h1>
+{% if search %}<form class="searchform" method="get">{{icon('search')}}<input name="q" value="{{q}}" placeholder="Search stories, categories or authors" aria-label="Search stories"><button class="btn">Search</button></form><p class="count">{{rows|length}} {{'stories' if rows|length!=1 else 'story'}}{% if q %} matching “{{q}}”{% endif %}</p>{% endif %}
+{% if saved %}<p class="sub">Your reading list on this device.</p><p id="saved-empty" hidden>No saved stories yet. Select a bookmark on a story to keep it here.</p>{% endif %}
+<div class="cards {{'saved-list' if saved}}">{% for a in rows %}{{card(a)}}{% endfor %}</div>{% if search and not rows %}<p>Try another headline, topic or author.</p>{% endif %}</section>{% endblock %}

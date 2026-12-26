@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Editor Sign In · {{ site_name }}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/lantern-logo.svg" />
+  <link rel="stylesheet" href="/static/css/admin.css" />
+</head>
+<body>
+  <div class="login-shell">
+    <div class="login-box">
+      <div class="admin-brand" style="margin-bottom:1.25rem;">
+        <img src="/static/img/lantern-logo.svg" alt="Lantern Logo" />
+        <div>
+          <div class="admin-brand-title">{{ site_name }}</div>
+          <div class="admin-brand-sub">Editor Command Desk</div>
+        </div>
+      </div>
+
+      {% if error %}
+        <div class="alert-error">{{ error }}</div>
+      {% endif %}
+
+      <form action="/admin/login" method="post">
+        <div class="form-group">
+          <label for="username">Administrator Username</label>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            class="form-control"
+            required
+            autofocus
+            value="{{ form_username|default('') }}"
+            placeholder="admin"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            class="form-control"
+            required
+            placeholder="••••••••"
+          />
+        </div>
+
+        <button type="submit" class="btn btn-amber" style="width:100%;margin-top:0.5rem;">
+          Enter Newsroom Desk
+        </button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ category.name }} · {{ site_name }}{% endblock %}
+{% block content %}
+<section class="wrap page-head">
+  <p class="kicker">Desk</p>
+  <h1>{{ category.name }}</h1>
+  <p class="lede">{{ category.desk_note }}</p>
+</section>
+<section class="wrap stories">
+  {% if articles %}
+    <div class="story-grid">
+      {% for article in articles %}
+        <article class="story-card">
+          <a href="/article/{{ article.slug }}">
+            {% if article.image_path %}
+              <img src="/media/{{ article.image_path }}" alt="{{ article.image_alt or article.title }}">
+            {% endif %}
+            <p class="meta">{{ article.author }} · {{ article.published_at.strftime("%b %-d, %Y") }}{% if article.is_premium %} · <span class="seal">Premium</span>{% endif %}</p>
+            <h3>{{ article.title }}</h3>
+            <p>{{ article.excerpt }}</p>
+          </a>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">No stories on this desk yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

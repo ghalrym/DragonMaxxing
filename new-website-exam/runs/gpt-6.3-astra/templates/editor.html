@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Article editor{% endblock %}
+{% block content %}
+<section class="workspace">
+<div class="bar"><h1>{{'Edit article' if editing else 'New article'}}</h1><a class="more" href="/admin">Newsroom</a></div>
+{% if error %}<p class="error" role="alert">{{error}}</p>{% endif %}
+<form class="stack panel" method="post" enctype="multipart/form-data">
+<label>Headline<input name="title" value="{{story.title}}" maxlength="300" required></label>
+<div class="pair"><label>Author<input name="author" value="{{story.author}}" maxlength="120" required></label>
+<label>Category<input name="category" placeholder="Choose or type a new section" list="categories" value="{{story.category}}" required maxlength="80"></label></div>
+<datalist id="categories">{% for item in sections %}<option value="{{item}}">{% endfor %}</datalist>
+<label>Public summary<textarea name="summary" rows="3" maxlength="600">{{story.summary}}</textarea></label>
+<label>Article body (Markdown)<textarea name="body" rows="14" maxlength="200000" required>{{story.body}}</textarea></label>
+<label>Cover photo<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<label>Or image URL<input name="image_url" maxlength="2048" value="{{story.image_url}}" placeholder="https://…"></label>
+<label>Photo description<input name="image_alt" maxlength="500" value="{{story.image_alt}}"></label>
+<label class="toggle"><input type="checkbox" name="premium" {% if story.premium %}checked{% endif %}>Premium · Require a free account to read</label>
+<div class="bar"><button class="btn" name="action" value="publish">{{'Save changes' if editing else 'Publish article'}}</button>
+{% if editing %}<button class="danger" name="action" value="delete" data-confirm="Permanently delete this article?" formnovalidate>Delete article</button>{% endif %}</div>
+</form></section>
+{% endblock %}

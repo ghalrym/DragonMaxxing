@@ -1,0 +1,143 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+  <div class="flex-between" style="margin-bottom:22px;">
+    <div>
+      <h1 class="mt-0 mb-0" style="font-family:var(--font-serif);font-size:2rem;">Newsroom Dashboard</h1>
+      <p class="text-muted" style="margin:4px 0 0;font-size:0.9rem;">Publish articles, flip premium paywall toggles, and monitor your AI publishing agent.</p>
+    </div>
+    <div class="flex-row">
+      <a href="/admin/mcp" class="btn btn-outline">Admin MCP Wire</a>
+      <a href="/admin/articles/new" class="btn btn-lantern">+ Write Article</a>
+    </div>
+  </div>
+
+  {% if notice %}
+    <div class="alert alert-success">{{ notice }}</div>
+  {% endif %}
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Articles</div>
+      <div class="kpi-value">{{ stats.total }}</div>
+      <div style="font-size:0.78rem;color:var(--text-muted);">{{ stats.published }} published · {{ stats.drafts }} drafts</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Subscriber Exclusives</div>
+      <div class="kpi-value" style="color:var(--lantern);">{{ stats.premium }}</div>
+      <div style="font-size:0.78rem;color:var(--text-muted);">Require free reader account</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Registered Readers</div>
+      <div class="kpi-value" style="color:var(--accent);">{{ stats.readers }}</div>
+      <div style="font-size:0.78rem;color:var(--text-muted);">{{ stats.active_tokens }} active MCP tokens</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Posted via MCP</div>
+      <div class="kpi-value">{{ stats.mcp_posts }}</div>
+      <div style="font-size:0.78rem;color:var(--text-muted);">{{ stats.categories }} categories active</div>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <div class="flex-between" style="margin-bottom:16px;">
+      <h2 class="mt-0 mb-0">Articles</h2>
+      <div class="flex-row" style="font-size:0.8rem;">
+        <a href="/admin" class="btn btn-sm {% if filter_tier == 'all' and filter_status == 'all' %}btn-primary{% else %}btn-outline{% endif %}">All</a>
+        <a href="/admin?filter_tier=premium" class="btn btn-sm {% if filter_tier == 'premium' %}btn-lantern{% else %}btn-outline{% endif %}">Premium Only</a>
+        <a href="/admin?filter_tier=free" class="btn btn-sm {% if filter_tier == 'free' %}btn-primary{% else %}btn-outline{% endif %}">Free Only</a>
+        <a href="/admin?filter_status=draft" class="btn btn-sm {% if filter_status == 'draft' %}btn-primary{% else %}btn-outline{% endif %}">Drafts</a>
+      </div>
+    </div>
+
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Story</th>
+            <th>Category</th>
+            <th>Tier Toggle</th>
+            <th>Status</th>
+            <th>Published</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in articles %}
+            <tr>
+              <td style="max-width:340px;">
+                <div style="font-weight:600;line-height:1.3;">
+                  {{ a.title }}
+                  {% if a.created_via_mcp %}<span class="badge badge-mcp" style="margin-left:6px;">MCP</span>{% endif %}
+                </div>
+                <div style="font-size:0.76rem;color:var(--text-muted);">
+                  {{ a.author }} · {{ a.reading_time_minutes }} min · {{ a.view_count }} views
+                </div>
+              </td>
+              <td>
+                <span class="badge badge-cat" style="background: {{ a.category.accent_color }};">{{ a.category.name }}</span>
+              </td>
+              <td>
+                <form action="/admin/articles/{{ a.id }}/toggle-premium" method="post" style="margin:0;">
+                  <button type="submit" class="btn btn-sm {% if a.is_premium %}btn-lantern{% else %}btn-outline{% endif %}" title="Click to toggle Premium/Free">
+                    {% if a.is_premium %}★ Premium{% else %}Free{% endif %}
+                  </button>
+                </form>
+              </td>
+              <td>
+                <form action="/admin/articles/{{ a.id }}/toggle-published" method="post" style="margin:0;">
+                  <button type="submit" class="btn btn-sm {% if a.is_published %}btn-primary{% else %}btn-outline{% endif %}" title="Click to toggle Published/Draft">
+                    {% if a.is_published %}Published{% else %}Draft{% endif %}
+                  </button>
+                </form>
+              </td>
+              <td style="font-size:0.8rem;color:var(--text-muted);white-space:nowrap;">
+                {{ a.published_at|format_date if a.published_at else "—" }}
+              </td>
+              <td style="text-align:right;white-space:nowrap;">
+                <div class="flex-row" style="justify-content:flex-end;gap:6px;">
+                  {% if a.is_published %}
+                    <a href="/article/{{ a.slug }}" target="_blank" class="btn btn-ghost btn-sm">View ↗</a>
+                  {% endif %}
+                  <a href="/admin/articles/{{ a.id }}/edit" class="btn btn-outline btn-sm">Edit</a>
+                  <form action="/admin/articles/{{ a.id }}/delete" method="post" style="margin:0;" onsubmit="return confirm('Permanently delete this article?');">
+                    <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--danger);">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" style="text-align:center;padding:28px;color:var(--text-muted);">No articles match this filter.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if recent_activity %}
+    <div class="panel-card">
+      <div class="flex-between" style="margin-bottom:12px;">
+        <h3 class="mt-0 mb-0">Recent Editorial &amp; Agent Activity</h3>
+        <a href="/admin/mcp" style="font-size:0.82rem;color:var(--lantern);">Full MCP Audit Log →</a>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr><th>Channel</th><th>Action</th><th>Summary</th><th>When</th></tr>
+          </thead>
+          <tbody>
+            {% for log in recent_activity %}
+              <tr>
+                <td><span class="badge badge-mcp">{{ log.channel }}</span></td>
+                <td class="text-mono" style="font-size:0.78rem;">{{ log.action }}</td>
+                <td style="font-size:0.84rem;">{{ log.summary }}</td>
+                <td style="font-size:0.78rem;color:var(--text-muted);">{{ log.created_at|format_relative }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

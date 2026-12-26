@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site_name }} — Independent River-Valley Journalism{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/static/img/logo.svg">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  {% block top_chrome %}{% endblock %}
+
+  <!-- Playful Live Town Wire Ticker -->
+  <div class="wire-ticker">
+    <div class="wire-ticker-inner">
+      <span><span class="wire-dot"></span><strong>CEDARBROOK WIRE</strong></span>
+      <span class="wire-sep">|</span>
+      <span>{{ live_desk.ferry }}</span>
+      <span class="wire-sep">|</span>
+      <span>{{ live_desk.observatory }}</span>
+      <span class="wire-sep">|</span>
+      <span>{{ live_desk.river }}</span>
+      <span class="wire-sep">|</span>
+      <span>{{ live_desk.bakery }}</span>
+    </div>
+  </div>
+
+  <!-- Masthead -->
+  <header class="site-header">
+    <div class="container">
+      <div class="masthead-top">
+        <div class="masthead-left">
+          <span class="masthead-date">{{ today_label }}</span>
+          <span>{{ live_desk.edition }} · Free &amp; Agent-Ready</span>
+        </div>
+
+        <a href="/" class="masthead-brand">
+          <img src="/static/img/logo.svg" alt="Lantern emblem" class="brand-logo">
+          <div>
+            <div class="brand-title">The Cedarbrook Lantern</div>
+            <div class="brand-tagline">River-Valley Reporting · Built for Humans &amp; AI Agents</div>
+          </div>
+        </a>
+
+        <div class="masthead-actions">
+          <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle Lantern Mode">☾</button>
+          <a href="/connect-agent" class="btn btn-ghost btn-sm">MCP Guide</a>
+          {% if current_user %}
+            <a href="/account" class="btn btn-outline btn-sm">Press Pass</a>
+            <form action="/logout" method="post" style="margin:0;">
+              <button type="submit" class="btn btn-ghost btn-sm">Sign Out</button>
+            </form>
+          {% else %}
+            <a href="/login" class="btn btn-outline btn-sm">Sign In</a>
+            <a href="/register" class="btn btn-lantern btn-sm">Join Free</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <nav class="category-nav" aria-label="News categories">
+      <div class="container category-nav-inner">
+        <div class="nav-links">
+          <a href="/" class="nav-link {% if not active_category and request.url.path == '/' %}active{% endif %}">Front Page</a>
+          {% for cat in categories %}
+            <a href="/category/{{ cat.slug }}"
+               class="nav-link {% if active_category == cat.slug %}active{% endif %}">
+              {{ cat.name }}
+            </a>
+          {% endfor %}
+        </div>
+
+        <form action="/search" method="get" class="nav-search-form" role="search">
+          <input type="search" name="q" value="{{ query|default('') }}" placeholder="Search dispatches…" class="nav-search-input" aria-label="Search articles">
+        </form>
+      </div>
+    </nav>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <img src="/static/img/logo.svg" alt="" style="width:30px;height:30px;">
+            <strong style="font-family:var(--font-serif);font-size:1.25rem;">The Cedarbrook Lantern</strong>
+          </div>
+          <p style="font-size:0.88rem;color:var(--text-muted);margin:0;">
+            Independent local journalism from the Cedar River valley. Free reader accounts unlock Subscriber Exclusives and connect your AI agent over MCP.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Sections</h4>
+          <ul>
+            {% for cat in categories %}
+              <li><a href="/category/{{ cat.slug }}">{{ cat.name }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Readers &amp; Agents</h4>
+          <ul>
+            <li><a href="/register">Create Free Account</a></li>
+            <li><a href="/login">Sign In</a></li>
+            <li><a href="/account">Reader Press Pass &amp; Tokens</a></li>
+            <li><a href="/connect-agent">Connect via MCP (HTTP)</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Open Wire</h4>
+          <ul>
+            <li><a href="/api/v1/articles">REST API: /api/v1/articles</a></li>
+            <li><a href="/api/v1/categories">REST API: /api/v1/categories</a></li>
+            <li><a href="/docs">Interactive API Docs</a></li>
+            <li><a href="/search">Archive Search</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© {{ now_year }} The Cedarbrook Lantern · Cedarbrook, WA · Printed digitally &amp; served over HTTP MCP.</span>
+        <span>91.3 FM Community Weather Wire · REST + Streamable HTTP MCP</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

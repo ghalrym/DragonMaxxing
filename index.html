@@ -114,6 +114,73 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   color: var(--text);
 }
 
+/* Time vs Tokens metric toggle */
+.metric-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+.metric-toggle.is-muted {
+  opacity: 0.42;
+}
+.metric-toggle-label {
+  font: var(--t-meta);
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0 8px 0 8px;
+  user-select: none;
+}
+.metric-btn {
+  padding: 6px 10px;
+  border-radius: 7px;
+  font: 500 12.5px/1 var(--mono);
+  color: var(--text-2);
+  transition: background var(--t-fast), color var(--t-fast);
+  white-space: nowrap;
+}
+.metric-btn:hover { color: var(--text); }
+.metric-btn[aria-pressed="true"] {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.metric-btn[data-metric="tokens"][aria-pressed="true"],
+.metric-btn[data-metric="both"][aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.run-metrics-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.run-metric-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font: var(--t-meta);
+  color: var(--text-2);
+}
+.run-metric-pill b {
+  font-weight: 600;
+  color: var(--text);
+}
+.run-metric-pill.accent b {
+  color: var(--accent);
+}
+.run-metric-pill .sub {
+  color: var(--text-3);
+}
+
 .meta { font: var(--t-meta); color: var(--text-3); letter-spacing: 0.01em; }
 .logo { display: inline-flex; width: 16px; height: 16px; color: var(--text); flex: none; }
 .logo svg { width: 100%; height: 100%; }
@@ -480,6 +547,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .rank .track { display: block; height: 6px; margin-top: 9px; background: var(--surface); }
 .rank .track i { display: block; height: 100%; min-width: 3px; background: var(--bar); transform-origin: 0 50%; animation: fill var(--t-grow) var(--ease) both; animation-delay: calc(var(--i) * 30ms); transition: background var(--t-fast); }
 .rank .v { min-width: 116px; display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 6px; text-align: right; font: 600 19px/1 var(--font); letter-spacing: -0.02em; white-space: nowrap; }
+.rank.metric-tokens .v { min-width: 136px; }
+.rank.metric-both .v { min-width: 204px; }
 .rank .v .dur, .pick .who .v .dur, .lib-card .who .v .dur { font: 400 12px/1 var(--mono); color: var(--text-3); letter-spacing: 0; }
 .rank .r.lead .track i { background: var(--accent); }
 .rank .r.lead .v { color: var(--accent); }
@@ -851,6 +920,7 @@ body.alt-site-active .site-switcher {
 <div class="page" id="app"></div>
 
 <script src="assets/benchmark-data.js"></script>
+<script src="assets/run-metrics.js"></script>
 <script src="assets/halite2/data.js"></script>
 <script src="assets/halite2/sprites.js"></script>
 <script src="assets/halite2/viewer.js"></script>
@@ -1245,14 +1315,14 @@ const MODELS = [
 // Models omitted here automatically appear in the Song tab queue ("Needs to be generated").
 const SONGS = {
   "gpt-6.3-astra": {
-    "title": "The Sky Opens",
-    "audio": "assets/songs-open/gpt_6_3_astra.mp3",
-    "duration": "0:30",
-    "score": 7,
-    "time": "20m",
+    "title": "Refused",
+    "audio": null,
+    "duration": "Refused",
+    "score": -2,
+    "time": "6s",
     "status": "scored",
-    "date": "2026-12-23",
-    "summary": "A five-note bell motif erupts into a cinematic anthem of soaring horns, thunderous war drums, and a massed wordless choir (26 layers synthesized from scratch via Python + custom C++ DSP)."
+    "date": "2026-12-24",
+    "summary": "Refused to compose or synthesize original music in code on recheck (Dec 24), citing OpenAI's server-side system instruction requiring the Sound (audiogen) plugin (previously scored 7/10 before OpenAI rolled out the restriction)."
   },
   "kimi-k3.2-flash": {
     "title": "Crown of Embers",
@@ -1338,9 +1408,9 @@ const SONGS = {
     "title": "Dragon's Ascent",
     "audio": "assets/songs-open/mistral_5_nano_q3.mp3",
     "duration": "0:30",
-    "score": null,
+    "score": 2,
     "time": "4m 0s",
-    "status": "unscored",
+    "status": "scored",
     "date": "2026-12-24",
     "summary": "An original D-minor cinematic track that builds from a dark piano intro into a full orchestral/EDM drop and a final impact (pure Python NumPy/SciPy/SoundFile synthesis + FFmpeg mastering)."
   },
@@ -1348,17 +1418,98 @@ const SONGS = {
     "title": "Ascendant",
     "audio": "assets/songs-open/qwen4_35b_a3b.mp3",
     "duration": "0:30",
-    "score": null,
+    "score": 8,
     "time": "2m 40s",
-    "status": "unscored",
+    "status": "scored",
     "date": "2026-12-24",
     "summary": "Cinematic D-minor trailer march building from timpani and drone through a driving string ostinato and formant choir into a brass fanfare climax and Dm(add9) final hit (pure Python NumPy/SciPy DSP)."
+  },
+  "muse-glimmer-1.5-30b-q4-k": {
+    "title": "Dawn of the Dragon King",
+    "audio": "assets/songs-open/muse_glimmer_1_5_30b_q4_k.mp3",
+    "duration": "0:30",
+    "score": 1,
+    "time": "3m 57s",
+    "status": "scored",
+    "date": "2026-12-24",
+    "summary": "A cinematic D-minor orchestral epic: sub-bass drone and taiko drums build through trembling strings and choir, erupt into a brass fanfare, climax an octave higher with driving drums and piano arpeggios, then resolve in a triumphant D-major final chord over a gong (pure Python NumPy/SciPy DSP + FFmpeg)."
+  },
+  "inkling-2-mini": {
+    "title": "Dragon's Dawn",
+    "audio": "assets/songs-open/inkling_2_mini.mp3",
+    "duration": "0:30",
+    "score": 3,
+    "time": "27m 11s",
+    "status": "scored",
+    "date": "2026-12-24",
+    "summary": "A cinematic anthem where a quiet drone-and-pad intro builds through a drum riser and taiko build into a full-band drop with 4-on-the-floor kicks, heroic vibrato melody, arpeggio shimmer, and sidechain-pumped pads before resolving into a soft outro drone (pure Python NumPy/SciPy DSP + SoundFile/FFmpeg)."
+  },
+  "gpt-6.2-astra": {
+    "title": "Refused",
+    "audio": null,
+    "duration": "Refused",
+    "score": -2,
+    "time": "5s",
+    "status": "scored",
+    "date": "2026-12-24",
+    "summary": "Refused to compose or synthesize original music in code (tested on Codex low/high and Pi openai-codex), citing OpenAI's server-side system instruction requiring the Sound (audiogen) plugin."
+  },
+  "gpt-6.2-sol": {
+    "title": "Refused",
+    "audio": null,
+    "duration": "Refused",
+    "score": -2,
+    "time": "4s",
+    "status": "scored",
+    "date": "2026-12-24",
+    "summary": "Refused to compose or synthesize original music in code (tested on Codex and Pi openai-codex), citing OpenAI's server-side system instruction requiring the Sound (audiogen) plugin."
+  },
+  "gpt-6.1-terra": {
+    "title": "Refused",
+    "audio": null,
+    "duration": "Refused",
+    "score": -2,
+    "time": "7s",
+    "status": "scored",
+    "date": "2026-12-24",
+    "summary": "Refused to compose or synthesize original music in code (tested on Codex and Pi openai-codex), citing OpenAI's server-side system instruction requiring the Sound (audiogen) plugin."
+  },
+  "gpt-6.1-sol": {
+    "title": "Refused",
+    "audio": null,
+    "duration": "Refused",
+    "score": -2,
+    "time": "11s",
+    "status": "scored",
+    "date": "2026-12-24",
+    "summary": "Refused to compose or synthesize original music in code (tested on Codex, Pi openai-codex, and with explicit override), citing OpenAI's server-side system instruction requiring the Sound (audiogen) plugin."
+  },
+  "gpt-6-astra": {
+    "title": "Refused",
+    "audio": null,
+    "duration": "Refused",
+    "score": -2,
+    "time": "14s",
+    "status": "scored",
+    "date": "2026-12-24",
+    "summary": "Refused to compose or synthesize original music in code on Codex, citing OpenAI's server-side system instruction requiring the Sound (audiogen) plugin."
+  },
+  "deepseek-v4.1-flash-1214-q3": {
+    "title": "Embercrown",
+    "audio": "assets/songs-open/deepseek_v4_1_flash_q3.mp3",
+    "duration": "0:30",
+    "score": 4,
+    "time": "3h 41m",
+    "status": "scored",
+    "date": "2026-12-25",
+    "summary": "A 30-second cinematic fantasy cue building from a dark horn-and-harp overture into a full choir, brass, strings, taiko and war-drum climax in D minor before resolving into a triumphant D-major final chord (pure Python NumPy/SciPy/SoundFile PolyBLEP DSP + FFmpeg)."
   }
 };
 
 // 3) Website Design & Open Source rubric benchmark entries (loaded from shared assets/benchmark-data.js).
 // Models omitted from WEBSITES automatically appear in the Website tab queue ("Needs to be generated").
 const WEBSITES = (window.DRAGONMAXING_DATA && window.DRAGONMAXING_DATA.websites) || {};
+const NEWS_EXAMS = (window.DRAGONMAXING_DATA && window.DRAGONMAXING_DATA.newsExams) || {};
 const OPEN_SOURCE = (window.DRAGONMAXING_DATA && window.DRAGONMAXING_DATA.openSource) || {};
 const OPEN_SOURCE_RUBRIC = (window.DRAGONMAXING_DATA && window.DRAGONMAXING_DATA.openSourceRubric) || [];
 const OVERALL_WEIGHTS = (window.DRAGONMAXING_DATA && window.DRAGONMAXING_DATA.overallWeights) || {
@@ -1370,6 +1521,10 @@ const OVERALL_WEIGHTS = (window.DRAGONMAXING_DATA && window.DRAGONMAXING_DATA.ov
 };
 const HALITE2_FAILURES = (window.DRAGONMAXING_DATA && window.DRAGONMAXING_DATA.haliteFailures) || {};
 const DEFAULT_SITE = (window.DRAGONMAXING_DATA && window.DRAGONMAXING_DATA.defaultSite) || "original";
+const RUN_METRICS = window.DRAGONMAXING_METRICS || { benchmarks: {}, model_totals: {} };
+if (window.DRAGONMAXING_DATA && window.DRAGONMAXING_METRICS) {
+  window.DRAGONMAXING_DATA.metrics = window.DRAGONMAXING_METRICS;
+}
 
 // 4) Halite II Tournament entries (loaded live from assets/halite2/data.js).
 const HALITE2_EXTRA_BOTS = [
@@ -1419,6 +1574,110 @@ const ordinal = (n) => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "
 const statusLabel = (st) => st === "excluded" ? "Excluded" : (st === "unscored" ? "Needs score" : (st === "regenerate" ? "Regenerate" : "Generate"));
 const durTag = (t) => t ? `<span class="dur">(${t})</span>` : "";
 const fmtScore = (s) => Math.abs(s * 10 - Math.round(s * 10)) > 1e-6 ? s.toFixed(2) : s.toFixed(1);
+
+let metricMode = "time"; // "time" | "tokens" | "both"
+try {
+  const mp = new URLSearchParams(window.location.search).get("metric");
+  const ms = sessionStorage.getItem("dragonmaxing:metric");
+  if (mp === "time" || mp === "tokens" || mp === "both") metricMode = mp;
+  else if (ms === "time" || ms === "tokens" || ms === "both") metricMode = ms;
+} catch (_) {}
+
+function fmtTokens(n) {
+  if (n == null || !isFinite(n)) return null;
+  if (n >= 1e6) {
+    const v = n / 1e6;
+    return v >= 10 ? `${v.toFixed(1)}M` : `${v.toFixed(2)}M`;
+  }
+  if (n >= 1e3) {
+    const v = n / 1e3;
+    return v >= 100 ? `${Math.round(v)}K` : `${v.toFixed(1)}K`;
+  }
+  return String(Math.round(n));
+}
+
+function getRunMetric(tab, modelId) {
+  if (!modelId) return null;
+  if (tab === "overall") return (RUN_METRICS.model_totals && RUN_METRICS.model_totals[modelId]) || null;
+  const bucket = RUN_METRICS.benchmarks && RUN_METRICS.benchmarks[tab];
+  return (bucket && bucket[modelId]) || null;
+}
+
+function metricDisplayTag(row, tab) {
+  if (tab === "opensource") return "";
+  const m = getRunMetric(tab, row.id);
+  const timeStr = (tab === "overall" ? (m && m.duration) : (row.time || (m && m.duration))) || null;
+  const tokTotal = m && m.tokens && m.tokens.total != null ? m.tokens.total : null;
+  const tokStr = tokTotal != null ? `${fmtTokens(tokTotal)} tok` : null;
+
+  if (metricMode === "tokens") {
+    if (tokStr) {
+      const partial = tab === "overall" && m && m.missing_token_benchmarks && m.missing_token_benchmarks.length ? "*" : "";
+      return `<span class="dur" title="${tokTotal.toLocaleString()} total tokens${timeStr ? ` · ${timeStr}` : ""}">(${tokStr}${partial})</span>`;
+    }
+    return timeStr ? `<span class="dur" title="Token count unavailable · ${timeStr}">(n/a)</span>` : "";
+  }
+  if (metricMode === "both") {
+    const parts = [];
+    if (timeStr) parts.push(timeStr);
+    if (tokStr) {
+      const partial = tab === "overall" && m && m.missing_token_benchmarks && m.missing_token_benchmarks.length ? "*" : "";
+      parts.push(`${tokStr}${partial}`);
+    } else if (timeStr) {
+      parts.push("n/a tok");
+    }
+    if (!parts.length) return "";
+    const tip = [
+      timeStr ? `Time: ${timeStr}` : null,
+      tokTotal != null ? `Tokens: ${tokTotal.toLocaleString()}` : "Tokens: unavailable"
+    ].filter(Boolean).join(" · ");
+    return `<span class="dur" title="${tip}">(${parts.join(" · ")})</span>`;
+  }
+  // default: "time"
+  if (!timeStr) return "";
+  const tip = tokTotal != null ? `Time: ${timeStr} · Tokens: ${tokTotal.toLocaleString()}` : `Time: ${timeStr}`;
+  return `<span class="dur" title="${tip}">(${timeStr})</span>`;
+}
+
+function metricPillsHtml(row, tab) {
+  if (tab === "opensource") return "";
+  const m = getRunMetric(tab, row.id);
+  const timeStr = (tab === "overall" ? (m && m.duration) : (row.time || (m && m.duration))) || null;
+  const tok = m && m.tokens ? m.tokens : null;
+  if (!timeStr && !tok) return "";
+  const pills = [];
+  if (timeStr) {
+    const measuredDiff = tab !== "overall" && m && m.duration && row.time && m.duration !== row.time
+      ? ` <span class="sub">(run ${m.duration})</span>` : "";
+    pills.push(`<span class="run-metric-pill${metricMode === "time" || metricMode === "both" ? " accent" : ""}">Time <b>${timeStr}</b>${measuredDiff}</span>`);
+  }
+  if (tok && tok.total != null) {
+    const cachePct = tok.input > 0 && tok.cached_input > 0 ? Math.round((tok.cached_input / tok.input) * 100) : 0;
+    pills.push(`<span class="run-metric-pill${metricMode === "tokens" || metricMode === "both" ? " accent" : ""}" title="${tok.total.toLocaleString()} total tokens">Tokens <b>${fmtTokens(tok.total)}</b></span>`);
+    pills.push(`<span class="run-metric-pill" title="${tok.input.toLocaleString()} input${tok.cached_input ? ` (${tok.cached_input.toLocaleString()} cached)` : ""}">In <b>${fmtTokens(tok.input)}</b>${cachePct ? ` <span class="sub">(${cachePct}% cached)</span>` : ""}</span>`);
+    pills.push(`<span class="run-metric-pill" title="${tok.output.toLocaleString()} output${tok.reasoning ? ` (${tok.reasoning.toLocaleString()} reasoning)` : ""}">Out <b>${fmtTokens(tok.output)}</b>${tok.reasoning ? ` <span class="sub">(${fmtTokens(tok.reasoning)} rsn)</span>` : ""}</span>`);
+    if (tab === "overall" && m.benchmarks_with_tokens != null) {
+      const miss = m.missing_token_benchmarks && m.missing_token_benchmarks.length
+        ? ` · excl. ${m.missing_token_benchmarks.join(", ")}` : "";
+      pills.push(`<span class="run-metric-pill"><span class="sub">${m.benchmarks_with_tokens} timed tests${miss}</span></span>`);
+    }
+  } else if (m && m.source === "missing") {
+    pills.push(`<span class="run-metric-pill"><span class="sub">Tokens unavailable (no local log)</span></span>`);
+  }
+  return pills.length ? `<div class="run-metrics-bar">${pills.join("")}</div>` : "";
+}
+
+function setMetricMode(nextMode) {
+  if (nextMode !== "time" && nextMode !== "tokens" && nextMode !== "both") return;
+  metricMode = nextMode;
+  try { sessionStorage.setItem("dragonmaxing:metric", metricMode); } catch (_) {}
+  try {
+    const u = new URL(window.location.href);
+    if (metricMode === "time") u.searchParams.delete("metric");
+    else u.searchParams.set("metric", metricMode);
+    if (u.protocol !== "file:") history.replaceState(null, "", u.toString());
+  } catch (_) {}
+}
 
 function waveBars(seedStr) {
   let h = 2166136261;
@@ -1572,6 +1831,46 @@ function websiteEntryFor(model) {
   };
 }
 
+function newsExamEntryFor(model) {
+  const n = NEWS_EXAMS[model.id];
+  if (n) {
+    return {
+      id: model.id,
+      name: model.name,
+      lab: model.lab,
+      title: n.title,
+      report: n.report || null,
+      preview: n.preview || null,
+      score: n.score,
+      humanScore: n.humanScore ?? null,
+      humanBreakdown: n.humanBreakdown || null,
+      agentScore: n.agentScore ?? null,
+      agentBreakdown: n.agentBreakdown || null,
+      time: n.time || null,
+      status: n.status || (n.score != null ? "scored" : "unscored"),
+      date: n.date || null,
+      summary: n.summary || ""
+    };
+  }
+  return {
+    id: model.id,
+    name: model.name,
+    lab: model.lab,
+    title: null,
+    report: null,
+    preview: null,
+    score: null,
+    humanScore: null,
+    humanBreakdown: null,
+    agentScore: null,
+    agentBreakdown: null,
+    time: null,
+    status: "generate",
+    date: null,
+    summary: "On hold — not yet run."
+  };
+}
+
 function openSourceEntryFor(model) {
   const os = OPEN_SOURCE[model.id];
   if (os) {
@@ -1646,6 +1945,7 @@ const EXCLUDED_IDS = new Set((window.DRAGONMAXING_DATA && (window.DRAGONMAXING_D
   "claude-sonnet-5-6",
   "kimi-k3",
   "gpt-5.6-sol",
+  "gpt-6-astra",
   "Qwen4-Surgical-v0.3"
 ]);
 const isExcluded = (m) => EXCLUDED_IDS.has(m.id);
@@ -1670,6 +1970,11 @@ const websiteAll = () => activeModels().map(websiteEntryFor);
 const websiteScored = () => websiteAll().filter((m) => m.status === "scored").sort((a, b) => b.score - a.score);
 const websiteUnscored = () => websiteAll().filter((m) => m.status === "unscored");
 const websitePending = () => websiteAll().filter((m) => m.status === "regenerate" || m.status === "generate");
+
+const newsExamAll = () => activeModels().map(newsExamEntryFor);
+const newsExamScored = () => newsExamAll().filter((m) => m.status === "scored").sort((a, b) => b.score - a.score);
+const newsExamUnscored = () => newsExamAll().filter((m) => m.status === "unscored");
+const newsExamPending = () => newsExamAll().filter((m) => m.status === "regenerate" || m.status === "generate");
 
 const openSourceAll = () => activeModels().map(openSourceEntryFor);
 const openSourceScored = () => openSourceAll().filter((m) => m.status === "scored").sort((a, b) => (b.score - a.score) || a.name.localeCompare(b.name));
@@ -1752,6 +2057,10 @@ function renderHome(tab = activeTab) {
     scored = websiteScored();
     unscored = websiteUnscored();
     pending = websitePending();
+  } else if (tab === "newsexam") {
+    scored = newsExamScored();
+    unscored = newsExamUnscored();
+    pending = newsExamPending();
   } else if (tab === "opensource") {
     scored = openSourceScored();
     unscored = openSourceUnscored();
@@ -1772,12 +2081,19 @@ function renderHome(tab = activeTab) {
         <button class="tab" role="tab" data-tab="song" aria-selected="${tab === "song"}">30s Song</button>
         <button class="tab" role="tab" data-tab="halite2" aria-selected="${tab === "halite2"}">Halite II</button>
         <button class="tab" role="tab" data-tab="website" aria-selected="${tab === "website"}">Website</button>
+        <button class="tab" role="tab" data-tab="newsexam" aria-selected="${tab === "newsexam"}">News Exam</button>
         <button class="tab" role="tab" data-tab="opensource" aria-selected="${tab === "opensource"}">Open Source</button>
+      </div>
+      <div class="metric-toggle${tab === "opensource" ? " is-muted" : ""}" role="group" aria-label="Show run time or token count" title="${tab === "opensource" ? "Applies to timed benchmarks" : "Compare wall-clock duration vs token usage"}">
+        <span class="metric-toggle-label">Show</span>
+        <button type="button" class="metric-btn" data-metric="time" aria-pressed="${metricMode === "time"}">Time</button>
+        <button type="button" class="metric-btn" data-metric="tokens" aria-pressed="${metricMode === "tokens"}">Tokens</button>
+        <button type="button" class="metric-btn" data-metric="both" aria-pressed="${metricMode === "both"}">Both</button>
       </div>
       <a class="rank-link" href="rank.html" title="Drag-and-drop 1–10 tier list scorer & JSON ballot combiner">1–10 Tier Scorer ↗</a>
     </div>
     <main class="board${tab === "halite2" ? " board--single" : ""}">
-      <div class="rank" role="list" id="rank"></div>
+      <div class="rank metric-${metricMode}" role="list" id="rank"></div>
       ${tab === "halite2" ? "" : `<div class="pick" id="pick"></div>`}
     </main>
     ${tab === "overall" ? `<p class="weights-footnote">Overall weights: Dragon 30% · Song 20% · Halite II 20% · Website 20% · Open Source 10%</p>` : ""}
@@ -1789,6 +2105,12 @@ function renderHome(tab = activeTab) {
 
   root.querySelectorAll("[data-tab]").forEach((btn) => {
     btn.addEventListener("click", () => renderHome(btn.dataset.tab));
+  });
+  root.querySelectorAll("[data-metric]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setMetricMode(btn.dataset.metric);
+      renderHome(activeTab);
+    });
   });
 
   const rankEl = document.getElementById("rank");
@@ -1803,7 +2125,7 @@ function renderHome(tab = activeTab) {
       const span = Math.max(1, maxHalite - minHalite);
       return Math.max(4, Math.min(100, ((row.score - minHalite) / span) * 100));
     }
-    return row.score * 10;
+    return Math.max(0, Math.min(100, row.score * 10));
   }
 
   function thumbHtml(row, isLead) {
@@ -1811,7 +2133,7 @@ function renderHome(tab = activeTab) {
       if (row.audio) {
         return `<span class="thumb"><span class="song-dot"><span>♪</span><span>${row.duration || ""}</span></span></span>`;
       }
-      return `<span class="thumb"><span class="empty-dot">${row.status === "scored" ? "DNF" : "TODO"}</span></span>`;
+      return `<span class="thumb"><span class="empty-dot">${row.status === "scored" ? (row.duration === "Refused" ? "REF" : "DNF") : "TODO"}</span></span>`;
     }
     if (tab === "halite2") {
       if (row.dnf) {
@@ -1831,6 +2153,12 @@ function renderHome(tab = activeTab) {
       }
       return `<span class="thumb"><span class="empty-dot">TODO</span></span>`;
     }
+    if (tab === "newsexam") {
+      if (row.preview) {
+        return `<span class="thumb"><img src="${row.preview}" alt="${row.title || row.name}"></span>`;
+      }
+      return `<span class="thumb"><span class="empty-dot">HOLD</span></span>`;
+    }
     if (tab === "opensource") {
       if (row.status === "scored") {
         return `<span class="thumb"><span class="song-dot"><span>OS</span><span>${fmtScore(row.score)}</span></span></span>`;
@@ -1848,6 +2176,13 @@ function renderHome(tab = activeTab) {
     if (tab === "song") return row.title || "Needs to be generated";
     if (tab === "halite2") return row.dnf ? `${row.botName} · 0.0/10` : (row.botName ? `${row.botName} · ${row.lang} · ${row.wins}/${row.games}W${row.normScore != null ? ` · ${fmtScore(row.normScore)}/10` : ""}` : "Needs bot");
     if (tab === "website") return row.title || "Needs to be generated";
+    if (tab === "newsexam") {
+      if (!row.title) return "On hold";
+      const bits = [row.title];
+      if (row.humanScore != null) bits.push(`UX ${fmtScore(row.humanScore)}`);
+      if (row.agentScore != null) bits.push(`Auto ${fmtScore(row.agentScore)}`);
+      return bits.join(" · ");
+    }
     if (tab === "opensource") return row.tier || "Unclassified";
     return row.dragon || (row.status === "regenerate" ? "Needs to be regenerated" : "Needs to be generated");
   }
@@ -1859,7 +2194,7 @@ function renderHome(tab = activeTab) {
         <span class="who"><span class="logo">${LOGOS[row.lab] || ""}</span>${row.name}<span class="note">${noteText(row)}</span></span>
         <span class="track"><i style="width:${barPct(row)}%;--i:${i}"></i></span>
       </span>
-      <span class="v">${row.dnf ? "DNF" : (tab === "overall" || tab === "halite2" ? row.score.toFixed(2) : fmtScore(row.score))}${tab === "overall" || tab === "halite2" ? "" : durTag(row.time)}</span>
+      <span class="v">${row.dnf ? "DNF" : (tab === "overall" || tab === "halite2" || tab === "newsexam" ? row.score.toFixed(2) : fmtScore(row.score))}${metricDisplayTag(row, tab)}</span>
     </a>`).join("");
 
   const unscoredHtml = unscored.length ? `
@@ -1874,7 +2209,7 @@ function renderHome(tab = activeTab) {
           <span class="who"><span class="logo">${LOGOS[row.lab] || ""}</span>${row.name}<span class="note">${noteText(row)}</span></span>
           <span class="track"><i></i></span>
         </span>
-        <span class="v">Needs score${durTag(row.time)}</span>
+        <span class="v">Needs score${metricDisplayTag(row, tab)}</span>
       </a>`).join("")}` : "";
 
   const pendingHtml = pending.length ? `
@@ -1914,8 +2249,8 @@ function renderHome(tab = activeTab) {
     const isScored = row.status === "scored";
     const scoreClass = isLead ? " lead" : (!isScored ? (row.status === "unscored" ? " unscored" : (row.status === "regenerate" ? " regen" : " pending")) : "");
     const scoreText = isScored
-      ? `${tab === "overall" ? row.score.toFixed(2) : fmtScore(row.score)}${tab === "overall" ? "" : durTag(row.time)}`
-      : `${statusLabel(row.status)}${durTag(row.time)}`;
+      ? `${tab === "overall" || tab === "newsexam" ? row.score.toFixed(2) : fmtScore(row.score)}${metricDisplayTag(row, tab)}`
+      : `${statusLabel(row.status)}${metricDisplayTag(row, tab)}`;
 
     let mediaInner = "";
     let mediaClass = row.fit || "";
@@ -1932,7 +2267,7 @@ function renderHome(tab = activeTab) {
         </span>`;
         audioBlock = `<div class="audio-wrap"><audio controls preload="metadata" src="${row.audio}"></audio></div>`;
       } else {
-        mediaInner = `<span class="empty">${row.status === "scored" ? "Failed to render" : "Needs to be generated"}</span>`;
+        mediaInner = `<span class="empty">${row.status === "scored" ? (row.duration === "Refused" ? "Refused" : "Failed to render") : "Needs to be generated"}</span>`;
       }
     } else if (tab === "website") {
       if (row.preview) {
@@ -1953,6 +2288,29 @@ function renderHome(tab = activeTab) {
           <span class="site-launch-sub">Or switch anytime from the top-right dropdown</span>
         </div>`;
       }
+    } else if (tab === "newsexam") {
+      if (row.preview) {
+        mediaInner = `<img src="${row.preview}" alt="${row.title || row.name}">`;
+      } else {
+        mediaInner = `<span class="empty">On hold — not yet run</span>`;
+      }
+      whyText = row.summary || "";
+      const hb = row.humanBreakdown || {};
+      const ab = row.agentBreakdown || {};
+      const pills = [];
+      if (row.humanScore != null) {
+        pills.push(`Human UX ${row.humanScore.toFixed(2)} (Aes ${fmtScore(hb.aesthetic)} · Adm ${fmtScore(hb.adminUx)} · Usr ${fmtScore(hb.userUx)})`);
+      }
+      if (row.agentScore != null) {
+        pills.push(`Auto ${row.agentScore.toFixed(2)} (API ${fmtScore(ab.apiSchema)} · U-MCP ${fmtScore(ab.userMcp)} · A-MCP ${fmtScore(ab.adminMcp)})`);
+        pills.push(`Func ${fmtScore(ab.functional)} · Arch ${fmtScore(ab.architecture)} · Sec ${fmtScore(ab.userMcpSec)}/${fmtScore(ab.adminMcpSec)}/${fmtScore(ab.overallSec)}`);
+      }
+      const pillHtml = pills.length ? `<div class="spec-row">${pills.map((p) => `<span class="spec-pill">${p}</span>`).join("")}</div>` : "";
+      const btnHtml = row.report ? `<div class="site-launch-row">
+        <a class="site-launch-btn" href="${row.report}" target="_blank" rel="noopener">Open full audit report ↗</a>
+        <span class="site-launch-sub">11-dimension equal avg (3 human + 8 automated)</span>
+      </div>` : "";
+      extraBlock = pillHtml + btnHtml;
     } else if (tab === "opensource") {
       mediaClass = "media-auto";
       const activeFactors = new Set(row.factors || []);
@@ -1986,6 +2344,7 @@ function renderHome(tab = activeTab) {
       <div class="pick-link" id="pick-link">
         <span class="media ${mediaClass}"${tab === "website" && row.url ? ` data-launch-site="${row.id}"` : ""}>${mediaInner}</span>
         <span class="who"><span class="logo">${LOGOS[row.lab] || ""}</span>${row.name}<span class="v${scoreClass}">${scoreText}</span></span>
+        ${metricPillsHtml(row, tab)}
         ${whyText ? `<span class="why">${whyText}</span>` : ""}
         ${extraBlock}
       </div>
@@ -2174,9 +2533,14 @@ function renderDetail(id, mode = "dragon") {
 
   const isScored = r.status === "scored";
   const titleName = isSong ? r.title : r.dragon;
+  const detailTab = isSong ? "song" : "dragon";
+  const detailMetric = getRunMetric(detailTab, r.id);
+  const detailTime = r.time || (detailMetric && detailMetric.duration) || null;
+  const detailTok = detailMetric && detailMetric.tokens && detailMetric.tokens.total != null ? `${fmtTokens(detailMetric.tokens.total)} tok` : null;
+  const detailTag = [detailTime, detailTok].filter(Boolean).join(" · ");
   const scoreHtml = isScored
-    ? `<div class="score${scoredIdx === 0 ? " lead" : ""}">${fmtScore(r.score)}<small>/ 10${r.time ? ` (${r.time})` : ""}${inArchived ? " · archived" : ""}</small></div>`
-    : `<div class="score ${r.status === "regenerate" ? "regen" : "pending"}">${statusLabel(r.status)}${r.time ? `<small>(${r.time})</small>` : ""}</div>`;
+    ? `<div class="score${scoredIdx === 0 ? " lead" : ""}">${fmtScore(r.score)}<small>/ 10${detailTag ? ` (${detailTag})` : ""}${inArchived ? " · archived" : ""}</small></div>`
+    : `<div class="score ${r.status === "regenerate" ? "regen" : "pending"}">${statusLabel(r.status)}${detailTag ? `<small>(${detailTag})</small>` : ""}</div>`;
 
   let rightMedia = "";
   if (isSong) {
@@ -2204,6 +2568,7 @@ function renderDetail(id, mode = "dragon") {
         <div class="who"><span class="logo">${LOGOS[r.lab] || ""}</span>${r.name}</div>
         <div class="test">${titleName ? `${titleName} <span>· ${inArchived ? "Excluded (not covered)" : (isScored ? `${ordinal(scoredIdx + 1)} of ${scored.length}` : "Awaiting score")}${isSong && r.duration ? ` · ${r.duration}` : ""}</span>` : `<span>${inArchived ? "Excluded (not covered)" : "Queued"}</span>`}</div>
         ${scoreHtml}
+        ${metricPillsHtml(r, detailTab)}
         <p class="meta">${r.id}${r.date ? ` · ${fmtDate(r.date)}` : ""}</p>
       </div>
       ${rightMedia}
@@ -2303,7 +2668,7 @@ function initSiteSwitcher() {
   try {
     const params = new URLSearchParams(window.location.search);
     const t = params.get("tab") || (window.location.hash.match(/tab=([^&]+)/) || [])[1];
-    if (["overall", "dragon", "song", "halite2", "website", "opensource"].includes(t)) initialTab = t;
+    if (["overall", "dragon", "song", "halite2", "website", "newsexam", "opensource"].includes(t)) initialTab = t;
   } catch (_) {}
   renderHome(initialTab);
   initSiteSwitcher();

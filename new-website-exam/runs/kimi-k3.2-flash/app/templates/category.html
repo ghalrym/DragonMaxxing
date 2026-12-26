@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "_macros.html" import article_card, icon %}
+
+{% block content %}
+<div class="container channel-page" style="--ch-accent: {{ channel.accent }}">
+  <div class="channel-masthead">
+    <div class="channel-masthead__badge">
+      {{ icon(channel.icon, 'icon-xl') }}
+      <span class="mono">CH {{ channel.freq }}</span>
+    </div>
+    <div class="channel-masthead__text">
+      <div class="eyebrow">VALLEY BAND · FREQUENCY {{ channel.freq }} FM</div>
+      <h1>{{ channel.label }}</h1>
+      <p>{{ channel.blurb }}</p>
+      <div class="channel-masthead__stats mono-muted">{{ total_count }} DISPATCH{{ 'ES' if total_count != 1 else '' }} ON RECORD</div>
+    </div>
+  </div>
+
+  <div class="channel-pills">
+    <a href="/" class="channel-pill">All channels</a>
+    {% for c in channels %}
+      <a href="/category/{{ c.slug }}" class="channel-pill {{ 'active' if c.slug == channel.slug else '' }}" style="{{ '--pill-accent:' + c.accent if c.slug == channel.slug else '' }}">{{ c.label }}</a>
+    {% endfor %}
+  </div>
+
+  {% if articles %}
+    {% if page == 1 and articles|length > 1 %}
+      <div class="category-lead-grid">
+        <div class="category-lead-main">
+          {{ article_card(articles[0], featured=True) }}
+        </div>
+        <div class="category-lead-side">
+          {% for a in articles[1:4] %}
+            <div class="side-line">
+              <span class="mono-muted">{{ a.published_at | dtformat('%b %d') }}</span>
+              <h3><a href="/article/{{ a.slug }}">{{ a.title }}</a></h3>
+              {% if a.is_premium %}<span class="badge-premium">{{ icon('lock', 'icon-xs') }} Exclusive</span>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% if articles|length > 4 %}
+      <div class="card-grid card-grid--3 section-top-gap">
+        {% for a in articles[4:] %}{{ article_card(a) }}{% endfor %}
+      </div>
+      {% endif %}
+    {% else %}
+      <div class="card-grid card-grid--3">
+        {% for a in articles %}{{ article_card(a) }}{% endfor %}
+      </div>
+    {% endif %}
+
+    {% if pages > 1 %}
+    <div class="pagination">
+      {% if page > 1 %}<a href="/category/{{ channel.slug }}?page={{ page - 1 }}" class="btn btn--ghost btn--sm">← Newer</a>{% endif %}
+      <span class="mono-muted">PAGE {{ page }} OF {{ pages }}</span>
+      {% if page < pages %}<a href="/category/{{ channel.slug }}?page={{ page + 1 }}" class="btn btn--ghost btn--sm">Older →</a>{% endif %}
+    </div>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      <h2>No dispatches on this frequency yet.</h2>
+      <p>Reporters are out in the valley. Check another channel or tune back soon.</p>
+      <a href="/" class="btn btn--ink">Back to Front Page</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

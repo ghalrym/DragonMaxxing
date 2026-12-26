@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}{{ article.title }} — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <article id="article-content-area" class="article-shell">
+    {% if just_unlocked %}
+    <div class="alert alert-success">
+      ✦ Citizen Press Pass active — Full Subscriber Exclusive dispatch unlocked, and your personal MCP HTTP key is ready in <a href="/account" style="text-decoration:underline;">My Press Pass</a>!
+    </div>
+    {% endif %}
+
+    <header class="article-header">
+      <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+        {% if article.category %}
+          <a href="/category/{{ article.category.slug }}" class="badge badge-category">{{ article.category.name }}</a>
+        {% endif %}
+        {% if article.is_premium %}
+          <span class="badge badge-premium">✦ Subscriber Exclusive</span>
+        {% else %}
+          <span class="badge badge-mcp">Public Dispatch</span>
+        {% endif %}
+        {% if article.location_tag %}
+          <span style="font-family:var(--font-mono); font-size:0.78rem; color:var(--ink-muted);">📍 {{ article.location_tag }}</span>
+        {% endif %}
+      </div>
+
+      <h1 class="article-headline">{{ article.title }}</h1>
+      <p class="article-deck">{{ article.summary }}</p>
+
+      <div class="article-toolbar">
+        <div class="byline-row">
+          <span class="byline-author">By {{ article.author }}</span>
+          <span>·</span>
+          <time datetime="{{ article.published_at.isoformat() }}">{{ article.published_at | editorial_date }}</time>
+          <span>·</span>
+          <span>{{ article.content | reading_time }} min read</span>
+          <span>·</span>
+          <span>{{ article.views_count }} reads</span>
+        </div>
+
+        <div class="toolbar-actions">
+          {% if can_read_full %}
+          <button type="button" id="listen-dispatch-btn" class="btn btn-outline btn-sm" title="Listen via 91.3 FM Web Speech Reader">
+            📻 Listen
+          </button>
+          {% endif %}
+
+          <button type="button" id="spark-reaction-btn" data-article-slug="{{ article.slug }}" class="btn btn-outline btn-sm">
+            🏮 Shine Lantern (<span id="spark-count-val">{{ article.sparks_count }}</span>)
+          </button>
+
+          {% if current_user %}
+          <form method="post" action="/account/bookmarks/{{ article.id }}/toggle" style="display:inline;">
+            <input type="hidden" name="next_url" value="/article/{{ article.slug }}" />
+            <button type="submit" class="btn btn-outline btn-sm">
+              {% if is_bookmarked %}★ Saved{% else %}☆ Save{% endif %}
+            </button>
+          </form>
+          {% endif %}
+
+          <a href="/api/articles/{{ article.slug }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm" title="Inspect JSON via REST API">
+            { } JSON
+          </a>
+        </div>
+      </div>
+    </header>
+
+    {% if can_read_full %}
+    <!-- 91.3 FM Web Speech Audio Bar -->
+    <div id="audio-reader-bar" class="audio-reader-bar">
+      <div>
+        <strong id="audio-status-label">91.3 FM Cedarbrook Audio Reader</strong>
+      </div>
+      <div style="display:flex; gap:0.45rem;">
+        <button type="button" id="audio-rate-btn" class="btn btn-outline btn-sm">1x</button>
+        <button type="button" id="audio-pause-btn" class="btn btn-outline btn-sm">Pause</button>
+        <button type="button" id="audio-stop-btn" class="btn btn-outline btn-sm">Stop</button>
+      </div>
+    </div>
+    <div id="article-speech-text" style="display:none;">{{ article_plain_speech }}</div>
+    {% endif %}
+
+    {% if article.image_url %}
+    <figure class="article-hero-figure">
+      <img src="{{ article.image_url }}" alt="{{ article.image_alt or article.title }}" />
+      {% if article.image_alt %}
+        <figcaption>{{ article.image_alt }}</figcaption>
+      {% endif %}
+    </figure>
+    {% endif %}
+
+    {% if can_read_full %}
+      <div class="article-prose">
+        {{ article_html | safe }}
+      </div>
+
+      <!-- Agent MCP Quick Call Snippet -->
+      <details style="margin-top:2.5rem; background:var(--bg-card); border:1px solid var(--rule-light); border-radius:var(--radius-md); padding:1rem 1.25rem;">
+        <summary style="cursor:pointer; font-weight:700; font-family:var(--font-mono); font-size:0.84rem; color:var(--accent-spruce);">
+          ⚡ Query This Dispatch via MCP over HTTP (<code>tools/call → get_article</code>)
+        </summary>
+        <div style="margin-top:0.85rem;">
+          <div class="code-terminal">
+            <div class="terminal-bar">
+              <span>JSON-RPC 2.0 · POST {{ site_base_url }}/mcp</span>
+              <button type="button" class="almanac-btn" style="color:#fff; border-color:rgba(255,255,255,0.25);" data-copy-target="article-mcp-snippet">Copy cURL</button>
+            </div>
+            <pre id="article-mcp-snippet">curl -X POST {{ site_base_url }}/mcp \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer {{ active_user_token or 'cbl_usr_YOUR_FREE_PASS_KEY' }}" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_article","arguments":{"slug_or_id":"{{ article.slug }}"}}}'</pre>
+          </div>
+        </div>
+      </details>
+    {% else %}
+      <!-- Server-Gated Preview + Free Citizen Press Pass & MCP Gate -->
+      <div class="exclusive-preview-wrap">
+        <div class="article-prose">
+          {{ preview_html | safe }}
+        </div>
+        <div class="exclusive-preview-fade"></div>
+      </div>
+
+      <section class="exclusive-gate-card" aria-label="Subscriber Exclusive Account Gate">
+        <span class="badge badge-premium">✦ Subscriber Exclusive Investigation</span>
+        <h2>Unlock This Dispatch Free — &amp; Connect Your AI Agent via MCP</h2>
+        <p>
+          <strong>The Cedarbrook Lantern</strong> never charges credit cards for local accountability journalism.
+          Create a free Citizen Press Pass in seconds to read the complete report and receive a personal
+          <strong>MCP over HTTP</strong> key so your AI assistant can stay up to date on Cedarbrook news.
+        </p>
+
+        <div class="gate-perks">
+          <span>✓ 100% Free Forever</span>
+          <span>✓ Full Subscriber Exclusives</span>
+          <span>✓ Personal HTTP MCP Key (<code>/mcp</code>)</span>
+        </div>
+
+        <div style="display:flex; justify-content:center; gap:0.85rem; flex-wrap:wrap;">
+          <a href="/register?next=/article/{{ article.slug }}" class="btn btn-primary">
+            Create Free Account &amp; Read Full Story →
+          </a>
+          <a href="/login?next=/article/{{ article.slug }}" class="btn btn-outline">
+            Already Have a Pass? Sign In
+          </a>
+        </div>
+      </section>
+    {% endif %}
+  </article>
+
+  {% if related_articles %}
+  <section style="max-width:1040px; margin:0 auto 3.5rem; padding-top:2rem; border-top:3px double var(--rule-strong);">
+    <h2 style="font-family:var(--font-display); font-size:1.5rem; margin:0 0 1.25rem;">Further Reading from Cedarbrook</h2>
+    <div class="articles-grid">
+      {% for rel in related_articles %}
+      <article class="story-card">
+        {% if rel.image_url %}
+        <a href="/article/{{ rel.slug }}" class="story-card-img">
+          <img src="{{ rel.image_url }}" alt="{{ rel.image_alt or rel.title }}" loading="lazy" />
+        </a>
+        {% endif %}
+        <div class="story-card-body">
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <a href="/category/{{ rel.category.slug }}" class="badge badge-category">{{ rel.category.name }}</a>
+            {% if rel.is_premium %}
+              <span class="badge badge-premium">Exclusive</span>
+            {% endif %}
+          </div>
+          <h3 class="story-card-title"><a href="/article/{{ rel.slug }}">{{ rel.title }}</a></h3>
+          <p class="story-card-excerpt">{{ rel.summary }}</p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

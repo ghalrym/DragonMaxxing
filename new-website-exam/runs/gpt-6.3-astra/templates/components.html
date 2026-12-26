@@ -1,0 +1,38 @@
+{% macro icon(name,size=20) -%}
+<svg width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{% if name=='menu' %}<path d="M2 5h20M2 12h20M2 19h20"/>
+{% elif name=='search' %}<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>
+{% elif name=='bookmark' %}<path d="M5 3.8A1.8 1.8 0 0 1 6.8 2h10.4A1.8 1.8 0 0 1 19 3.8V22l-7-5-7 5Z"/>
+{% elif name=='lock' %}<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>
+{% elif name=='arrow' %}<path d="M3 12h18m-7-7 7 7-7 7"/>
+{% elif name=='close' %}<path d="m5 5 14 14m0-14L5 19"/>
+{% elif name=='user' %}<circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/>
+{% elif name=='copy' %}<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/>
+{% elif name=='share' %}<path d="M12 15V2m-5 5 5-5 5 5M5 11H3v10h18V11h-2"/>
+{% endif %}
+</svg>
+{%- endmacro %}
+{% macro brand() -%}
+<a class="brand" href="/" aria-label="Cedarbrook Post home"><img src="/static/mark.svg" alt="">Cedarbrook Post</a>
+{%- endmacro %}
+{% macro photo(a) -%}
+<img class="photo{% if not a.image_url %} placeholder{% endif %}" src="{{ a.image_url or '/static/mark.svg' }}" alt="{{ a.image_alt }}">
+{%- endmacro %}
+{% macro label(a) %}
+<div class="kicker"><a href="/category/{{ a.category|urlencode }}">{{a.category|section}}</a>
+{% if a.premium %}<span class="premium">{{icon('lock',13)}} Premium</span>{% endif %}</div>
+{% endmacro %}
+{% macro bookmark(a) %}
+{% if user %}
+<form method="post" action="/save/{{a.id}}" class="bookmark"><input type="hidden" name="back" value="{{back}}">
+<button aria-pressed="{{'true' if a.id in saved else 'false'}}" aria-label="{{'Remove from saved' if a.id in saved else 'Save story'}}">{{icon('bookmark')}}</button></form>
+{% else %}<a href="/login?next={{back|urlencode}}" class="bookmark" aria-label="Log in to save story" title="Log in to save story">{{icon('bookmark')}}</a>{% endif %}
+{% endmacro %}
+{% macro card(a, kind='card') %}
+<article class="{{kind}} story">
+<a href="/article/{{a.id}}" tabindex="-1" aria-hidden="true" class="visual">{{photo(a)}}</a>
+<div class="info">{{label(a)}}<h3><a href="/article/{{a.id}}">{{a.title}}</a></h3>
+{% if kind=='row-story' and a.summary %}<p>{{a.summary}}</p>{% endif %}
+<div class="details">{% if kind!='brief' %}{{a.author}}<b></b>{% endif %}{{a.published_at|ago}}{% if kind!='brief' %}{{bookmark(a)}}{% endif %}</div>
+</div></article>
+{% endmacro %}

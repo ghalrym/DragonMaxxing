@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "ui.html" import icon,card %}
+{% block content %}
+<div class="edition"><div class="secthead"><span class="redline"></span><h1>The Front Page</h1></div><span class="edition-no">{{icon('layers',15)}} THE CEDARBROOK EDITION</span></div>
+{% if rows %}{% set a=rows[0] %}
+<div class="lead-layout"><a href="/story/{{a.slug}}" class="hero">
+{% if a.image_url %}<img src="{{a.image_url}}" alt="{{a.image_alt}}">{% endif %}<span class="flag"><i></i> TOP STORY</span>
+<div class="hero-copy"><span class="hero-cat">{{a.category|shortcat}}</span><h2>{{a.title}}</h2><div class="hero-by">By <strong>{{a.author}}</strong><i></i>{{a.body|readtime}} min read</div></div><span class="hero-arrow">↗</span></a>
+<aside class="wire"><div class="wire-head"><span class="pulse">{{icon('pulse',20)}}</span><h2>The Wire</h2><span class="live"><i></i> BRIEFS</span></div>
+{% set briefs = [rows[5],rows[4],rows[3]] if rows|length>=6 else rows[1:4] %}
+{% for x in briefs %}<a class="brief" href="/story/{{x.slug}}"><span class="index">0{{loop.index}}</span><div><span class="kicker">{{x.category|shortcat}}</span><h3>{{x.title}}</h3></div></a>{% endfor %}
+<a class="wire-all" href="/search">Explore all stories {{icon('arrow',15)}}</a></aside></div>
+<section class="latest"><div class="section-title"><div class="secthead"><span class="redline"></span><h2>Latest Stories</h2></div><span class="rule"></span><a href="/search">View all {{icon('arrow',15)}}</a></div>
+<div class="cards">{% for x in rows[1:] %}{{card(x)}}{% endfor %}</div></section>
+{% endif %}{% endblock %}

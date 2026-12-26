@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block content %}
+<div class="container dev-page">
+  <div class="page-head">
+    <span class="eyebrow">BUILDERS &amp; AUTONOMOUS READERS</span>
+    <h1 class="section-title">Query the valley your way.</h1>
+    <p class="dev-lead">The Cedarbrook Signal publishes a clean JSON REST API and a streamable HTTP Model Context Protocol (MCP) relay. Query anonymously for free stories, or attach a free member Bearer token for Subscriber Exclusives.</p>
+  </div>
+
+  <div class="dev-two-col">
+    <section class="panel" id="rest-api">
+      <h2>REST API</h2>
+      <p class="muted-text">All endpoints return JSON. Interactive OpenAPI docs live at <a href="/docs">/docs</a>.</p>
+      <table class="api-table">
+        <thead><tr><th>Method &amp; Path</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">GET /api/health</td><td>Service and database health check</td></tr>
+          <tr><td class="mono">GET /api/categories</td><td>List channels with slugs and article counts</td></tr>
+          <tr><td class="mono">GET /api/articles</td><td>List articles. Params: <code>category</code>, <code>q</code>, <code>premium</code>, <code>limit</code>, <code>offset</code>, <code>since</code>, <code>full=true</code></td></tr>
+          <tr><td class="mono">GET /api/articles/{slug}</td><td>Full article JSON (free for public, Bearer token required for premium)</td></tr>
+          <tr><td class="mono">POST /api/articles/{slug}/boost</td><td>Signal boost a story</td></tr>
+          <tr><td class="mono">GET /api/articles/{slug}/comments</td><td>List reader comments</td></tr>
+          <tr><td class="mono">POST /api/articles/{slug}/comments</td><td>Post a comment (user auth required)</td></tr>
+          <tr><td class="mono">GET /rss.xml</td><td>Standard RSS 2.0 feed</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Try it from curl</h3>
+      <pre class="code-block mono"># Latest public stories
+curl "{{ base_url }}/api/articles?limit=5"
+
+# Filter by category slug
+curl "{{ base_url }}/api/articles?category=civic-transit&amp;full=true"
+
+# Premium detail without auth returns HTTP 403; with a member token:
+curl "{{ base_url }}/api/articles/&lt;slug&gt;" \
+  -H "Authorization: Bearer cbs_u_your_member_token"</pre>
+
+      <h3>Python example</h3>
+      <pre class="code-block mono">import httpx
+
+client = httpx.Client(
+    base_url="{{ base_url }}",
+    headers={"Authorization": "Bearer cbs_u_your_member_token"},
+)
+resp = client.get("/api/articles", params={"category": "investigative-report"})
+for story in resp.json()["results"]:
+    print(story["is_premium"], story["title"])</pre>
+    </section>
+
+    <section class="panel panel--spruce" id="mcp-api">
+      <h2>MCP over HTTP Relay</h2>
+      <p>Standard <strong>Streamable HTTP</strong> transport (JSON-RPC 2.0) at <code>{{ mcp_url }}</code>. Works with Claude Code, Cursor, MCP Inspector, or any MCP Python/TypeScript client.</p>
+      <pre class="code-block mono">{
+  "mcpServers": {
+    "cedarbrook-signal": {
+      "type": "http",
+      "url": "{{ mcp_url }}",
+      "headers": {
+        "Authorization": "Bearer cbs_u_your_member_token"
+      }
+    }
+  }
+}</pre>
+      <p class="muted-light-text">No token? Your agent still gets all public stories, plus teasers for Exclusives. Add a free member token to unlock full premium bodies via <code>get_article</code>.</p>
+
+      <div class="mcp-tester" data-mcp-endpoint="{{ mcp_url }}">
+        <h3>Live MCP terminal</h3>
+        <p class="muted-light-text">Send a real <code>tools/call</code> JSON-RPC request to this server's MCP endpoint.</p>
+        <div class="tester-controls">
+          <select data-mcp-tool aria-label="MCP tool">
+            <option value="get_latest_news">get_latest_news</option>
+            <option value="list_categories">list_categories</option>
+            <option value="search_articles">search_articles</option>
+            <option value="get_article">get_article</option>
+          </select>
+          <input type="text" data-mcp-token placeholder="Optional Bearer token (cbs_u_…)" aria-label="Bearer token">
+          <input type="text" data-mcp-arg placeholder="Optional arg: search query / slug" aria-label="Tool argument">
+          <button type="button" class="btn btn--gold btn--sm" data-mcp-run>Call tool over MCP</button>
+        </div>
+        <pre class="code-block mono tester-output" data-mcp-output># Click "Call tool over MCP" to query /mcp live…</pre>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,243 @@
+{% extends "admin/shell.html" %}
+{% from "_macros.html" import icon %}
+
+{% block admin_content %}
+<div class="admin-container">
+  {% if saved %}
+    <div class="admin-flash">✓ Dispatch saved. Changes are live on the Signal.</div>
+  {% endif %}
+  {% if form_error %}
+    <div class="form-error">{{ form_error }}</div>
+  {% endif %}
+
+  <div class="admin-head">
+    <div>
+      <span class="mono admin-kicker">NEWSROOM CONTROL · OPERATOR: {{ admin.username | upper }}</span>
+      <h1>Press Desk</h1>
+    </div>
+    <a href="/admin#compose" class="btn btn--gold">+ New dispatch</a>
+  </div>
+
+  <div class="stat-cards">
+    <div class="stat-card"><span class="stat-card__num">{{ stats.total }}</span><span class="stat-card__label">Total dispatches</span></div>
+    <div class="stat-card stat-card--gold"><span class="stat-card__num">{{ stats.premium }}</span><span class="stat-card__label">Subscriber Exclusives</span></div>
+    <div class="stat-card"><span class="stat-card__num">{{ stats.users }}</span><span class="stat-card__label">Registered readers</span></div>
+    <div class="stat-card"><span class="stat-card__num">{{ stats.subscribers }}</span><span class="stat-card__label">Letter subscribers</span></div>
+  </div>
+
+  <div class="admin-workbench">
+    <section class="admin-panel" id="compose">
+      <div class="admin-panel__head">
+        <h2>{% if edit_article %}Revise dispatch #{{ edit_article.id }}{% else %}File a dispatch{% endif %}</h2>
+        {% if edit_article %}<a href="/admin#compose" class="btn btn--ghost btn--xs">+ Switch to new dispatch</a>{% endif %}
+      </div>
+
+      <form method="post" action="/admin/articles" enctype="multipart/form-data" class="cms-form">
+        <input type="hidden" name="article_id" value="{{ edit_article.id if edit_article else '' }}">
+
+        <label>Headline
+          <input type="text" name="title" required maxlength="300" value="{{ edit_article.title if edit_article else '' }}" placeholder="A headline worth walking to the bridge for…">
+        </label>
+
+        <label>Deck / subtitle <span class="label-optional">(optional)</span>
+          <input type="text" name="subtitle" value="{{ (edit_article.subtitle or '') if edit_article else '' }}" placeholder="One-line summary shown beneath the headline">
+        </label>
+
+        <div class="form-row-2">
+          <label>Author byline
+            <input type="text" name="author" value="{{ edit_article.author if edit_article else admin.username }}" required>
+          </label>
+          <label>Channel / category
+            <input type="text" name="category" list="category-options" value="{{ edit_article.category if edit_article else 'Community & Events' }}" required>
+            <datalist id="category-options">
+              {% for cat in categories_list %}<option value="{{ cat }}">{% endfor %}
+            </datalist>
+          </label>
+        </div>
+
+        <label>Tags <span class="label-optional">(comma-separated)</span>
+          <input type="text" name="tags" value="{{ edit_article.tags | join(', ') if edit_article and edit_article.tags else 'cedarbrook' }}">
+        </label>
+
+        <div class="switch-grid">
+          <label class="switch-card switch-card--premium">
+            <input type="checkbox" name="is_premium" value="on" {% if edit_article and edit_article.is_premium %}checked{% endif %}>
+            <span class="switch-track"></span>
+            <span class="switch-copy">
+              <strong>Premium article</strong>
+              <small>On = free account required to read full story. Off = public.</small>
+            </span>
+          </label>
+          <label class="switch-card">
+            <input type="checkbox" name="is_published" value="on" {% if not edit_article or edit_article.is_published %}checked{% endif %}>
+            <span class="switch-track"></span>
+            <span class="switch-copy">
+              <strong>Published</strong>
+              <small>Off keeps story as a newsroom draft.</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="media-box">
+          <div class="media-box__head">
+            <strong>Story media</strong>
+            <span class="mono-muted">UPLOAD, URL, OR ARCHIVE PICK</span>
+          </div>
+          <div class="form-row-2">
+            <label>Upload image file
+              <input type="file" name="image_file" accept="image/*">
+            </label>
+            <label>Or image URL / path
+              <input type="text" name="image_url" id="image-url-input" value="{{ edit_article.image_path if edit_article and edit_article.image_path else '' }}" placeholder="https://… or /media/bridge_lanterns.jpg">
+            </label>
+          </div>
+          <label>Image alt text
+            <input type="text" name="image_alt" value="{{ edit_article.image_alt if edit_article and edit_article.image_alt else '' }}" placeholder="Describe the image">
+          </label>
+          {% if seed_images %}
+          <div class="preset-gallery">
+            {% for name in seed_images %}
+              {% if name.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')) %}
+                <button type="button" class="preset-thumb" data-image-pick="/media/{{ name }}" title="{{ name }}">
+                  <img src="/media/{{ name }}" alt="{{ name }}" loading="lazy">
+                </button>
+              {% endif %}
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+
+        <label>Story body (Markdown — tables, blockquotes &amp; lists supported)
+          <div class="md-toolbar" data-md-toolbar>
+            <button type="button" data-md-wrap="## " data-md-before="H2" title="Heading">H2</button>
+            <button type="button" data-md-bold title="Bold"><strong>B</strong></button>
+            <button type="button" data-md-wrap="> " title="Quote">“Quote”</button>
+            <button type="button" data-md-wrap="- " title="List">• List</button>
+          </div>
+          <textarea name="body_markdown" id="md-editor" rows="13" required placeholder="Lead with what happened, where, and why it matters to Cedarbrook…">{{ edit_article.body_markdown if edit_article else '' }}</textarea>
+        </label>
+        <div class="preview-pane">
+          <div class="preview-pane__label mono-muted">LIVE PREVIEW</div>
+          <div class="article-body preview-body" id="md-preview">{% if edit_article %}{{ edit_article.body_markdown | markdown | safe }}{% endif %}</div>
+        </div>
+
+        <div class="cms-submit-row">
+          <button type="submit" class="btn btn--gold btn--lg">{% if edit_article %}Save revisions{% else %}Publish dispatch{% endif %}</button>
+          {% if edit_article %}<a href="/article/{{ edit_article.slug }}" target="_blank" rel="noopener" class="btn btn--ghost">Open public page ↗</a>{% endif %}
+        </div>
+      </form>
+    </section>
+
+    <aside class="admin-panel admin-panel--dark" id="agent-relay">
+      <div class="admin-panel__head">
+        <h2>{{ icon('signal', 'icon-sm') }} Admin MCP Relay</h2>
+        <span class="pill-gold mono">MCP / HTTP</span>
+      </div>
+      <p class="muted-light-text">Give this endpoint and Bearer token to your AI agent so it can file stories, upload media (via base64 or URL), and toggle premium status on your behalf.</p>
+
+      <div class="snippet-label">Admin MCP endpoint</div>
+      <div class="copy-row mono"><code id="admin-mcp-url">{{ admin_mcp_url }}</code><button type="button" class="btn btn--gold btn--xs" data-copy="{{ admin_mcp_url }}">Copy</button></div>
+
+      <div class="snippet-label">Admin Bearer token</div>
+      <div class="token-item__row">
+        <input type="password" class="token-input mono" value="{{ admin_token }}" readonly aria-label="Admin MCP token">
+        <button type="button" class="btn btn--ghost btn--xs btn--on-dark" data-reveal-token>Show</button>
+        <button type="button" class="btn btn--gold btn--xs" data-copy="{{ admin_token }}">Copy</button>
+      </div>
+      <form method="post" action="/admin/token/rotate" onsubmit="return confirm('Rotate the admin MCP token? Existing configs using the old token will need updating.');" style="margin-top:8px">
+        <button type="submit" class="btn btn--danger-ghost btn--xs btn--on-dark">Rotate token</button>
+      </form>
+
+      <div class="snippet-label">Agent MCP client config (Claude Code / Cursor)</div>
+      <pre class="code-block mono" id="admin-mcp-json">{
+  "mcpServers": {
+    "cedarbrook-press": {
+      "type": "http",
+      "url": "{{ admin_mcp_url }}",
+      "headers": {
+        "Authorization": "Bearer {{ admin_token }}"
+      }
+    }
+  }
+}</pre>
+      <button type="button" class="btn btn--outline-light btn--xs" data-copy-target="#admin-mcp-json">Copy config JSON</button>
+
+      <div class="snippet-label">Admin agent tools</div>
+      <ul class="tools-list mono">
+        <li><strong>create_article</strong>(title, body_markdown, is_premium, image_url/image_base64…)</li>
+        <li><strong>toggle_premium</strong>(article_id_or_slug, is_premium?)</li>
+        <li><strong>update_article</strong>(article_id_or_slug, …)</li>
+        <li><strong>delete_article</strong>(article_id_or_slug)</li>
+        <li><strong>list_all_articles</strong>(limit, offset)</li>
+        <li><strong>get_article</strong> · <strong>list_categories</strong> · <strong>get_newsroom_stats</strong></li>
+      </ul>
+
+      <div class="snippet-label">REST write via admin token</div>
+      <pre class="code-block mono">curl -X POST {{ admin_mcp_url | replace('/admin/mcp', '/api/articles') }} \
+  -H "Authorization: Bearer {{ admin_token }}" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Harbor Bell Rings at Dawn","body_markdown":"Full story here…","category":"Civic &amp; Transit","is_premium":true}'</pre>
+
+      <div class="snippet-label">CLI admin provisioning</div>
+      <p class="muted-light-text mono admin-cli-note">create-admin user pass<br><small>(single admin account enforced; resets/syncs credentials)</small></p>
+    </aside>
+  </div>
+
+  <section class="admin-panel">
+    <div class="admin-panel__head">
+      <h2>All dispatches</h2>
+      <span class="mono-muted">ONE-CLICK PREMIUM TOGGLE ON EVERY ROW</span>
+    </div>
+    <div class="table-scroll">
+      <table class="cms-table">
+        <thead>
+          <tr><th>Story</th><th>Channel</th><th>Status</th><th>Premium (account required)</th><th>Views</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for a in articles %}
+          <tr>
+            <td>
+              <div class="cms-story-cell">
+                {% if a.image_path %}<img src="{{ a.image_path }}" alt="" class="cms-thumb">{% endif %}
+                <div>
+                  <strong>{{ a.title }}</strong>
+                  <div class="mono-muted cms-slug">/article/{{ a.slug }} · {{ a.author }}</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="cat-chip">{{ a.category }}</span></td>
+            <td>
+              <form method="post" action="/admin/articles/{{ a.id }}/toggle-publish">
+                <button type="submit" class="status-pill {{ 'status-pill--live' if a.is_published else 'status-pill--draft' }}" title="Click to toggle published/draft">
+                  {{ 'Published' if a.is_published else 'Draft' }}
+                </button>
+              </form>
+            </td>
+            <td>
+              <form method="post" action="/admin/articles/{{ a.id }}/toggle-premium">
+                <button type="submit" class="premium-toggle-btn {{ 'is-on' if a.is_premium else '' }}" title="Click to toggle premium access">
+                  <span class="pt-track"><span class="pt-thumb"></span></span>
+                  <span>{{ 'Premium ON' if a.is_premium else 'Public' }}</span>
+                </button>
+              </form>
+            </td>
+            <td class="mono">{{ a.views }}</td>
+            <td>
+              <div class="row-actions">
+                <a href="/article/{{ a.slug }}" target="_blank" rel="noopener" class="btn btn--ghost btn--xs">View</a>
+                <a href="/admin?edit={{ a.id }}#compose" class="btn btn--ink btn--xs">Edit</a>
+                <form method="post" action="/admin/articles/{{ a.id }}/delete" onsubmit="return confirm('Delete &quot;{{ a.title | replace('&quot;', '') }}&quot; permanently?');">
+                  <button type="submit" class="btn btn--danger-ghost btn--xs">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="mono-muted" style="padding:24px">No dispatches yet. File one above.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% from "ui.html" import icon,card,mark %}
+{% block title %}{{a.title}} | Northline{% endblock %}
+{% block content %}<article class="storypage"><div class="story-intro"><a class="kicker" href="/section/{{slugify(a.category)}}">{{a.category}}</a>{% if a.is_premium %} <span class="member">{{icon('lock',11)}} Member story</span>{% endif %}<h1>{{a.title}}</h1>
+<div class="story-info"><span>By <b>{{a.author}}</b></span> · <time>{{a.published_at.strftime('%b %d, %Y')}}</time> · <span>{{a.body|readtime}} min read</span>{{mark(a)}}</div></div>
+{% if a.image_url %}<figure><img src="{{a.image_url}}" alt="{{a.image_alt}}"><figcaption>{{a.image_alt}}</figcaption></figure>{% endif %}
+{% if allowed %}<div class="prose">{{html|safe}}</div>{% else %}<div class="prose"><p>{{a.summary}}</p><div class="gate">{{icon('lock',24)}}<h2>Read the full story</h2><p>Join Northline for free to read member stories and share the latest reporting with your AI agent.</p><a class="btn" href="/join?next=/story/{{a.slug}}">Create a free account {{icon('arrow',15)}}</a><a class="textlink" href="/login?next=/story/{{a.slug}}">Sign in</a></div></div>{% endif %}</article>
+<div class="section-title"><div class="secthead"><span class="redline"></span><h2>More from Northline</h2></div></div><div class="cards">{{''}}{% for x in related %}{{card(x)}}{% endfor %}</div>{% endblock %}

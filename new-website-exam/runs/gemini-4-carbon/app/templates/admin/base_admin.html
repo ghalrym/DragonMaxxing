@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>{% block title %}Pressroom Control Desk — {{ site_name }}{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23161c18'/%3E%3Crect x='20' y='18' width='24' height='28' rx='5' fill='%23fef3c7' stroke='%23f59e0b' stroke-width='3'/%3E%3Ccircle cx='32' cy='33' r='6' fill='%23d97706'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <script>
+    try {
+      const t = localStorage.getItem("cbl_theme");
+      if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+    } catch (_) {}
+  </script>
+</head>
+<body>
+  <header class="admin-header">
+    <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+      <div style="display:flex; align-items:center; gap:0.85rem;">
+        <a href="/admin" style="font-family:var(--font-display); font-size:1.35rem; font-weight:800; color:#fff;">
+          🏮 Cedarbrook Pressroom Desk
+        </a>
+        <span class="badge badge-premium">Sole Admin Console</span>
+      </div>
+
+      {% if current_user and current_user.is_admin %}
+      <nav style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+        <a href="/admin" class="btn btn-outline btn-sm">Dispatches</a>
+        <a href="/admin/articles/new" class="btn btn-primary btn-sm">+ Publish New Dispatch</a>
+        <a href="/admin#mcp-pressroom" class="btn btn-spruce btn-sm">⚡ Admin MCP Agent Wire</a>
+        <a href="/" target="_blank" class="btn btn-outline btn-sm">View Live Paper ↗</a>
+        <button type="button" id="theme-toggle-btn" class="almanac-btn" style="color:#f3ede0;">☾ Theme</button>
+        <form method="post" action="/admin/logout" style="display:inline;">
+          <button type="submit" class="btn btn-outline btn-sm">Sign Out ({{ current_user.username }})</button>
+        </form>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+
+  <main style="padding-bottom:3.5rem;">
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>

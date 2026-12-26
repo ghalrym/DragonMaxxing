@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-glow">{{ icon('lantern', 'icon-xl') }}</div>
+    <span class="eyebrow">MEMBER ACCESS</span>
+    <h1>Welcome back to the frequency.</h1>
+    <p class="auth-sub">Sign in to read Subscriber Exclusives and sync your AI agent relay.</p>
+    {% if error %}<div class="form-error">{{ error }}</div>{% endif %}
+    <form method="post" action="/login" class="stacked-form">
+      <input type="hidden" name="next" value="{{ next }}">
+      <label>Username
+        <input type="text" name="username" required autocomplete="username" autofocus placeholder="e.g. lanternfan">
+      </label>
+      <label>Password
+        <input type="password" name="password" required autocomplete="current-password" placeholder="••••••••">
+      </label>
+      <button type="submit" class="btn btn--ink btn--lg full-width">Sign in</button>
+    </form>
+    <div class="auth-foot">New to the valley? <a href="/register{% if next %}?next={{ next }}{% endif %}">Create a free account</a></div>
+  </div>
+</div>
+{% endblock %}

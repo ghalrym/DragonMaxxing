@@ -1,0 +1,46 @@
+{% macro icon(name, cls="icon") -%}
+<svg class="{{ cls }}" aria-hidden="true"><use href="#icon-{{ name }}"></use></svg>
+{%- endmacro %}
+
+{% macro premium_badge(article) -%}
+  {% if article.is_premium %}
+    <span class="badge-premium">{{ icon('lock', 'icon-xs') }} Subscriber Exclusive</span>
+  {% endif %}
+{%- endmacro %}
+
+{% macro article_card(article, featured=False) -%}
+  {% set ch_info = namespace(freq='', accent='#d9772b', icon='signal', slug=article.category_slug) %}
+  {% for c in channels %}
+    {% if c.slug == article.category_slug %}
+      {% set ch_info.freq = c.freq %}
+      {% set ch_info.accent = c.accent %}
+      {% set ch_info.icon = c.icon %}
+    {% endif %}
+  {% endfor %}
+  <article class="story-card {{ 'story-card--featured' if featured else '' }}" style="--card-accent: {{ ch_info.accent }}">
+    <a href="/article/{{ article.slug }}" class="story-card__media">
+      {% if article.image_path %}
+        <img src="{{ article.image_path }}" alt="{{ article.image_alt or article.title }}" loading="lazy">
+      {% else %}
+        <div class="story-card__placeholder">{{ icon(ch_info.icon, 'icon-xl') }}</div>
+      {% endif %}
+      {% if article.is_premium %}
+        <span class="badge-premium badge-premium--float">{{ icon('lock', 'icon-xs') }} Exclusive</span>
+      {% endif %}
+    </a>
+    <div class="story-card__body">
+      <div class="story-card__meta">
+        <a href="/category/{{ article.category_slug }}" class="kicker" style="color: {{ ch_info.accent }}">{{ article.category }}</a>
+        {% if ch_info.freq %}<span class="freq-tag">FM {{ ch_info.freq }}</span>{% endif %}
+      </div>
+      <h3 class="story-card__title"><a href="/article/{{ article.slug }}">{{ article.title }}</a></h3>
+      <p class="story-card__excerpt">{{ article.body_markdown | excerpt(28 if article.is_premium else 36) }}</p>
+      <div class="story-card__foot">
+        <span>By {{ article.author.split(' · ')[0] }}</span>
+        <span class="dot-sep">·</span>
+        <span>{{ article.published_at | dtformat('%b %d') }}</span>
+        <span class="read-min">{{ article.body_markdown | reading_time }} min</span>
+      </div>
+    </div>
+  </article>
+{%- endmacro %}

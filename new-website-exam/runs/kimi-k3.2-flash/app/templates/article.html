@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% from "_macros.html" import article_card, icon %}
+
+{% block content %}
+<article class="article-page" style="--ch-accent: {{ channel.accent }}">
+  <div class="container-narrow">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Front Page</a><span>/</span><a href="/category/{{ article.category_slug }}" style="color: {{ channel.accent }}">{{ article.category }}</a>
+    </nav>
+
+    <div class="article-kickers">
+      {% if article.is_premium %}<span class="badge-premium">{{ icon('lock', 'icon-xs') }} Subscriber Exclusive</span>{% endif %}
+      <span class="mono-muted">CHANNEL {{ channel.freq }} FM · {{ article.body_markdown | reading_time }} MIN READ</span>
+    </div>
+
+    <h1 class="article-title">{{ article.title }}</h1>
+    {% if article.subtitle %}<p class="article-dek">{{ article.subtitle }}</p>{% endif %}
+
+    <div class="article-byline-bar">
+      <div class="author-stamp">{{ article.author[0] | upper }}</div>
+      <div>
+        <div class="byline-name">By {{ article.author }}</div>
+        <div class="byline-sub">Cedarbrook Signal Staff · Published {{ article.published_at | dtformat('%B %d, %Y at %H:%M') }} UTC</div>
+      </div>
+      <div class="article-tools">
+        <button class="tool-btn" type="button" data-bookmark="{{ article.slug }}" title="Save to your Field Kit">
+          {{ icon('bookmark', 'icon-sm') }} <span>Save</span>
+        </button>
+        <button class="tool-btn" type="button" data-share="{{ article.slug }}" title="Copy story link">
+          {{ icon('copy', 'icon-sm') }} <span>Share</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  {% if article.image_path %}
+  <div class="container-wide">
+    <figure class="article-hero-figure">
+      <img src="{{ article.image_path }}" alt="{{ article.image_alt or article.title }}">
+      <figcaption>{{ article.image_alt or article.title }} · <span>Photo: Cedarbrook Signal Archive</span></figcaption>
+    </figure>
+  </div>
+  {% endif %}
+
+  <div class="container-narrow">
+    {% if locked %}
+      <div class="article-body locked-preview">
+        {{ teaser_html | safe }}
+        <div class="fade-veil" aria-hidden="true"></div>
+      </div>
+      <section class="paywall-card">
+        <div class="paywall-lantern">{{ icon('lantern', 'icon-xl') }}</div>
+        <span class="eyebrow eyebrow--amber">SUBSCRIBER EXCLUSIVE</span>
+        <h2>The rest of this dispatch is for members.</h2>
+        <p>Membership is <strong>100% free</strong>. Your account unlocks every Exclusive on the site — and lets your AI agents read them over MCP.</p>
+        <ul class="paywall-perks">
+          <li>Full access to every Subscriber Exclusive investigation</li>
+          <li>Personal API token for the REST API &amp; MCP agent relay</li>
+          <li>Save dispatches to your Field Kit &amp; join the conversation</li>
+        </ul>
+        <div class="paywall-actions">
+          <a href="/register?next=/article/{{ article.slug }}" class="btn btn--gold btn--lg">Create free account — unlock now</a>
+          <a href="/login?next=/article/{{ article.slug }}" class="btn btn--ghost">Already a member? Sign in</a>
+        </div>
+        <div class="paywall-agent-hint mono">
+          AI agent? Connect to <strong>/mcp</strong> with a member Bearer token to read premium stories programmatically.
+        </div>
+      </section>
+    {% else %}
+      <div class="article-body dropcap">
+        {{ body_html | safe }}
+      </div>
+      {% if article.is_premium %}
+        <div class="member-note">✓ Unlocked as a Cedarbrook Signal member. Thank you for keeping local reporting on the air.</div>
+      {% endif %}
+      <div class="boost-bar">
+        <div>
+          <strong>Did this dispatch light a bulb?</strong>
+          <span>Send a signal boost to the newsroom.</span>
+        </div>
+        <button type="button" class="btn btn--gold boost-btn" data-boost="{{ article.slug }}" data-slug="{{ article.slug }}">
+          {{ icon('bolt', 'icon-sm') }} Signal Boost · <span class="boost-count">{{ article.boosts }}</span>
+        </button>
+      </div>
+
+      <section class="comments-section" id="dispatches">
+        <h3>Reader dispatches <span class="count-pill">{{ comments|length }}</span></h3>
+        {% if current_user %}
+          <form method="post" action="/article/{{ article.slug }}/comment" class="comment-form">
+            <textarea name="body" rows="3" maxlength="2000" required placeholder="Add to the record as {{ current_user.username }}…"></textarea>
+            <button class="btn btn--ink btn--sm" type="submit">Post comment</button>
+          </form>
+        {% else %}
+          <p class="muted-box"><a href="/login?next=/article/{{ article.slug }}">Sign in</a> or <a href="/register?next=/article/{{ article.slug }}">create a free account</a> to join the conversation.</p>
+        {% endif %}
+        <div class="comment-list">
+          {% for c in comments %}
+            <div class="comment-item">
+              <span class="comment-avatar">{{ c.user.username[0] | upper if c.user else 'R' }}</span>
+              <div>
+                <div class="comment-meta"><strong>{{ c.user.username if c.user else 'Reader' }}</strong> · {{ c.created_at | dtformat('%b %d, %H:%M') }}</div>
+                <p>{{ c.body }}</p>
+              </div>
+            </div>
+          {% else %}
+            <p class="comment-empty">Quiet on the radio so far. Be the first to reply.</p>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  </div>
+
+  {% if related %}
+  <div class="container related-wrap">
+    <div class="shelf-head" style="border-color: {{ channel.accent }}">
+      <h2 class="shelf-subhead">More from {{ channel.label }}</h2>
+      <a href="/category/{{ channel.slug }}" class="shelf-link">Visit channel →</a>
+    </div>
+    <div class="card-grid card-grid--3">
+      {% for r in related %}{{ article_card(r) }}{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</article>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="panel-card" style="margin-bottom:2rem;">
+    <h1 style="margin:0 0 0.75rem;font-family:var(--font-display);font-size:2rem;">Search the Cedarbrook Archive</h1>
+    <form action="/search" method="get" style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+      <input
+        type="search"
+        name="q"
+        class="form-control"
+        style="flex:1;min-width:220px;"
+        placeholder="Search headlines, reporters, places (e.g., Mill Creek, ferry, sourdough)..."
+        value="{{ query }}"
+      />
+      <select name="category" class="form-control" style="width:auto;min-width:200px;">
+        <option value="">All Categories</option>
+        {% for cat in nav_categories %}
+          <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>
+            {{ cat.name }}
+          </option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+  </section>
+
+  <div class="section-heading-row">
+    <h2>
+      {% if query %}
+        Results for "{{ query }}" ({{ articles|length }})
+      {% else %}
+        Complete Archive ({{ articles|length }} Dispatches)
+      {% endif %}
+    </h2>
+  </div>
+
+  {% if articles %}
+    <div class="article-grid">
+      {% for item in articles %}
+        <article class="article-card">
+          {% if item.image_url %}
+            <a href="/articles/{{ item.slug }}">
+              <img src="{{ item.image_url }}" alt="{{ item.title }}" class="article-card-img" />
+            </a>
+          {% endif %}
+          <div class="article-card-body">
+            <div class="article-card-badges">
+              <a href="/category/{{ item.category.slug }}" class="badge badge-cat" style="--cat-color:{{ item.category.accent_color }};">
+                {{ item.category.name }}
+              </a>
+              {% if item.is_premium %}
+                <span class="badge badge-premium">&#128273; Exclusive</span>
+              {% endif %}
+            </div>
+            <h3><a href="/articles/{{ item.slug }}">{{ item.title }}</a></h3>
+            <p>{{ item.summary }}</p>
+            <div class="article-card-footer">
+              <span>By {{ item.author_name }}</span>
+              <span>{{ item.published_at|format_date("%b %d, %Y") }}</span>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="panel-card" style="text-align:center;padding:3rem;">
+      <h2>No dispatches matched "{{ query }}"</h2>
+      <p style="color:var(--ink-muted);">Try searching for a broader keyword or clearing the section filter.</p>
+      <a href="/search" class="btn btn-outline">Reset Search</a>
+    </div>
+  {% endif %}
+{% endblock %}

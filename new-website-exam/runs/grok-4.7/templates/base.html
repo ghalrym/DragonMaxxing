@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site_name }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/lantern.css">
+  <link rel="icon" href="/static/lantern.svg">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to stories</a>
+  <header class="mast">
+    <div class="mast-inner">
+      <a class="brand" href="/">
+        <img src="/static/lantern.svg" alt="" width="42" height="42">
+        <span>
+          <strong>The Cedarbrook Lantern</strong>
+          <em>Valley news, lit after dusk</em>
+        </span>
+      </a>
+      <nav class="desks" aria-label="News desks">
+        {% for category in categories %}
+          <a href="/category/{{ category.slug }}">{{ category.name }}</a>
+        {% endfor %}
+      </nav>
+      <div class="mast-actions">
+        <form class="search" action="/search" method="get">
+          <label class="sr-only" for="q">Search</label>
+          <input id="q" name="q" type="search" placeholder="Search the valley" value="{{ query|default('') }}">
+        </form>
+        {% if user %}
+          <a class="btn ghost" href="/account">{{ user.username }}</a>
+          <form action="/logout" method="post"><button class="btn ghost" type="submit">Sign out</button></form>
+        {% else %}
+          <a class="btn ghost" href="/login">Sign in</a>
+          <a class="btn" href="/register">Free account</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="foot">
+    <div class="foot-inner">
+      <p>The Cedarbrook Lantern · Pine Island ferry slip to North Ridge</p>
+      <p><a href="/docs">REST API</a> · Reader agents use <code>/mcp</code></p>
+    </div>
+  </footer>
+  <script src="/static/js/lantern.js"></script>
+</body>
+</html>

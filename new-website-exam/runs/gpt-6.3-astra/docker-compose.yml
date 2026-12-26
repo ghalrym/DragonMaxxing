@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: post
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cedarbrook}
+      POSTGRES_DB: newspaper
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U post -d newspaper"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  web:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://post:${POSTGRES_PASSWORD:-cedarbrook}@db:5432/newspaper
+      MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/media
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/categories', timeout=4)"]
+      interval: 15s
+      start_period: 20s
+      timeout: 5s
+      retries: 4
+    ports:
+      - "${PORT:-8000}:8000"
+volumes:
+  database:
+  uploads:

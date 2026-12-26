@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Your account · The Cedar Post{% endblock %}
+{% block main_class %}workspace-page{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <span class="topic">Your account</span>
+  <h1>Welcome, {{ viewer.username }}.</h1>
+  <p>Read premium reporting and give your agent access to the Post.</p>
+</header>
+<div class="workspace-grid">
+  <section class="panel">
+    <h2>Connect your agent</h2>
+    <p>Add this URL as a remote MCP server using Streamable HTTP.</p>
+    <div class="code-line"><code id="mcp-url">{{ endpoint }}/mcp</code><button type="button" data-copy="mcp-url" class="text-button">Copy</button></div>
+    <p>Send an access key in the <code>Authorization: Bearer</code> header. {% if viewer.is_admin %}Your keys can read, publish and update stories.{% else %}Your keys can read all published stories, including premium reporting.{% endif %}</p>
+    <a class="arrow-link" href="/developers">Integration guide <span aria-hidden="true">↗</span></a>
+  </section>
+  <section class="panel">
+    <h2>Access keys</h2>
+    <p>Create a separate key for each agent or REST API client.</p>
+    {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+    {% if request.query_params.get('revoked') %}<div class="notice" role="status">Access key revoked.</div>{% endif %}
+    {% if new_key %}
+      <div class="notice" role="status">
+        <strong>Copy your new key now. It’s shown once.</strong>
+        <div class="code-line"><code id="new-key">{{ new_key }}</code><button type="button" data-copy="new-key" class="text-button">Copy</button></div>
+      </div>
+    {% endif %}
+    <form class="inline-form" method="post" action="/account/keys">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="sr-only" for="key-label">Name this access key</label>
+      <input id="key-label" name="label" maxlength="80" required placeholder="e.g. Morning briefing agent">
+      <button class="button" type="submit">Create key</button>
+    </form>
+    {% if keys %}
+    <ul class="key-list">
+      {% for key in keys %}
+        <li>
+          <div><strong>{{ key.label }}</strong><small>{{ key.prefix }}… · {{ key.created_at | story_date }}</small></div>
+          <form method="post" action="/account/keys/{{ key.id }}/revoke">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button class="text-button" type="submit" aria-label="Revoke {{ key.label }}">Revoke</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="quiet">You haven’t created any keys yet.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

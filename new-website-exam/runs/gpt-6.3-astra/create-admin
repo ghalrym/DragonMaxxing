@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+import argparse
+
+from database import SessionLocal, set_admin
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Set the sole administrator or reset their password."
+    )
+    parser.add_argument("user")
+    parser.add_argument("password")
+    args = parser.parse_args()
+    with SessionLocal() as db:
+        try:
+            admin = set_admin(db, args.user, args.password)
+        except ValueError as err:
+            parser.error(str(err))
+        print(f"Administrator {admin.username} is ready.")
+
+
+if __name__ == "__main__":
+    main()

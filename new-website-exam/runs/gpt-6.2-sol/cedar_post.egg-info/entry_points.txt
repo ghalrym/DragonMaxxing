@@ -1,0 +1,2 @@
+[console_scripts]
+create-admin = cedar.cli:create_admin_command

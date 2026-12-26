@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% if article %}Edit Dispatch{% else %}New Dispatch{% endif %} — Newsroom Desk</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="admin-header">
+    <div class="container admin-header-inner">
+      <div>
+        <strong style="font-family:var(--font-serif); font-size:1.3rem;">
+          {% if article %}Edit Dispatch{% else %}Compose New Dispatch{% endif %}
+        </strong>
+      </div>
+      <div style="display:flex; gap:0.6rem;">
+        <a href="/admin" class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.35);">&larr; Back to Newsroom</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding:2rem 1.25rem 3.5rem;">
+    <form
+      action="{% if article %}/admin/articles/{{ article.id }}/edit{% else %}/admin/articles/new{% endif %}"
+      method="post"
+      enctype="multipart/form-data"
+      class="panel"
+    >
+      <div class="editor-split">
+        <div>
+          <div class="form-group">
+            <label for="title">Headline</label>
+            <input id="title" name="title" type="text" class="form-control" required value="{{ article.title if article else '' }}" />
+          </div>
+
+          <div class="form-group">
+            <label for="category">News Desk (Category)</label>
+            <select id="category" name="category" class="form-control">
+              {% for cat in categories %}
+              <option value="{{ cat.name }}" {% if article and article.category_id == cat.id %}selected{% endif %}>
+                {{ cat.name }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="new_category">Or Create New Category (optional)</label>
+            <input id="new_category" name="new_category" type="text" class="form-control" placeholder="Leave blank to use selected desk above" />
+          </div>
+
+          <div class="form-group">
+            <label for="author_name">Reporter / Byline</label>
+            <input id="author_name" name="author_name" type="text" class="form-control" value="{{ article.author_name if article else 'Cedarbrook Staff' }}" />
+          </div>
+
+          <div class="form-group">
+            <label for="summary">Summary / Dek (optional — auto-extracted if left blank)</label>
+            <textarea id="summary" name="summary" rows="3" class="form-control">{{ article.summary if article else '' }}</textarea>
+          </div>
+        </div>
+
+        <div>
+          <div class="form-group">
+            <label for="image_file">Upload Cover Image (JPG, PNG, WebP)</label>
+            <input id="image_file" name="image_file" type="file" accept="image/*" class="form-control" />
+          </div>
+
+          <div class="form-group">
+            <label for="image_url">Or Image URL</label>
+            <input id="image_url" name="image_url" type="text" class="form-control" value="{{ article.image_url or '' if article else '' }}" placeholder="/media/seed/bridge_lanterns.jpg" />
+          </div>
+
+          <div class="form-group">
+            <label for="image_caption">Photo Caption</label>
+            <input id="image_caption" name="image_caption" type="text" class="form-control" value="{{ article.image_caption or '' if article else '' }}" />
+          </div>
+
+          <div class="panel" style="background:var(--bg-subtle); box-shadow:none; margin-top:1rem;">
+            <label style="display:flex; align-items:center; gap:0.55rem; margin-bottom:0.65rem; cursor:pointer;">
+              <input type="checkbox" name="is_premium" {% if article and article.is_premium %}checked{% endif %} />
+              <span><strong>Subscriber Exclusive (Premium)</strong> — Requires free user account to read full story</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:0.55rem; margin-bottom:0.65rem; cursor:pointer;">
+              <input type="checkbox" name="is_published" {% if not article or article.is_published %}checked{% endif %} />
+              <span><strong>Published</strong> — Visible to readers, REST API, and MCP agents</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:0.55rem; cursor:pointer;">
+              <input type="checkbox" name="is_featured" {% if article and article.is_featured %}checked{% endif %} />
+              <span><strong>Feature on Front Page</strong></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top:0.5rem;">
+        <label for="content">Article Body (Markdown supported — headings, quotes, tables, lists)</label>
+        <textarea id="content" name="content" rows="16" class="form-control" required>{{ article.content if article else '' }}</textarea>
+      </div>
+
+      <div style="display:flex; gap:0.75rem; justify-content:flex-end;">
+        <a href="/admin" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">
+          {% if article %}Save Changes{% else %}Publish Dispatch{% endif %}
+        </button>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "macros.html" import compact_story %}
+{% block title %}{{ article.title }} — {{ site_name }}{% endblock %}
+{% block description %}{{ article.dek }}{% endblock %}
+{% block body_class %}article-page{% if locked %} is-locked{% endif %}{% endblock %}
+{% block content %}<div class="reading-progress" data-reading-progress></div>
+<article>
+  <header class="article-header shell-narrow">
+    <div class="story-meta article-kicker"><a href="/section/{{ article.category.slug }}">{{ article.category.name }}</a>{% if article.premium %}<span class="premium-label">✳ Signal Exclusive</span>{% endif %}</div>
+    <h1>{{ article.title }}</h1>
+    <p class="article-dek">{{ article.dek }}</p>
+    <div class="article-byline"><span class="author-initial">{{ article.author[0] }}</span><div>By <strong>{{ article.author }}</strong><span>Staff writer, The Cedarbrook Signal</span></div><div class="article-date"><span>{{ article.published_at|date('%B %-d, %Y') }}</span><span>{{ reading_time }} min read</span></div></div>
+  </header>
+  {% if article.image_path %}<figure class="article-hero shell-wide"><img src="{{ article.image_path }}" alt="{{ article.image_alt }}"><figcaption><span>{{ article.image_alt }}</span><span>THE CEDARBROOK SIGNAL</span></figcaption></figure>{% endif %}
+  <div class="article-layout shell-narrow">
+    <aside class="article-share"><span>Share</span><button type="button" data-copy="{{ site_url }}/article/{{ article.slug }}" aria-label="Copy article link">↗</button><a href="mailto:?subject={{ article.title|urlencode }}&body={{ site_url }}/article/{{ article.slug }}" aria-label="Share by email">@</a></aside>
+    <div class="article-body {{ 'preview-content' if locked else '' }}">{{ content|safe }}</div>
+  </div>
+  {% if locked %}<section class="paywall shell-narrow"><div class="paywall-symbol">✳</div><span class="eyebrow">The story continues</span><h2>Good reporting is worth<br><em>showing up for.</em></h2><p>Create a free Signal account to read this exclusive investigation and every story in our archive. You’ll also get a private MCP connection for your AI agent.</p><div class="button-row centered"><a class="button" href="/register">Join free & keep reading <span>→</span></a><a class="text-arrow" href="/login?next=/article/{{ article.slug }}">Already a member? Sign in</a></div><div class="paywall-notes"><span>✓ Always free</span><span>✓ Full archive access</span><span>✓ Agent-ready news</span></div></section>{% else %}<footer class="article-end shell-narrow"><span class="end-mark">✳</span><p>Reporting from Cedarbrook, for Cedarbrook.</p><button type="button" class="text-arrow" data-copy="{{ site_url }}/article/{{ article.slug }}">Copy story link <span>↗</span></button></footer>{% endif %}
+</article>
+{% if related %}<section class="more-stories shell"><div class="section-heading"><h2>Keep reading</h2><a href="/section/{{ article.category.slug }}">More {{ article.category.name }} <span>→</span></a></div><div class="more-story-grid">{% for item in related[:3] %}{{ compact_story(item) }}{% endfor %}</div></section>{% endif %}
+{% endblock %}

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Newsroom Desk Sign-In — The Cedarbrook Dispatch</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <main class="container" style="padding-top:4rem;">
+    <div class="auth-card">
+      <span class="badge badge-cat">Restricted Editorial Desk</span>
+      <h1>Newsroom Sign-In</h1>
+      <p class="section-sub" style="margin-bottom:1.25rem;">
+        Authorized single-editor access only.
+      </p>
+
+      {% if error %}
+      <div class="alert-error">{{ error }}</div>
+      {% endif %}
+
+      <form action="/admin/login" method="post">
+        <div class="form-group">
+          <label for="username">Editor Username</label>
+          <input id="username" name="username" type="text" class="form-control" required autofocus />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" class="form-control" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Enter Newsroom</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

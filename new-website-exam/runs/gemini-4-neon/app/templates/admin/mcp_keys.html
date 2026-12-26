@@ -1,0 +1,124 @@
+{% extends "admin/base_admin.html" %}
+
+{% block content %}
+  <div class="admin-header">
+    <div>
+      <h1>Admin MCP Publishing Agents</h1>
+      <p style="margin:0.2rem 0 0;color:var(--adm-muted);font-size:0.9rem;">
+        Connect an autonomous AI newsroom agent via MCP over HTTP to publish, edit, and toggle
+        Subscriber Exclusive articles on your behalf.
+      </p>
+    </div>
+  </div>
+
+  {% if newly_created_token %}
+    <div class="alert-amber">
+      <strong style="display:block;margin-bottom:0.4rem;">
+        &#128273; New Admin MCP Agent Key Generated (Copy now — displayed once!)
+      </strong>
+      <div style="display:flex;gap:0.65rem;flex-wrap:wrap;align-items:center;">
+        <input
+          id="new-admin-token"
+          type="text"
+          readonly
+          value="{{ newly_created_token }}"
+          class="form-control"
+          style="flex:1;font-family:var(--font-mono);font-weight:600;"
+        />
+        <button type="button" class="btn btn-amber" data-copy-target="#new-admin-token">Copy Key</button>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="editor-grid">
+    <div>
+      <section class="card">
+        <h2 style="margin-top:0;font-family:var(--font-display);">Generate Admin MCP Key</h2>
+        <form action="/admin/mcp/tokens" method="post" style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:1.2rem;">
+          <input
+            type="text"
+            name="name"
+            class="form-control"
+            style="flex:1;min-width:200px;"
+            placeholder="Agent name (e.g., Night Desk Publisher Bot)"
+            required
+          />
+          <button type="submit" class="btn btn-amber">Generate Admin Key</button>
+        </form>
+
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Label</th>
+              <th>Prefix</th>
+              <th>Last Used</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tok in tokens %}
+              <tr>
+                <td><strong>{{ tok.name }}</strong></td>
+                <td style="font-family:var(--font-mono);color:var(--adm-muted);">{{ tok.token_prefix }}••••</td>
+                <td style="color:var(--adm-muted);">{{ tok.last_used_at|relative_time if tok.last_used_at else "Never" }}</td>
+                <td style="text-align:right;">
+                  <form action="/admin/mcp/tokens/{{ tok.id }}/revoke" method="post" style="margin:0;">
+                    <button type="submit" class="btn btn-danger btn-sm">Revoke</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="4" style="color:var(--adm-muted);text-align:center;">
+                  No active admin MCP keys yet. Generate one above to connect your publishing agent.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+          <h2 style="margin:0;font-family:var(--font-display);">Live Admin MCP Check</h2>
+          <button id="run-admin-mcp-test" type="button" class="btn btn-amber btn-sm">
+            Test Admin MCP Tools
+          </button>
+        </div>
+        <pre id="admin-mcp-output" class="code-block" style="max-height:280px;">Click "Test Admin MCP Tools" to verify your publishing tools on POST /mcp/admin...</pre>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2 style="margin-top:0;font-family:var(--font-display);">Admin MCP Configuration</h2>
+      <p style="color:var(--adm-muted);font-size:0.88rem;">
+        Admin keys work on both <code style="font-family:var(--font-mono);">{{ mcp_endpoint }}</code>
+        and the dedicated admin-only route <code style="font-family:var(--font-mono);">{{ mcp_admin_endpoint }}</code>.
+      </p>
+
+<pre id="admin-mcp-json" class="code-block">{
+  "mcpServers": {
+    "cedarbrook-lantern-admin": {
+      "url": "{{ mcp_admin_endpoint }}",
+      "headers": {
+        "Authorization": "Bearer {{ newly_created_token or 'YOUR_ADMIN_MCP_KEY' }}"
+      }
+    }
+  }
+}</pre>
+      <button type="button" class="btn btn-ghost btn-sm" data-copy-target="#admin-mcp-json">
+        Copy Admin MCP JSON
+      </button>
+
+      <h3 style="margin-top:1.4rem;font-family:var(--font-display);font-size:1.1rem;">Admin Publishing Tools</h3>
+      <ul style="font-size:0.86rem;color:var(--adm-muted);line-height:1.8;padding-left:1.25rem;">
+        <li><code style="font-family:var(--font-mono);color:var(--adm-ink);">create_article</code> — Publish a free or Subscriber Exclusive story</li>
+        <li><code style="font-family:var(--font-mono);color:var(--adm-ink);">update_article</code> — Edit headline, content, category, or metadata</li>
+        <li><code style="font-family:var(--font-mono);color:var(--adm-ink);">toggle_article_premium</code> — Flip Subscriber Exclusive gating</li>
+        <li><code style="font-family:var(--font-mono);color:var(--adm-ink);">delete_article</code> — Remove a published dispatch</li>
+        <li><code style="font-family:var(--font-mono);color:var(--adm-ink);">create_category</code> — Add a new editorial section</li>
+        <li><code style="font-family:var(--font-mono);color:var(--adm-ink);">get_newsroom_stats</code> — Query live newsroom analytics</li>
+      </ul>
+    </section>
+  </div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ category.name }} — The Cedarbrook Dispatch{% endblock %}
+
+{% block content %}
+  <section class="panel" style="border-top: 5px solid {{ category.accent_color }};">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap;">
+      <div>
+        <span class="badge badge-cat">Cedarbrook Desk</span>
+        <h1 style="font-family:var(--font-serif); margin:0.4rem 0 0.4rem; font-size:2.1rem;">{{ category.name }}</h1>
+        <p style="margin:0; color:var(--text-muted); max-width:680px;">{{ category.description }}</p>
+      </div>
+      <div>
+        <span class="badge badge-free">{{ total_articles }} {{ 'Dispatch' if total_articles == 1 else 'Dispatches' }}</span>
+      </div>
+    </div>
+  </section>
+
+  {% if articles %}
+  <div class="articles-grid">
+    {% for article in articles %}
+    <article class="article-card">
+      {% if article.image_url %}
+      <a href="/articles/{{ article.slug }}" class="card-media">
+        <img src="{{ article.image_url }}" alt="{{ article.image_caption or article.title }}" />
+      </a>
+      {% endif %}
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="badge badge-cat">{{ article.published_at.strftime('%b %d, %Y') }}</span>
+          {% if article.is_premium %}
+            <span class="badge badge-premium">&#9733; Subscriber Exclusive</span>
+          {% else %}
+            <span class="badge badge-free">Free</span>
+          {% endif %}
+        </div>
+        <h2 class="card-title">
+          <a href="/articles/{{ article.slug }}">{{ article.title }}</a>
+        </h2>
+        <p class="card-summary">{{ article.summary }}</p>
+        <div class="story-byline">
+          <span>By <strong>{{ article.author_name }}</strong></span>
+          <span>&middot;</span>
+          <span>{{ article.reading_time_minutes }} min read</span>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="panel">
+    <p>No dispatches published in this desk yet. Check back soon!</p>
+  </div>
+  {% endif %}
+{% endblock %}

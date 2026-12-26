@@ -1,0 +1,163 @@
+{% extends "admin/base_admin.html" %}
+
+{% block content %}
+  <div class="admin-header">
+    <div>
+      <h1>{% if article %}Edit Dispatch{% else %}Publish New Dispatch{% endif %}</h1>
+      <p style="margin:0.2rem 0 0;color:var(--adm-muted);font-size:0.9rem;">
+        Write in Markdown, upload photography, and toggle Subscriber Exclusive access.
+      </p>
+    </div>
+    <a href="/admin" class="btn btn-ghost">&larr; Back to All Dispatches</a>
+  </div>
+
+  {% if error %}
+    <div class="alert-error">{{ error }}</div>
+  {% endif %}
+
+  <div class="editor-grid">
+    <form
+      action="{% if article %}/admin/articles/{{ article.id }}/edit{% else %}/admin/articles/new{% endif %}"
+      method="post"
+      enctype="multipart/form-data"
+      class="card"
+    >
+      <div class="form-group">
+        <label for="title-input">Headline *</label>
+        <input
+          id="title-input"
+          name="title"
+          type="text"
+          class="form-control"
+          required
+          value="{{ article.title if article else '' }}"
+          placeholder="e.g., Harbor Light Restored Ahead of Autumn Gale"
+        />
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.9rem;">
+        <div class="form-group">
+          <label for="category_id">News Section *</label>
+          <select id="category_id" name="category_id" class="form-control" required>
+            {% for cat in categories %}
+              <option
+                value="{{ cat.id }}"
+                {% if article and article.category_id == cat.id %}selected{% endif %}
+              >
+                {{ cat.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="author_name">Reporter Byline</label>
+          <input
+            id="author_name"
+            name="author_name"
+            type="text"
+            class="form-control"
+            value="{{ article.author_name if article else 'Cedarbrook Lantern Staff' }}"
+          />
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <label class="switch-label">
+          <input
+            type="checkbox"
+            name="is_premium"
+            value="1"
+            {% if article and article.is_premium %}checked{% endif %}
+          />
+          <span>&#128273; Subscriber Exclusive (Requires Free Account)</span>
+        </label>
+
+        <label class="switch-label">
+          <input
+            type="checkbox"
+            name="is_featured"
+            value="1"
+            {% if article and article.is_featured %}checked{% endif %}
+          />
+          <span>&#9733; Feature on Front Page</span>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label for="summary">Deck / Short Summary (optional — auto-generated if blank)</label>
+        <input
+          id="summary"
+          name="summary"
+          type="text"
+          class="form-control"
+          value="{{ article.summary if article else '' }}"
+          placeholder="Concise 1–2 sentence news summary"
+        />
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.9rem;">
+        <div class="form-group">
+          <label for="image_file">Upload Hero Photo</label>
+          <input id="image_file" name="image_file" type="file" accept="image/*" class="form-control" />
+        </div>
+
+        <div class="form-group">
+          <label for="image_url">Or Image URL</label>
+          <input
+            id="image_url"
+            name="image_url"
+            type="text"
+            class="form-control"
+            value="{{ article.image_url or '' if article else '' }}"
+            placeholder="/uploads/example.jpg"
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="image_caption">Photo Caption</label>
+        <input
+          id="image_caption"
+          name="image_caption"
+          type="text"
+          class="form-control"
+          value="{{ article.image_caption or '' if article else '' }}"
+          placeholder="Describe the scene and photographer credit"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="md-content-input">Article Body (Markdown, tables &amp; quotes supported) *</label>
+        <textarea
+          id="md-content-input"
+          name="content"
+          class="form-control"
+          required
+          placeholder="Write your full story in Markdown..."
+        >{{ article.content if article else '' }}</textarea>
+      </div>
+
+      <div style="display:flex;gap:0.75rem;justify-content:flex-end;">
+        <a href="/admin" class="btn btn-ghost">Cancel</a>
+        <button type="submit" class="btn btn-amber">
+          {% if article %}Save Changes{% else %}Publish Dispatch{% endif %}
+        </button>
+      </div>
+    </form>
+
+    <aside class="card">
+      <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--adm-amber);font-weight:700;margin-bottom:0.75rem;">
+        Live Broadsheet Preview
+      </div>
+      {% if article and article.image_url %}
+        <img
+          src="{{ article.image_url }}"
+          alt=""
+          style="width:100%;max-height:200px;object-fit:cover;border-radius:8px;margin-bottom:1rem;"
+        />
+      {% endif %}
+      <div id="md-live-preview" class="preview-pane"></div>
+    </aside>
+  </div>
+{% endblock %}

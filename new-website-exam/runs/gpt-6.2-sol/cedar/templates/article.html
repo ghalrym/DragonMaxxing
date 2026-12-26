@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "cards.html" import card, member_badge %}
+{% block title %}{{ article.title }} · The Cedar Post{% endblock %}
+{% block description %}{{ article.summary }}{% endblock %}
+{% block main_class %}article-page{% endblock %}
+{% block content %}
+<article>
+  <header class="article-heading">
+    <div class="story-labels">
+      <a class="topic" href="/category/{{ article.category.slug }}">{{ article.category.name }}</a>
+      {% if article.premium %}{{ member_badge() }}{% endif %}
+    </div>
+    <h1>{{ article.title }}</h1>
+    <p class="article-deck">{{ article.summary }}</p>
+    <div class="story-byline">By {{ article.byline }} <span aria-hidden="true">·</span>
+      <time datetime="{{ article.published_at.date() }}">{{ article.published_at | story_date }}</time>
+    </div>
+  </header>
+  {% if article.image_url %}<img class="article-photo" src="{{ article.image_url }}" alt="{{ article.image_alt }}" fetchpriority="high">{% endif %}
+  {% if locked %}
+    <section class="article-gate" aria-labelledby="gate-heading">
+      <div class="gate-mark" aria-hidden="true">✦</div>
+      <span class="topic">Cedar Post Premium</span>
+      <h2 id="gate-heading">Keep reading with a free account.</h2>
+      <p>Get the full story and connect your AI agent to the latest Cedar Post reporting.</p>
+      <div class="button-row">
+        <a class="button" href="{{ signup_url }}">Create a free account <span aria-hidden="true">↗</span></a>
+        <a class="button outline" href="{{ login_url }}">Sign in</a>
+      </div>
+    </section>
+  {% else %}
+    <div class="prose article-body">{{ content | safe }}</div>
+  {% endif %}
+</article>
+{% if related %}
+<section class="feature-section" aria-labelledby="related-heading">
+  <header class="section-heading"><h2 id="related-heading">More from the Post</h2></header>
+  <div class="story-grid">{% for story in related %}{{ card(story, false) }}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "admin/shell.html" %}
+{% block admin_content %}
+<div class="operator-login-wrap">
+  <div class="operator-card">
+    <div class="operator-card__badge mono">RESTRICTED UPLINK · 127.0.0.1 PRESS WIRE</div>
+    <h1>Operator access</h1>
+    <p>Sign in with the newsroom admin account to file dispatches and manage premium flags.</p>
+    {% if error %}<div class="form-error">{{ error }}</div>{% endif %}
+    <form method="post" action="/admin/login" class="stacked-form">
+      <label>Admin username
+        <input type="text" name="username" required autocomplete="username" autofocus placeholder="operator username">
+      </label>
+      <label>Password
+        <input type="password" name="password" required autocomplete="current-password" placeholder="••••••••">
+      </label>
+      <button type="submit" class="btn btn--gold btn--lg full-width">Enter Press Desk</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+import typer
+
+from app.admin_account import upsert_admin
+from app.db import SessionLocal
+
+cli = typer.Typer(add_completion=False, pretty_exceptions_enable=False)
+
+
+@cli.callback(invoke_without_command=True)
+def create_admin(
+    user: str = typer.Argument(..., help="Admin username"),
+    password: str = typer.Argument(..., help="Admin password"),
+) -> None:
+    """Create or replace the single admin account."""
+    db = SessionLocal()
+    try:
+        admin = upsert_admin(db, user, password)
+    except ValueError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=1) from exc
+    finally:
+        db.close()
+    typer.echo(f"Admin ready: {admin.username}")
+
+
+if __name__ == "__main__":
+    cli()

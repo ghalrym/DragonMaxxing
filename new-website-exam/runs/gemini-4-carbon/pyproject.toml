@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cedarbrook-lantern"
+version = "1.0.0"
+description = "The Cedarbrook Lantern — Independent Valley Newsroom & MCP HTTP Wire"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0,<1.0.0",
+    "uvicorn[standard]>=0.30.0,<1.0.0",
+    "pydantic>=2.8.0,<3.0.0",
+    "pydantic-settings>=2.4.0,<3.0.0",
+    "jinja2>=3.1.4,<4.0.0",
+    "python-multipart>=0.0.9,<1.0.0",
+    "sqlalchemy>=2.0.32,<3.0.0",
+    "alembic>=1.13.2,<2.0.0",
+    "psycopg2-binary>=2.9.9,<3.0.0",
+    "bcrypt>=4.2.0,<5.0.0",
+    "cryptography>=43.0.0,<47.0.0",
+    "itsdangerous>=2.2.0,<3.0.0",
+    "markdown>=3.7,<4.0.0",
+    "bleach>=6.1.0,<7.0.0",
+    "httpx>=0.27.0,<1.0.0",
+    "mcp>=1.2.0,<2.0.0",
+]
+
+[project.scripts]
+create-admin = "app.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["app*"]

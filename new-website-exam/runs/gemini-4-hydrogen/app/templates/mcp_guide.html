@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Connect Your AI Agent (MCP over HTTP) — The Cedarbrook Dispatch{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <span class="badge badge-free">Model Context Protocol · Streamable HTTP</span>
+    <h1 style="font-family:var(--font-serif); font-size:2.2rem; margin:0.5rem 0;">
+      Local Journalism, Native to Your AI Agents
+    </h1>
+    <p style="font-size:1.05rem; color:var(--text-muted); max-width:740px;">
+      Every free Press Pass at <strong>The Cedarbrook Dispatch</strong> includes an authenticated
+      <strong>MCP over HTTP</strong> endpoint so your AI assistant can read breaking stories, search
+      our archives, and retrieve full Subscriber Exclusive investigations on demand.
+    </p>
+
+    {% if user %}
+      <a href="/account" class="btn btn-primary">View Your MCP Token &amp; Live Console &rarr;</a>
+    {% else %}
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+        <a href="/register" class="btn btn-primary">Claim Free Account &amp; MCP Token</a>
+        <a href="/login" class="btn btn-outline">Sign In</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <div class="articles-grid" style="margin-bottom:1.5rem;">
+    <div class="panel" style="margin-bottom:0;">
+      <h3 style="font-family:var(--font-serif); margin-top:0;">1. Available Reader MCP Tools</h3>
+      <ul style="padding-left:1.2rem; margin:0;">
+        <li><code>get_latest_news</code> — Fetch newest stories &amp; exclusives</li>
+        <li><code>search_news</code> — Keyword search across all desks</li>
+        <li><code>get_article</code> — Read full Markdown story by slug or ID</li>
+        <li><code>list_categories</code> — Browse desks &amp; article counts</li>
+      </ul>
+    </div>
+    <div class="panel" style="margin-bottom:0;">
+      <h3 style="font-family:var(--font-serif); margin-top:0;">2. REST API Access</h3>
+      <p class="section-sub">
+        Prefer standard REST? Query JSON directly with or without a Bearer token:
+      </p>
+      <ul style="padding-left:1.2rem; margin:0;">
+        <li><code>GET /api/articles</code></li>
+        <li><code>GET /api/articles/{slug}</code></li>
+        <li><code>GET /api/categories</code></li>
+        <li><a href="/docs" style="color:var(--accent-pine); font-weight:600;">Interactive Swagger Docs (/docs) &rarr;</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2 style="font-family:var(--font-serif); margin-top:0;">Quick Start: Connect via Streamable HTTP MCP</h2>
+    <pre class="code-block">curl -X POST "{{ mcp_url }}" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_MCP_TOKEN" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+      "name": "get_latest_news",
+      "arguments": { "limit": 5 }
+    }
+  }'</pre>
+  </section>
+{% endblock %}

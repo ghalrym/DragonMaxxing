@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} — The Cedarbrook Dispatch{% endblock %}
+
+{% block content %}
+  <article class="article-wrap">
+    <header class="article-header">
+      <div class="hero-meta">
+        <a href="/category/{{ article.category.slug }}" class="badge badge-cat">{{ article.category.name }}</a>
+        {% if article.is_premium %}
+          <span class="badge badge-premium">&#9733; Subscriber Exclusive</span>
+        {% else %}
+          <span class="badge badge-free">Open Dispatch</span>
+        {% endif %}
+        {% if not article.is_published %}
+          <span class="badge badge-premium">Draft Preview</span>
+        {% endif %}
+      </div>
+      <h1>{{ article.title }}</h1>
+      <div class="story-byline">
+        <span>By <strong>{{ article.author_name }}</strong></span>
+        <span>&middot;</span>
+        <span>Published {{ article.published_at.strftime('%B %d, %Y') }}</span>
+        <span>&middot;</span>
+        <span>{{ article.reading_time_minutes }} min read</span>
+      </div>
+    </header>
+
+    {% if article.image_url %}
+    <figure class="article-figure">
+      <img src="{{ article.image_url }}" alt="{{ article.image_caption or article.title }}" />
+      {% if article.image_caption %}
+      <figcaption>{{ article.image_caption }}</figcaption>
+      {% endif %}
+    </figure>
+    {% endif %}
+
+    {% if is_locked %}
+      <div class="prose">
+        <p>{{ article.summary }}</p>
+      </div>
+
+      <div class="paywall-box">
+        <span class="badge badge-premium">&#128274; Free Press Pass Required</span>
+        <h2>Continue Reading This Subscriber Exclusive</h2>
+        <p>
+          Accounts at <strong>The Cedarbrook Dispatch</strong> are 100% free. Sign up in seconds to
+          unlock our full investigative archive on the web and connect your personal AI agents via
+          <strong>MCP over HTTP</strong>.
+        </p>
+        <div class="paywall-actions">
+          <a href="/register?next=/articles/{{ article.slug }}" class="btn btn-primary">Create Free Account</a>
+          <a href="/login?next=/articles/{{ article.slug }}" class="btn btn-outline">Sign In</a>
+        </div>
+      </div>
+    {% else %}
+      <div class="prose">
+        {{ rendered_html | safe }}
+      </div>
+
+      <div class="panel" style="margin-top:2.25rem; display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+        <div>
+          <strong>Fetch this dispatch programmatically</strong>
+          <div class="section-sub">REST Endpoint: <code>GET /api/articles/{{ article.slug }}</code></div>
+        </div>
+        {% if user %}
+          <a href="/account" class="btn btn-outline btn-sm">Query via Your MCP Agent &rarr;</a>
+        {% else %}
+          <a href="/register" class="btn btn-primary btn-sm">Get Free MCP Token</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </article>
+
+  {% if related_articles %}
+  <section style="margin-top:3rem;">
+    <div class="section-header">
+      <h2>More From The Dispatch</h2>
+      <a href="/" class="section-sub">All Stories &rarr;</a>
+    </div>
+    <div class="articles-grid">
+      {% for rel in related_articles %}
+      <article class="article-card">
+        {% if rel.image_url %}
+        <a href="/articles/{{ rel.slug }}" class="card-media">
+          <img src="{{ rel.image_url }}" alt="{{ rel.image_caption or rel.title }}" loading="lazy" />
+        </a>
+        {% endif %}
+        <div class="card-body">
+          <div class="card-meta">
+            <a href="/category/{{ rel.category.slug }}" class="badge badge-cat">{{ rel.category.name }}</a>
+            {% if rel.is_premium %}
+              <span class="badge badge-premium">&#9733; Exclusive</span>
+            {% endif %}
+          </div>
+          <h3 class="card-title"><a href="/articles/{{ rel.slug }}">{{ rel.title }}</a></h3>
+          <p class="card-summary">{{ rel.summary }}</p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+{% endblock %}

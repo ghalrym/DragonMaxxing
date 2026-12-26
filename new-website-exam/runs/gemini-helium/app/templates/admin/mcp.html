@@ -1,0 +1,120 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Admin MCP Wire{% endblock %}
+
+{% block content %}
+  <h1 class="mt-0" style="font-family:var(--font-serif);font-size:2rem;">Admin MCP Publishing Desk</h1>
+  <p class="text-muted" style="margin:0 0 22px;">
+    Connect an editorial AI agent via Streamable HTTP at <code>{{ admin_mcp_url }}</code> to create, edit, toggle premium status, and manage stories on your behalf.
+  </p>
+
+  {% if notice %}
+    <div class="alert alert-lantern">{{ notice }}</div>
+  {% endif %}
+
+  {% if new_token %}
+    <div class="panel-card" style="border:2px solid var(--lantern);">
+      <span class="badge badge-premium">Admin Secret — Copy Now</span>
+      <h2 style="margin-top:8px;">New Admin MCP Bearer Token</h2>
+      <p class="text-muted" style="font-size:0.88rem;margin:0;">This token grants full publishing privileges on <code>/mcp/admin</code> and <code>/api/v1/admin/*</code>. It will not be shown again.</p>
+      <div class="token-secret-box">
+        <span id="admin-new-token">{{ new_token }}</span>
+        <button type="button" class="btn btn-lantern btn-sm" data-copy-target="admin-new-token">Copy Token</button>
+      </div>
+      <div class="code-block-wrap" style="margin-top:12px;">
+        <button type="button" class="copy-btn" data-copy-target="admin-mcp-json">Copy JSON</button>
+        <pre id="admin-mcp-json" class="code-block">{
+  "mcpServers": {
+    "cedarbrook-lantern-admin": {
+      "url": "{{ admin_mcp_url }}",
+      "headers": {
+        "Authorization": "Bearer {{ new_token }}"
+      }
+    }
+  }
+}</pre>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="panel-card">
+    <h2 class="mt-0">Admin MCP Tokens</h2>
+    <form action="/admin/mcp/tokens" method="post" class="flex-row" style="margin-bottom:18px;">
+      <input type="text" name="name" placeholder="Agent label (e.g. Newsroom Desk Bot)" class="form-input" style="max-width:340px;" required>
+      <button type="submit" class="btn btn-lantern">+ Mint Admin MCP Token</button>
+    </form>
+
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr><th>Label</th><th>Prefix</th><th>Last Used</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for tok in tokens %}
+            <tr>
+              <td><strong>{{ tok.name }}</strong></td>
+              <td class="text-mono" style="font-size:0.8rem;">{{ tok.token_prefix }}</td>
+              <td style="font-size:0.82rem;color:var(--text-muted);">{{ tok.last_used_at|format_relative }}</td>
+              <td>
+                {% if tok.is_active %}
+                  <span class="badge badge-free">Active</span>
+                {% else %}
+                  <span class="badge" style="background:var(--bg-subtle);color:var(--text-faint);">Revoked</span>
+                {% endif %}
+              </td>
+              <td style="text-align:right;">
+                {% if tok.is_active %}
+                  <form action="/admin/mcp/tokens/{{ tok.id }}/revoke" method="post" style="margin:0;">
+                    <button type="submit" class="btn btn-outline btn-sm">Revoke</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">No admin MCP tokens created yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <h3 class="mt-0">Available Admin MCP Tools</h3>
+    <div class="code-block-wrap">
+      <pre class="code-block">create_article(title, body_markdown, category_slug, summary?, author?, is_premium?, is_published?, is_featured?, cover_image_url?)
+update_article(id_or_slug, ...)
+toggle_article_premium(id_or_slug, is_premium)
+toggle_article_published(id_or_slug, is_published)
+delete_article(id_or_slug)
+list_articles(include_drafts?, category?, limit?)
+get_article(id_or_slug)
+list_categories()
+create_category(name, slug?, description?, accent_color?)
+get_site_stats()
+list_agent_activity(limit?)</pre>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <h3 class="mt-0">Agent &amp; Newsroom Audit Log</h3>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr><th>Channel</th><th>Action</th><th>Target</th><th>Summary</th><th>When</th></tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+            <tr>
+              <td><span class="badge badge-mcp">{{ log.channel }}</span></td>
+              <td class="text-mono" style="font-size:0.78rem;">{{ log.action }}</td>
+              <td class="text-mono" style="font-size:0.78rem;color:var(--lantern);">{{ log.target_id or "—" }}</td>
+              <td style="font-size:0.84rem;">{{ log.summary }}</td>
+              <td style="font-size:0.78rem;color:var(--text-muted);white-space:nowrap;">{{ log.created_at|format_relative }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">No actions logged yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Categories{% endblock %}
+
+{% block content %}
+  <h1 class="mt-0" style="font-family:var(--font-serif);font-size:2rem;">Section Categories</h1>
+  <p class="text-muted" style="margin:0 0 22px;">Each category automatically receives its own public page at <code>/category/{slug}</code> and REST API route.</p>
+
+  {% if notice %}<div class="alert alert-success">{{ notice }}</div>{% endif %}
+  {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+  <div class="panel-card">
+    <h3 class="mt-0">Add Category</h3>
+    <form action="/admin/categories" method="post" style="display:grid;grid-template-columns:1.2fr 1fr 1.8fr 100px auto;gap:12px;align-items:end;">
+      <div>
+        <label class="form-label" for="cat-name">Name</label>
+        <input id="cat-name" name="name" type="text" required class="form-input" placeholder="Arts &amp; Music">
+      </div>
+      <div>
+        <label class="form-label" for="cat-slug">Slug (optional)</label>
+        <input id="cat-slug" name="slug" type="text" class="form-input text-mono" placeholder="arts-music">
+      </div>
+      <div>
+        <label class="form-label" for="cat-desc">Description</label>
+        <input id="cat-desc" name="description" type="text" class="form-input" placeholder="Local concerts, galleries, and theater.">
+      </div>
+      <div>
+        <label class="form-label" for="cat-color">Accent</label>
+        <input id="cat-color" name="accent_color" type="color" value="#1E4D3B" class="form-input" style="height:42px;padding:4px;">
+      </div>
+      <button type="submit" class="btn btn-lantern" style="height:42px;">Add</button>
+    </form>
+  </div>
+
+  <div class="panel-card">
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr><th>Name</th><th>Slug</th><th>Description</th><th>Stories</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for cat in categories %}
+            <tr>
+              <td><span class="badge badge-cat" style="background: {{ cat.accent_color }};">{{ cat.name }}</span></td>
+              <td class="text-mono" style="font-size:0.82rem;">{{ cat.slug }}</td>
+              <td style="font-size:0.86rem;color:var(--text-muted);">{{ cat.description }}</td>
+              <td>{{ counts.get(cat.id, 0) }}</td>
+              <td style="text-align:right;white-space:nowrap;">
+                <a href="/category/{{ cat.slug }}" target="_blank" class="btn btn-ghost btn-sm">View ↗</a>
+                {% if counts.get(cat.id, 0) == 0 %}
+                  <form action="/admin/categories/{{ cat.id }}/delete" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--danger);">Delete</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

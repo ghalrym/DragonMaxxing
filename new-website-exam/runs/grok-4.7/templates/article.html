@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} · {{ site_name }}{% endblock %}
+{% block content %}
+<article class="wrap story">
+  <p class="meta"><a href="/category/{{ article.category.slug }}">{{ article.category.name }}</a> · {{ article.author }} · {{ article.published_at.strftime("%B %-d, %Y") }}{% if article.is_premium %} · <span class="seal">Premium</span>{% endif %}</p>
+  <h1>{{ article.title }}</h1>
+  {% if article.image_path %}
+    <figure>
+      <img src="/media/{{ article.image_path }}" alt="{{ article.image_alt or article.title }}">
+    </figure>
+  {% endif %}
+  {% if detail.locked %}
+    <div class="gate">
+      <p>{{ article.excerpt }}</p>
+      <h2>This lantern is shuttered</h2>
+      <p>Premium stories open with a free reader account. The account also lets your agent fetch the valley desk over MCP.</p>
+      <div class="gate-actions">
+        <a class="btn" href="/register">Create a free account</a>
+        <a class="btn ghost" href="/login">Sign in</a>
+      </div>
+    </div>
+  {% else %}
+    <div class="prose">{{ body_html | safe }}</div>
+  {% endif %}
+</article>
+{% if related %}
+<section class="wrap stories">
+  <h2>More from this desk</h2>
+  <div class="story-grid">
+    {% for item in related %}
+      <article class="story-card">
+        <a href="/article/{{ item.slug }}">
+          <p class="meta">{{ item.author }}{% if item.is_premium %} · <span class="seal">Premium</span>{% endif %}</p>
+          <h3>{{ item.title }}</h3>
+        </a>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

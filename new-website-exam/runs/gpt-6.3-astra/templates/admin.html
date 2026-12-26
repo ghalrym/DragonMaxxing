@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Newsroom{% endblock %}
+{% block content %}
+<section class="listing">
+<div class="bar"><h1>Newsroom</h1><a href="/admin/new" class="btn">New article</a></div>
+<p>{{stories|length}} published · <a href="/account">Connect a publishing agent</a></p>
+{% if request.query_params.get('deleted') %}<p class="success">Article deleted.</p>{% endif %}
+{% for a in stories %}
+<div class="bar admin-row"><div>{{label(a)}}<h3><a href="/article/{{a.id}}">{{a.title}}</a></h3></div><a class="more" href="/admin/edit/{{a.id}}">Edit {{icon('arrow',16)}}</a></div>
+{% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cedarbrook-lantern"
+version = "1.0.0"
+description = "The Cedarbrook Lantern — Full-scale news platform with REST API and dual MCP-over-HTTP servers."
+requires-python = ">=3.11"
+
+[project.scripts]
+create-admin = "app.cli:main_create_admin"
+lantern-cli = "app.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["app*"]

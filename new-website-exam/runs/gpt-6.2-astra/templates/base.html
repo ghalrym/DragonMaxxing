@@ -1,0 +1,8 @@
+{% from "ui.html" import logo,icon %}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}Northline — The Cedarbrook Edition{% endblock %}</title><link rel="icon" href="/static/mark.svg"><link rel="stylesheet" href="/static/news.css"><script defer src="/static/news.js"></script></head><body>
+<div class="topbar"><div class="wrap topinner"><span><i class="red-dot"></i> INDEPENDENT LOCAL NEWS</span><span class="topplace">{{icon('pin',12)}} CEDARBROOK <b>/</b> <time>{{today.strftime('%A, %B %d, %Y')|upper}}</time></span></div></div>
+<header><div class="wrap mast"><a href="/" aria-label="Northline home">{{logo()}}</a><div class="actions"><a href="/search" class="tool" aria-label="Search">{{icon('search',20)}}</a><a href="/saved" class="tool" aria-label="Saved stories">{{icon('bookmark',19)}}</a><span class="divider"></span>{% if user %}<a class="btn" href="/account">My account {{icon('arrow',15)}}</a>{% else %}<a class="signin" href="/login">Sign in</a><a class="btn" href="/join">Join free {{icon('arrow',15)}}</a>{% endif %}</div></div>
+<nav><div class="wrap navlinks"><a class="{{'active' if request.url.path=='/'}}" href="/">Front Page</a>{% for c in categories %}<a class="{{'active' if active==c}}" href="/section/{{slugify(c)}}">{{c|shortcat}}</a>{% endfor %}</div></nav></header>
+<main class="wrap">{% block content %}{% endblock %}</main>
+<footer><div class="wrap foot"><a href="/">{{logo()}}</a><span>Independent reporting from Cedarbrook.</span><a href="/docs">REST API ↗</a><a href="/account">Agent access ↗</a></div></footer>
+</body></html>

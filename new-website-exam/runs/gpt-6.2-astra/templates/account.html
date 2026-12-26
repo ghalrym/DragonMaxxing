@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}My account | Northline{% endblock %}{% block content %}
+<div class="settings page"><span class="kicker">NORTHLINE / MEMBERSHIP</span><h1>My account</h1><p>Signed in as <strong>{{user.username}}</strong>.</p>
+<section class="panel"><h2>Connect your agent</h2><p>Generate a token and add this Streamable HTTP connection to your MCP client. Your agent can search the archive and read member stories{% if user.is_admin %}, publish articles and edit reporting{% endif %}.</p>
+<label>Server URL<code>{{request.base_url}}mcp</code></label><label>HTTP header<code>Authorization: Bearer &lt;your-token&gt;</code></label>
+{% if token %}<div class="notice">Copy your token now. It appears only once.<code>{{token}}</code></div>{% endif %}{% if notice %}<p class="notice">{{notice}}</p>{% endif %}
+<form method="post" class="row"><input type="hidden" name="csrf" value="{{csrf}}"><button class="btn" name="action" value="issue">Generate token</button><button class="outline" name="action" value="revoke">Revoke all tokens</button></form></section>
+<section class="panel"><h2>REST API</h2><p>Query stories and categories directly. Send the same bearer token to read member stories.</p><a class="textlink" href="/docs">Explore API documentation ↗</a></section>
+<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{csrf}}"><button class="outline">Sign out</button></form></div>{% endblock %}

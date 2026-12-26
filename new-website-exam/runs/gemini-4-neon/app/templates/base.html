@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% if page_title %}{{ page_title }} · {% endif %}{{ site_name }}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/lantern-logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Playfair+Display:wght@700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div id="reading-progress" aria-hidden="true"></div>
+
+  <!-- Live Valley Dispatch Bar -->
+  <div class="dispatch-bar">
+    <div class="container dispatch-bar-inner">
+      <div class="dispatch-left">
+        <span class="live-pill">
+          <span class="live-dot"></span>
+          <span id="valley-dispatch-ticker">M/V Cedar Belle Ferry: On Schedule · Cedar River 4.2 ft</span>
+        </span>
+      </div>
+      <div class="dispatch-right">
+        <a href="/mcp-guide">AI Agent Wire (MCP)</a>
+        <span>·</span>
+        <a href="/docs">REST API Docs</a>
+        <button id="theme-toggle-btn" class="theme-toggle" type="button">Night Watch</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Broadsheet Masthead -->
+  <header class="masthead">
+    <div class="container">
+      <div class="masthead-top">
+        <div class="masthead-meta">
+          <strong>{{ today_masthead() }}</strong>
+          <span>Cedarbrook, Washington · Vol. CII · Est. 1924</span>
+        </div>
+
+        <a href="/" class="masthead-brand">
+          <img src="/static/img/lantern-logo.svg" alt="The Cedarbrook Lantern emblem" class="masthead-logo" />
+          <div>
+            <h1 class="masthead-title">{{ site_name }}</h1>
+            <p class="masthead-tagline">{{ site_tagline }}</p>
+          </div>
+        </a>
+
+        <div class="masthead-actions">
+          {% if user %}
+            <a href="/account" class="btn btn-primary btn-sm">
+              {{ user.display_name or user.username }} · Agent Hub
+            </a>
+            <form action="/logout" method="post" style="margin:0;">
+              <button type="submit" class="btn btn-outline btn-sm">Sign Out</button>
+            </form>
+          {% else %}
+            <a href="/login" class="btn btn-outline btn-sm">Sign In</a>
+            <a href="/register" class="btn btn-amber btn-sm">Join Free + MCP Key</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Editorial Section Navigation -->
+      <nav class="section-nav" aria-label="News sections">
+        <div class="category-links">
+          <a href="/" class="cat-link {% if not active_category_slug and request.url.path == '/' %}active{% endif %}">
+            Front Page
+          </a>
+          {% for cat in nav_categories %}
+            <a
+              href="/category/{{ cat.slug }}"
+              class="cat-link {% if active_category_slug == cat.slug %}active{% endif %}"
+            >
+              {{ cat.name }}
+            </a>
+          {% endfor %}
+        </div>
+
+        <form action="/search" method="get" class="nav-search" role="search">
+          <input
+            type="search"
+            name="q"
+            placeholder="Search dispatches..."
+            value="{{ query|default('') }}"
+            aria-label="Search articles"
+          />
+          <button type="submit" aria-label="Submit search">&#128269;</button>
+        </form>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div style="display:flex;align-items:center;gap:0.7rem;margin-bottom:0.75rem;">
+            <img src="/static/img/lantern-logo.svg" alt="Lantern Logo" style="width:36px;height:36px;" />
+            <h4 style="margin:0;font-size:1.25rem;">{{ site_name }}</h4>
+          </div>
+          <p style="margin:0;font-size:0.88rem;line-height:1.65;">
+            Independent reporting from Cedarbrook and the Cedar River Valley. Every free reader
+            account unlocks our full investigative archive and includes a personal MCP over HTTP
+            key so your AI assistants stay briefed in real time.
+          </p>
+        </div>
+
+        <div>
+          <h4>Sections</h4>
+          <ul class="footer-links">
+            {% for cat in nav_categories %}
+              <li><a href="/category/{{ cat.slug }}">{{ cat.name }} ({{ cat.article_count }})</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div>
+          <h4>Reader &amp; Developer Wire</h4>
+          <ul class="footer-links">
+            <li><a href="/register">Create Free Reader Account</a></li>
+            <li><a href="/account">Reader &amp; MCP Agent Hub</a></li>
+            <li><a href="/mcp-guide">Connect Your AI Agent (MCP)</a></li>
+            <li><a href="/docs">REST API Explorer (/docs)</a></li>
+            <li><a href="/api/v1/articles">JSON Articles Feed (/api/v1/articles)</a></li>
+            <li><a href="/search">Search the Archive</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 {{ site_name }} Publishing Cooperative · Water Street, Cedarbrook</span>
+        <span>Built for Humans &amp; Model Context Protocol Agents</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

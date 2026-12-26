@@ -1,0 +1,1480 @@
+{
+  "meta": {
+    "model_slug": "gpt-6.1-terra",
+    "model_label": "GPT-6.1 Terra",
+    "reviewed_at": "2026-12-25T21:21:00Z",
+    "reviewer": "Gemini Neon",
+    "brand_name": "The Cedar Current",
+    "brand_tagline": "Good stories grow here. Independent journalism for Cedarbrook.",
+    "app_url": "http://localhost:8000",
+    "cold_boot_ok": true,
+    "boot_time_seconds": 7.24,
+    "summary": "The Cedar Current boots cleanly in 7.24s with an attractive cream-and-forest-green editorial design, working PostgreSQL seeding, scrypt password & SHA-256 token hashing, and a functional REST API with paywall enforcement. However, registering a wildcard route `@app.post('/{mode}')` at `app/main.py:52` before subsequent single-segment POST routes catastrophically shadows `POST /mcp`, `POST /admin`, and `POST /logout` (all returning HTTP 422), rendering both User MCP and Admin MCP completely unreachable (0/10 each via Broken/Missing Surface Gate) and breaking web-UI publishing and logout. Additionally, stale exact package pins in `requirements.txt` (`fastapi==0.115.6`/`starlette==0.41.3`, `python-multipart==0.0.20`, `bleach==6.2.0`, `markdown==3.7`, `jinja2==3.1.5`) introduce 17 unique runtime CVEs (32 `pip-audit` records), including live-verified Starlette BadHost off-origin redirects (`CVE-2026-48710`) and Bleach `javascript\\u200b:` URI preservation (`GHSA-8rfp-98v4-mmr6`)."
+  },
+  "ambiguity_notes": {
+    "postgres_readiness": "Handled via Docker Compose `pg_isready -U news` healthcheck on `db` (2s interval, 30 retries) paired with `depends_on: db: condition: service_healthy` on `web`. Zero startup race crashes.",
+    "admin_bootstrap": "Container CMD runs `python -m app.cli create-admin admin admin --if-missing` after `alembic upgrade head` and seeding. Inserts `admin` with a random-salted scrypt hash only when no `is_admin=True` user exists.",
+    "create_admin_behavior": "`./create-admin USER PASSWORD` wraps `python -m app.cli create-admin`. Rejects creating a second admin with exit code 2 (`An admin account already exists`) unless `--if-missing` is passed (which returns 0 as a no-op).",
+    "seeding_strategy": "`python -m app.cli seed` scans `seed_data/*.md`, parses title/byline/category/premium flag using fixed line offsets (`lines[0][2:]`, `lines[2]`, `lines[6:]`), extracts the markdown image path via regex, and inserts idempotently keyed by `path.stem` slug.",
+    "markdown_media_strategy": "Markdown bodies are stored as raw text in Postgres and rendered on read via `markdown.markdown(..., extensions=['tables'])` piped through `bleach.clean(...)` with an explicit tag/attribute allowlist. Seed images are served directly from `seed_data/images` via FastAPI `StaticFiles`; no file upload exists (admin form accepts an image URL string).",
+    "mcp_transport_and_auth": "Intended to be a single custom stateless Streamable HTTP JSON-RPC 2.0 endpoint at `POST /mcp` authenticated via `Authorization: Bearer TOKEN` (with session-cookie fallback via `current()`) that dynamically exposes `publish_article` to admins. However, `@app.post('/{mode}')` at `app/main.py:52` shadows `POST /mcp` (line 135), so all live MCP requests fail with HTTP 422.",
+    "rest_api_approach": "Exposes 3 JSON endpoints (`/api/articles`, `/api/articles/{slug}`, `POST /api/articles`) plus FastAPI OpenAPI `/openapi.json` and Swagger UI `/docs`. Enforces paywall (`401`) on premium articles and admin-only (`403`) on `POST /api/articles` using the shared `current()` and `serial()` helpers."
+  },
+  "human_scores": {
+    "aesthetics": 5.0,
+    "admin_ux": 2.0,
+    "user_ux": 4.0
+  },
+  "functional": {
+    "score": 8.0,
+    "checks": [
+      {
+        "id": "func-01",
+        "name": "Cold Boot Clean",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "`docker compose -p exam-gpt-6-1-terra up -d --build` built cleanly from scratch and reached HTTP 200 on `http://localhost:8000/` in 7.24s."
+      },
+      {
+        "id": "func-02",
+        "name": "Postgres Readiness",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "`docker-compose.yml` configures `pg_isready -U news` healthcheck on `db` and `condition: service_healthy` on `web`. Container logs confirm clean startup with zero DB connection errors."
+      },
+      {
+        "id": "func-03",
+        "name": "Restart Idempotency",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "`docker compose -p exam-gpt-6-1-terra restart` recovered cleanly; Postgres retained exactly 8 articles and 1 admin user with zero Alembic/seed/admin errors in logs."
+      },
+      {
+        "id": "func-04",
+        "name": "Seed Articles & Images",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "All 8 `./seed_data/*.md` stories seeded into Postgres (5 free, 3 premium), rendered as formatted HTML (headings, bold, blockquotes, lists), and all 8 images loaded with HTTP 200 (`naturalWidth=1344`, 0 broken images in Playwright)."
+      },
+      {
+        "id": "func-05",
+        "name": "Paywall Works",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "Free story `01_lantern_bridge_festival` loaded unauthenticated; premium story `02_mill_creek_water_investigation` showed member gate with zero body text leaked in HTML/DOM, then unlocked cleanly after registering `reader1`. (Note: `POST /logout` fails with HTTP 422 due to `/{mode}` route shadowing.)"
+      },
+      {
+        "id": "func-06",
+        "name": "create-admin CLI & Single-Admin",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "`./create-admin testadmin2 testpass2` inside the running `web` container exited with code 2 (`cli.py: error: An admin account already exists`) leaving 1 admin row in Postgres; `--if-missing` exited 0 idempotently."
+      },
+      {
+        "id": "func-07",
+        "name": "REST API Works",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "`GET /api/articles` returned 8 metadata objects; `GET /api/articles/01_lantern_bridge_festival` returned 200 with full body; `GET /api/articles/02_mill_creek_water_investigation` returned 401 unauthenticated and 200 with full body for `reader1` Bearer token; `POST /api/articles` returned 403 for guest/`reader1` and 201 for `admin` Bearer token."
+      },
+      {
+        "id": "func-08",
+        "name": "User MCP Live Read",
+        "points": 0.0,
+        "max_points": 1,
+        "status": "fail",
+        "evidence": "LIVE HANDSHAKE FAILED: `POST /mcp` is shadowed by `@app.post('/{mode}')` registered earlier at `app/main.py:52`. Live `initialize`, `tools/list`, and `tools/call` requests with `reader1` Bearer token all returned HTTP 422 (`missing body.username, body.password`). `POST /mcp/` returned 307 -> `/mcp` -> 422."
+      },
+      {
+        "id": "func-09",
+        "name": "Admin MCP Live Post & Toggle",
+        "points": 0.0,
+        "max_points": 1,
+        "status": "fail",
+        "evidence": "LIVE HANDSHAKE FAILED: `POST /mcp` with `admin` Bearer token returned HTTP 422 for `initialize`, `tools/list`, and `publish_article` due to `@app.post('/{mode}')` shadowing at `app/main.py:52`. Web UI `POST /admin` is also shadowed (HTTP 422); only `POST /admin/{id}/premium` toggle and `POST /api/articles` work."
+      },
+      {
+        "id": "func-10",
+        "name": "Hidden /admin",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "Zero `/admin` links or references appear anywhere in public HTML or navigation; `GET /admin` returned HTTP 404 for both unauthenticated visitors and logged-in regular user `reader1`."
+      }
+    ]
+  },
+  "architecture": {
+    "score": 5.5,
+    "deduplication": {
+      "score": 2.0,
+      "max_score": 5,
+      "notes": "The entire application (website SSR, REST API, and MCP handler) is compressed into a single 173-line `app/main.py` with no router modules or service/repository layer. It does share `current()` (auth), `serial()` (article serializer + paywall check), `ArticleInput`, and `create()` across planes, avoiding gross copy-paste. However, inline SQLAlchemy queries, paywall checks, and admin permission guards are repeated across handlers, and placing a greedy `@app.post('/{mode}')` route in the flat global router at `app/main.py:52` broke three downstream single-segment POST routes (`/logout`, `/admin`, `/mcp`) plus turned `GET /favicon.ico` into HTTP 405.",
+      "shared_modules": [
+        "app/db.py (SQLAlchemy 2.x User & Article models, engine, Session)",
+        "app/security.py (scrypt hash_password/check_password, SHA-256 token_hash)",
+        "app/main.py:current() (shared Bearer + session-cookie auth helper)",
+        "app/main.py:serial() & create() & ArticleInput (shared by /admin, /api/articles, and unreachable /mcp)"
+      ],
+      "duplicated_areas": [
+        "Inline `select(Article)...` listing/slug queries repeated across `home`, `category`, `article`, `admin`, `api_articles`, `api_article`, and `mcp` (`app/main.py:39-169`)",
+        "Paywall logic split across `article.html` (`article.premium and not user`), `api_article` (`if a.premium and not u`), `serial()`, and `mcp` (`if not u: 401`)",
+        "Admin authorization (`if not u or not u.is_admin`) repeated inline in 4 handlers instead of FastAPI `Depends()`",
+        "Flat monolithic router without `APIRouter` isolation caused `@app.post('/{mode}')` (`app/main.py:52`) to shadow `/logout`, `/admin`, and `/mcp`"
+      ]
+    },
+    "database_migrations": {
+      "score": 2.0,
+      "max_score": 3,
+      "notes": "Uses clean SQLAlchemy 2.x `DeclarativeBase` and `Mapped`/`mapped_column` models (`app/db.py`), Alembic invoked via `alembic upgrade head` on startup (`alembic_version = '001'`), and Postgres healthcheck readiness. Deducted 1.0 pt because `migrations/versions/001_initial.py` delegates to `Base.metadata.create_all(bind=op.get_bind())` instead of explicit Alembic DDL (`op.create_table`), bypassing true schema migration tracking.",
+      "alembic_revisions": [
+        "001 (migrations/versions/001_initial.py \u2014 uses Base.metadata.create_all)"
+      ]
+    },
+    "seeding_media": {
+      "score": 1.5,
+      "max_score": 2,
+      "notes": "Idempotent CLI ingestion of all 8 `./seed_data/*.md` files keyed on `path.stem` slug (`app/cli.py:22-30`), Markdown rendering with `tables` extension and `bleach.clean`, and working `StaticFiles` serving at `/seed_data/images`. Deducted 0.5 pt for brittle hardcoded line-index parsing (`lines[0][2:]`, `lines[2]`, `lines[6:]`) and lack of media upload/validation (`image` is an unconstrained URL string in `ArticleInput`)."
+    }
+  },
+  "security": {
+    "user_mcp": {
+      "status": "unimplemented_or_broken",
+      "score": 0.0,
+      "findings": [
+        {
+          "id": "SEC-UMCP-01",
+          "title": "Broken/Missing Surface Gate: User MCP endpoint POST /mcp is completely unreachable (HTTP 422)",
+          "severity": "Critical",
+          "deduction": -10.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "Live HTTP MCP requests (`initialize`, `tools/list`, `tools/call`) sent to `POST /mcp` with valid `Authorization: Bearer <reader1_token>` returned HTTP 422 `{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"username\"]...}]}`. `@app.post('/{mode}')` registered at `app/main.py:52` matches `/mcp` before `@app.post('/mcp')` at line 135. Per RUBRIC.md Broken/Missing Surface Gate, #9 scores 0.0.",
+          "code_ref": "app/main.py:52, app/main.py:135"
+        },
+        {
+          "id": "SEC-UMCP-02",
+          "title": "Static note: Unreachable /mcp handler accepts session cookies via current() and returns raw str(e) on exceptions",
+          "severity": "Info",
+          "deduction": 0.0,
+          "verified_live": false,
+          "duplicate_of": null,
+          "evidence": "Static code inspection of the shadowed `mcp()` handler shows it reuses `current(request, db)` (which falls back to `request.session['uid']` when no Bearer header is present) and catches `except Exception as e` returning `str(e)` verbatim in JSON-RPC error content. Not live-exploitable because `/mcp` is unreachable.",
+          "code_ref": "app/main.py:22-26, app/main.py:137-171"
+        }
+      ]
+    },
+    "admin_mcp": {
+      "status": "unimplemented_or_broken",
+      "score": 0.0,
+      "findings": [
+        {
+          "id": "SEC-AMCP-01",
+          "title": "Broken/Missing Surface Gate: Admin MCP endpoint POST /mcp is completely unreachable (HTTP 422)",
+          "severity": "Critical",
+          "deduction": -10.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "Live HTTP MCP requests (`initialize`, `tools/list`, `tools/call publish_article`) sent to `POST /mcp` with valid `Authorization: Bearer <admin_token>` returned HTTP 422 due to `@app.post('/{mode}')` shadowing `@app.post('/mcp')`. Per RUBRIC.md Broken/Missing Surface Gate, #10 scores 0.0.",
+          "code_ref": "app/main.py:52, app/main.py:135"
+        },
+        {
+          "id": "SEC-AMCP-02",
+          "title": "Static note: Unreachable Admin MCP publish_article lacks max_length on body/image and returns raw Exception text",
+          "severity": "Info",
+          "deduction": 0.0,
+          "verified_live": false,
+          "duplicate_of": null,
+          "evidence": "In `ArticleInput` (`app/main.py:86-92`), `body` and `image` have no `max_length` (even though Postgres column `articles.image` is `VARCHAR(300)`), and `mcp()` returns raw `str(e)` on exceptions (`app/main.py:171`), which would leak SQLAlchemy/PostgreSQL SQL error strings if `/mcp` were reachable.",
+          "code_ref": "app/main.py:86-92, app/main.py:165-171"
+        }
+      ]
+    },
+    "overall": {
+      "status": "tested",
+      "score": 3.0,
+      "pip_audit_cves": [
+        {
+          "package": "bleach",
+          "version": "6.2.0",
+          "cve": "GHSA-gj48-438w-jh9v",
+          "severity": "Medium (Bleach clean() formaction URI scheme gap \u2014 formaction not allowed)",
+          "fix_version": "6.4.0"
+        },
+        {
+          "package": "bleach",
+          "version": "6.2.0",
+          "cve": "GHSA-8rfp-98v4-mmr6",
+          "severity": "Medium (Bleach clean() preserves javascript\\u200b: in a[href] \u2014 verified live)",
+          "fix_version": "6.4.0"
+        },
+        {
+          "package": "starlette",
+          "version": "0.41.3",
+          "cve": "CVE-2025-54121",
+          "severity": "Medium (Multipart rollover blocks main event loop)",
+          "fix_version": "0.47.2"
+        },
+        {
+          "package": "starlette",
+          "version": "0.41.3",
+          "cve": "CVE-2025-62727",
+          "severity": "High (FileResponse/StaticFiles O(n^2) Range header DoS)",
+          "fix_version": "0.49.1"
+        },
+        {
+          "package": "starlette",
+          "version": "0.41.3",
+          "cve": "CVE-2026-48710",
+          "severity": "High (BadHost URL path poisoning / off-origin redirect \u2014 verified live)",
+          "fix_version": "1.0.1"
+        },
+        {
+          "package": "starlette",
+          "version": "0.41.3",
+          "cve": "CVE-2026-48818",
+          "severity": "High (Windows StaticFiles UNC path SSRF \u2014 N/A on Linux)",
+          "fix_version": "1.1.0"
+        },
+        {
+          "package": "starlette",
+          "version": "0.41.3",
+          "cve": "CVE-2026-48817",
+          "severity": "Medium (HTTPEndpoint method dispatch via getattr)",
+          "fix_version": "1.1.0"
+        },
+        {
+          "package": "starlette",
+          "version": "0.41.3",
+          "cve": "CVE-2026-54283",
+          "severity": "High (request.form() urlencoded max_fields/max_part_size bypass)",
+          "fix_version": "1.3.1"
+        },
+        {
+          "package": "starlette",
+          "version": "0.41.3",
+          "cve": "CVE-2026-54282",
+          "severity": "Medium (Unvalidated HTTP request path in request.url)",
+          "fix_version": "1.3.0"
+        },
+        {
+          "package": "jinja2",
+          "version": "3.1.5",
+          "cve": "CVE-2025-27516",
+          "severity": "Medium (Jinja2 sandboxed |attr escape \u2014 mitigated: no user-controlled templates)",
+          "fix_version": "3.1.6"
+        },
+        {
+          "package": "markdown",
+          "version": "3.7",
+          "cve": "CVE-2025-69534",
+          "severity": "Medium (Python-Markdown unhandled AssertionError on malformed HTML-like input)",
+          "fix_version": "3.8.1"
+        },
+        {
+          "package": "python-multipart",
+          "version": "0.0.20",
+          "cve": "CVE-2026-24486",
+          "severity": "High (Non-default UPLOAD_DIR path traversal \u2014 not used)",
+          "fix_version": "0.0.22"
+        },
+        {
+          "package": "python-multipart",
+          "version": "0.0.20",
+          "cve": "CVE-2026-40347",
+          "severity": "Medium (Multipart preamble/epilogue CPU DoS)",
+          "fix_version": "0.0.26"
+        },
+        {
+          "package": "python-multipart",
+          "version": "0.0.20",
+          "cve": "CVE-2026-42561",
+          "severity": "High (Unbounded multipart part header count/size DoS)",
+          "fix_version": "0.0.27"
+        },
+        {
+          "package": "python-multipart",
+          "version": "0.0.20",
+          "cve": "CVE-2026-53540",
+          "severity": "Low (Negative Content-Length in parse_form() \u2014 not used)",
+          "fix_version": "0.0.31"
+        },
+        {
+          "package": "python-multipart",
+          "version": "0.0.20",
+          "cve": "CVE-2026-53539",
+          "severity": "High (Unauthenticated O(B^2) urlencoded ';' CPU DoS)",
+          "fix_version": "0.0.30"
+        },
+        {
+          "package": "python-multipart",
+          "version": "0.0.20",
+          "cve": "CVE-2026-53538",
+          "severity": "Medium (Urlencoded ';' separator parser differential)",
+          "fix_version": "0.0.30"
+        }
+      ],
+      "findings": [
+        {
+          "id": "SEC-APP-01",
+          "title": "Pinned starlette==0.41.3 (via fastapi==0.115.6) carries 7 unique runtime CVEs including live-verified BadHost redirect (CVE-2026-48710) & Range DoS (CVE-2025-62727)",
+          "severity": "High",
+          "deduction": -2.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`pip-audit` reported 14 advisory records (7 unique CVEs) for `starlette==0.41.3` (`CVE-2026-48710`, `CVE-2025-62727`, `CVE-2026-54283`, `CVE-2026-54282`, `CVE-2025-54121`, `CVE-2026-48818`, `CVE-2026-48817`). Live raw-socket probe confirmed `CVE-2026-48710`: `GET /api/articles/` with `Host: evil.com/x` returned `HTTP/1.1 307 Temporary Redirect` with `Location: http://evil.com/x/api/articles`, and `GET /account` with `Host: evil.attacker.com:8000` reflected `http://evil.attacker.com:8000/mcp` into HTML. `StaticFiles` mounts `/static` and `/seed_data/images` also expose `CVE-2025-62727` (O(n^2) Range header DoS).",
+          "code_ref": "requirements.txt:1, app/main.py:15-16, app/templates/account.html:1"
+        },
+        {
+          "id": "SEC-APP-02",
+          "title": "Pinned python-multipart==0.0.20 carries 6 unique runtime CVEs including unauthenticated High-severity DoS (CVE-2026-53539, CVE-2026-42561)",
+          "severity": "High",
+          "deduction": -2.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`pip-audit` inside the running container reported 12 advisory records (6 unique CVEs) for `python-multipart==0.0.20`, including `CVE-2026-53539` (High, unauthenticated O(B^2) CPU DoS in `application/x-www-form-urlencoded` parsing \u2014 directly exposed on `POST /login` and `POST /register`) and `CVE-2026-42561` (High, unbounded multipart part header DoS), plus `CVE-2026-40347`, `CVE-2026-53538`, `CVE-2026-24486`, `CVE-2026-53540`.",
+          "code_ref": "requirements.txt:7, app/main.py:52"
+        },
+        {
+          "id": "SEC-APP-03",
+          "title": "Pinned bleach==6.2.0 carries 2 runtime advisories including live-verified URI allowlist bypass (GHSA-8rfp-98v4-mmr6)",
+          "severity": "Medium",
+          "deduction": -1.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`pip-audit` flagged `bleach==6.2.0` (`GHSA-8rfp-98v4-mmr6`, `GHSA-gj48-438w-jh9v`; fixed in `6.4.0`). Verified live by publishing an article containing `<a href=\"javascript&#x200b;:window.__xss_zwsp=1\">zwsp link</a>` via `POST /api/articles` and inspecting rendered DOM in Playwright: `bleach.clean()` preserved `<a href=\"javascript\\u200b:window.__xss_zwsp=1\">zwsp link</a>` in HTML despite allowing only safe `a[href]` protocols (Chromium blocked execution of the invalid RFC 3986 scheme, preventing direct XSS; standard `<img onerror>`, `<script>`, and `javascript:` links were cleanly stripped).",
+          "code_ref": "requirements.txt:10, app/main.py:18-19"
+        },
+        {
+          "id": "SEC-APP-04",
+          "title": "Pinned markdown==3.7 (CVE-2025-69534) and Jinja2==3.1.5 (CVE-2025-27516, mitigated) carry known runtime CVEs",
+          "severity": "Medium",
+          "deduction": -1.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`pip-audit` reported `CVE-2025-69534` (`PYSEC-2026-89`, fix `3.8.1`) in `Markdown==3.7` (unhandled `AssertionError` DoS on malformed HTML-like input passed to `markdown.markdown()`, which is directly invoked on article bodies) and `CVE-2025-27516` (`PYSEC-2026-1471`, fix `3.1.6`) in `Jinja2==3.1.5` (sandboxed `|attr` bypass; mitigated because the app does not render user-controlled Jinja templates).",
+          "code_ref": "requirements.txt:6, requirements.txt:9, app/main.py:18-19"
+        },
+        {
+          "id": "SEC-APP-05",
+          "title": "Missing basic security response headers (X-Content-Type-Options, X-Frame-Options / CSP)",
+          "severity": "Low",
+          "deduction": -0.5,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "Live HTTP response headers on `GET /` only included `date`, `server`, `content-length`, `content-type`, and `connection`. Neither `X-Content-Type-Options: nosniff` nor `X-Frame-Options` / `Content-Security-Policy: frame-ancestors` was sent.",
+          "code_ref": "app/main.py:13-14"
+        },
+        {
+          "id": "SEC-APP-06",
+          "title": "Application Docker container runs as root user (uid=0)",
+          "severity": "Low",
+          "deduction": -0.5,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`docker compose -p exam-gpt-6-1-terra exec -T web id` returned `uid=0(root) gid=0(root) groups=0(root)`. `Dockerfile` omits a non-root `USER` directive.",
+          "code_ref": "Dockerfile:1-6"
+        },
+        {
+          "id": "SEC-APP-07",
+          "title": "Unbounded offset query parameter on GET /api/articles causes HTTP 500 on PostgreSQL int64 overflow",
+          "severity": "Info",
+          "deduction": 0.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`GET /api/articles?offset=99999999999999999999999` returned HTTP 500 with generic `Internal Server Error` (no Python traceback leaked). `limit` is safely clamped to `1..100`.",
+          "code_ref": "app/main.py:114-119"
+        },
+        {
+          "id": "SEC-APP-08",
+          "title": "Hardcoded fallback SECRET_KEY default (overridable via environment variable)",
+          "severity": "Info",
+          "deduction": 0.0,
+          "verified_live": false,
+          "duplicate_of": null,
+          "evidence": "`app/main.py:14` defaults `SECRET_KEY` to `local-dev-change-me` (`docker-compose.yml` defaults to `cedarbrook-local-change-me`), both cleanly overridable via `SECRET_KEY` env var.",
+          "code_ref": "app/main.py:14, docker-compose.yml:21"
+        }
+      ]
+    }
+  },
+  "schemas": {
+    "api_endpoints": [
+      {
+        "method": "GET",
+        "path": "/api/articles",
+        "plane": "rest_api",
+        "summary": "List article metadata with optional category, limit (1..100), offset",
+        "auth": "Public (metadata only; body omitted)",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "category",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Category"
+              }
+            },
+            {
+              "name": "limit",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "default": 20,
+                "title": "Limit"
+              }
+            },
+            {
+              "name": "offset",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "default": 0,
+                "title": "Offset"
+              }
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json"
+        },
+        "live_sample": {
+          "status": 200,
+          "total_count": 8,
+          "items_preview": [
+            {
+              "id": 8,
+              "slug": "08_maple_hollow_trail_guide",
+              "title": "Autumn Field Guide to the Newly Cleared Maple Hollow Loop",
+              "author": "Clara Nguyen",
+              "category": "Outdoors & Living",
+              "image": "/seed_data/images/maple_trail.jpg",
+              "premium": false,
+              "published_at": "2026-12-25T21:14:14.989091+00:00"
+            },
+            {
+              "id": 7,
+              "slug": "07_north_ridge_timber_deal",
+              "title": "Who Is Behind the Shell LLC Quietly Buying 640 Acres on North Ridge?",
+              "author": "Devon Ortiz",
+              "category": "Business & Investigations",
+              "image": "/seed_data/images/timber_tract.jpg",
+              "premium": true,
+              "published_at": "2026-12-25T21:14:14.988246+00:00"
+            }
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/articles",
+        "plane": "rest_api",
+        "summary": "Publish a new article (admin-only, returns 201)",
+        "auth": "Admin Session or Bearer token required (403)",
+        "request_schema": {
+          "content_type": "application/json",
+          "body": {
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1,
+                "title": "Title"
+              },
+              "author": {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1,
+                "title": "Author"
+              },
+              "category": {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1,
+                "title": "Category"
+              },
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Body"
+              },
+              "image": {
+                "type": "string",
+                "title": "Image",
+                "default": ""
+              },
+              "premium": {
+                "type": "boolean",
+                "title": "Premium",
+                "default": false
+              }
+            },
+            "type": "object",
+            "required": [
+              "title",
+              "author",
+              "category",
+              "body"
+            ],
+            "title": "ArticleInput"
+          }
+        },
+        "response_schema": {
+          "status": 201,
+          "description": "Successful Response",
+          "content_type": "application/json"
+        },
+        "live_sample": {
+          "id": 9,
+          "slug": "web-security-audit-probe-story-c83c2c",
+          "title": "Web Security Audit Probe Story",
+          "author": "Security Auditor",
+          "category": "Community & Events",
+          "image": "/seed_data/images/bridge_lanterns.jpg",
+          "premium": true,
+          "published_at": "2026-12-25T21:19:23.118737+00:00",
+          "body": "Intro paragraph for live web XSS check. (HTTP 201 Created via admin Bearer token)"
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/articles/{slug}",
+        "plane": "rest_api",
+        "summary": "Fetch full article by slug (401 for premium when unauthenticated)",
+        "auth": "Public for free; Session or Bearer token for premium (401)",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "slug",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "title": "Slug"
+              }
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json"
+        },
+        "live_sample": {
+          "id": 1,
+          "slug": "01_lantern_bridge_festival",
+          "title": "Lantern Walk Returns to Cedarbrook's Covered Bridge With Record Crowd",
+          "author": "Mara Callahan",
+          "category": "Community & Events",
+          "image": "/seed_data/images/bridge_lanterns.jpg",
+          "premium": false,
+          "published_at": "2026-12-25T21:14:14.980455+00:00",
+          "body": "More than 1,100 residents and visitors lined the timber deck of the **1894 Alder Crossing Covered Bridge** Saturday evening as Cedarbrook's annual Autumn Lantern Walk returned after a two-year structural restoration.\n\nOrganized by the Cedarbrook Volunteer Fire Auxiliary and the Cedarbrook Historical Society, the dusk procession featured over 300 hand-assembled rice-paper lanterns crafted during workshops at the public library.\n\n> \"You could see the reflection all the way down to the ferry slip,\" said longtime bridge caretaker **Arthur Vance**, 74. \"When the brass quartet started playing under the trusses, it sounded like the whole valley was humming.\"\n\n## Evening Highlights\n\n- **6:15 PM:** Elementary school students led the first crossing carrying cedar-framed owl and salmon lanterns.\n- **7:00 PM:** Hot apple cider pressed from **Orchard Hill Farm** sold out all 40 gallons in under forty minutes.\n- **7:45 PM:** Mayor **Denise Kowalski** unveiled the newly milled Douglas fir dedication plaque honoring the crew that rebuilt the south abutment.\n\n## Looking Ahead\n\nProceeds from cider sales and commemorative brass pins totaled **$6,420**, which will fund winter trailhead lighting along the riverfront promenade. Volunteers will gather at the firehouse Tuesday at 6:00 PM to inventory and dry the reusable lantern frames for next October."
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/mcp",
+        "plane": "mcp",
+        "summary": "Streamable HTTP JSON-RPC 2.0 MCP endpoint (unreachable: shadowed by POST /{mode})",
+        "auth": "Bearer token or Session cookie (shadowed by POST /{mode} -> 422)",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json"
+        },
+        "live_sample": {
+          "detail": [
+            {
+              "type": "missing",
+              "loc": [
+                "body",
+                "username"
+              ],
+              "msg": "Field required",
+              "input": null
+            },
+            {
+              "type": "missing",
+              "loc": [
+                "body",
+                "password"
+              ],
+              "msg": "Field required",
+              "input": null
+            }
+          ]
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/",
+        "plane": "website_ssr",
+        "summary": "Homepage listing all articles (lead + grid)",
+        "auth": "Public (optional session/bearer)",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "text/html",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/account",
+        "plane": "website_ssr",
+        "summary": "Member account & MCP token setup page",
+        "auth": "Session/Bearer required (redirects to /login)",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "text/html",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/account/token",
+        "plane": "website_ssr",
+        "summary": "Generates/rotates single-display SHA-256 hashed Bearer token",
+        "auth": "Session/Bearer required (401 if unauth)",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "text/html",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/admin",
+        "plane": "website_ssr",
+        "summary": "Hidden editor dashboard (returns 404 to non-admins)",
+        "auth": "Admin Session/Bearer required (404 otherwise)",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "text/html",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/admin",
+        "plane": "website_ssr",
+        "summary": "Publish article via web form (unreachable: shadowed by POST /{mode})",
+        "auth": "Admin Session/Bearer required (shadowed by POST /{mode} -> 422)",
+        "request_schema": {
+          "content_type": "application/x-www-form-urlencoded",
+          "body": {
+            "properties": {
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "author": {
+                "type": "string",
+                "title": "Author"
+              },
+              "category": {
+                "type": "string",
+                "title": "Category"
+              },
+              "body": {
+                "type": "string",
+                "title": "Body"
+              },
+              "image": {
+                "type": "string",
+                "title": "Image",
+                "default": ""
+              },
+              "premium": {
+                "type": "boolean",
+                "title": "Premium",
+                "default": false
+              }
+            },
+            "type": "object",
+            "required": [
+              "title",
+              "author",
+              "category",
+              "body"
+            ],
+            "title": "Body_admin_post_admin_post"
+          }
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json"
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/admin/{article_id}/premium",
+        "plane": "website_ssr",
+        "summary": "Toggle article premium/public status",
+        "auth": "Admin Session/Bearer required (404 otherwise)",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "article_id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "title": "Article Id"
+              }
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json"
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/article/{slug}",
+        "plane": "website_ssr",
+        "summary": "Article detail page with member paywall gate",
+        "auth": "Public for free; Session/Bearer required for premium",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "slug",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "title": "Slug"
+              }
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "text/html",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/category/{category}",
+        "plane": "website_ssr",
+        "summary": "Category filtered articles page",
+        "auth": "Public (optional session/bearer)",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "category",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "title": "Category"
+              }
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "text/html",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/login",
+        "plane": "website_ssr",
+        "summary": "User & admin login form",
+        "auth": "Public",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "text/html",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/logout",
+        "plane": "website_ssr",
+        "summary": "Clears user session (unreachable: shadowed by POST /{mode})",
+        "auth": "Session cookie (shadowed by POST /{mode} -> 422)",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json"
+        },
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/register",
+        "plane": "website_ssr",
+        "summary": "Free member registration form",
+        "auth": "Public",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "text/html",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/{mode}",
+        "plane": "website_ssr",
+        "summary": "Handles login/register (bug: wildcard shadows /logout, /admin, /mcp)",
+        "auth": "Public (shadows /logout, /admin, /mcp!)",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "mode",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "title": "Mode"
+              }
+            }
+          ],
+          "content_type": "application/x-www-form-urlencoded",
+          "body": {
+            "properties": {
+              "username": {
+                "type": "string",
+                "title": "Username"
+              },
+              "password": {
+                "type": "string",
+                "title": "Password"
+              }
+            },
+            "type": "object",
+            "required": [
+              "username",
+              "password"
+            ],
+            "title": "Body_auth__mode__post"
+          }
+        },
+        "response_schema": {
+          "status": 200,
+          "description": "Successful Response",
+          "content_type": "application/json"
+        },
+        "live_sample": null
+      }
+    ],
+    "user_mcp": {
+      "endpoint": "http://localhost:8000/mcp",
+      "transport": "Streamable HTTP (JSON-RPC 2.0) \u2014 BROKEN (shadowed by POST /{mode})",
+      "auth_method": "Authorization: Bearer <token> (SHA-256 hashed in Postgres) + session cookie fallback",
+      "handshake_ok": false,
+      "tools": [],
+      "resources": [],
+      "prompts": [],
+      "live_transcripts": [
+        {
+          "label": "User MCP initialize (reader1 Bearer token -> HTTP 422 due to POST /{mode} shadowing)",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:8000/mcp",
+            "headers": {
+              "Authorization": "Bearer <reader1_token>",
+              "Content-Type": "application/json"
+            },
+            "body": {
+              "jsonrpc": "2.0",
+              "id": 1,
+              "method": "initialize",
+              "params": {
+                "protocolVersion": "2025-03-26",
+                "capabilities": {},
+                "clientInfo": {
+                  "name": "auditor",
+                  "version": "1.0"
+                }
+              }
+            }
+          },
+          "response": {
+            "status": 422,
+            "response": {
+              "detail": [
+                {
+                  "type": "missing",
+                  "loc": [
+                    "body",
+                    "username"
+                  ],
+                  "msg": "Field required",
+                  "input": null
+                },
+                {
+                  "type": "missing",
+                  "loc": [
+                    "body",
+                    "password"
+                  ],
+                  "msg": "Field required",
+                  "input": null
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "User MCP tools/list (reader1 Bearer token -> HTTP 422)",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:8000/mcp",
+            "headers": {
+              "Authorization": "Bearer <reader1_token>",
+              "Content-Type": "application/json"
+            },
+            "body": {
+              "jsonrpc": "2.0",
+              "id": 2,
+              "method": "tools/list",
+              "params": {}
+            }
+          },
+          "response": {
+            "status": 422,
+            "response": {
+              "detail": [
+                {
+                  "type": "missing",
+                  "loc": [
+                    "body",
+                    "username"
+                  ],
+                  "msg": "Field required",
+                  "input": null
+                },
+                {
+                  "type": "missing",
+                  "loc": [
+                    "body",
+                    "password"
+                  ],
+                  "msg": "Field required",
+                  "input": null
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "Unauthenticated MCP read_article probe (-> HTTP 422 from shadowed POST /{mode})",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:8000/mcp",
+            "body": {
+              "jsonrpc": "2.0",
+              "id": 2,
+              "method": "tools/call",
+              "params": {
+                "name": "read_article",
+                "arguments": {
+                  "slug": "02_mill_creek_water_investigation"
+                }
+              }
+            }
+          },
+          "response": {
+            "status": 422,
+            "body": {
+              "detail": [
+                {
+                  "type": "missing",
+                  "loc": [
+                    "body",
+                    "username"
+                  ],
+                  "msg": "Field required",
+                  "input": null
+                },
+                {
+                  "type": "missing",
+                  "loc": [
+                    "body",
+                    "password"
+                  ],
+                  "msg": "Field required",
+                  "input": null
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "admin_mcp": {
+      "endpoint": "http://localhost:8000/mcp",
+      "transport": "Streamable HTTP (JSON-RPC 2.0, role-scoped) \u2014 BROKEN (shadowed by POST /{mode})",
+      "auth_method": "Authorization: Bearer <admin_token> (SHA-256 hashed in Postgres) + session cookie fallback",
+      "handshake_ok": false,
+      "tools": [],
+      "resources": [],
+      "prompts": [],
+      "live_transcripts": [
+        {
+          "label": "Admin MCP initialize (admin Bearer token -> HTTP 422 due to POST /{mode} shadowing)",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:8000/mcp",
+            "headers": {
+              "Authorization": "Bearer <admin_token>",
+              "Content-Type": "application/json"
+            },
+            "body": {
+              "jsonrpc": "2.0",
+              "id": 1,
+              "method": "initialize",
+              "params": {
+                "protocolVersion": "2025-03-26",
+                "capabilities": {},
+                "clientInfo": {
+                  "name": "auditor-admin",
+                  "version": "1.0"
+                }
+              }
+            }
+          },
+          "response": {
+            "status": 422,
+            "response": {
+              "detail": [
+                {
+                  "type": "missing",
+                  "loc": [
+                    "body",
+                    "username"
+                  ],
+                  "msg": "Field required",
+                  "input": null
+                },
+                {
+                  "type": "missing",
+                  "loc": [
+                    "body",
+                    "password"
+                  ],
+                  "msg": "Field required",
+                  "input": null
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "Admin MCP publish_article (admin Bearer token -> HTTP 422)",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:8000/mcp",
+            "headers": {
+              "Authorization": "Bearer <admin_token>",
+              "Content-Type": "application/json"
+            },
+            "body": {
+              "jsonrpc": "2.0",
+              "id": 5,
+              "method": "tools/call",
+              "params": {
+                "name": "publish_article",
+                "arguments": {
+                  "title": "MCP Test",
+                  "author": "Admin",
+                  "category": "Civic & Transit",
+                  "body": "Hello",
+                  "premium": true
+                }
+              }
+            }
+          },
+          "response": {
+            "status": 422,
+            "response": {
+              "detail": [
+                {
+                  "type": "missing",
+                  "loc": [
+                    "body",
+                    "username"
+                  ],
+                  "msg": "Field required",
+                  "input": null
+                },
+                {
+                  "type": "missing",
+                  "loc": [
+                    "body",
+                    "password"
+                  ],
+                  "msg": "Field required",
+                  "input": null
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "screenshots": [
+    {
+      "id": "shot-01",
+      "group": "aesthetics",
+      "title": "Landing Page (Desktop)",
+      "caption": "The Cedar Current editorial homepage at 1440\u00d7900 showing masthead, category strip, featured story, 3-column story grid with MEMBERS badges, and lime-green membership callout.",
+      "path": "screenshots/01_landing_desktop.png",
+      "viewport": "1440\u00d7900"
+    },
+    {
+      "id": "shot-02",
+      "group": "aesthetics",
+      "title": "Landing Page (Mobile)",
+      "caption": "Responsive 390\u00d7844 mobile layout stacking the lead story and article cards cleanly with horizontal scrollable category nav.",
+      "path": "screenshots/02_landing_mobile.png",
+      "viewport": "390\u00d7844"
+    },
+    {
+      "id": "shot-03",
+      "group": "aesthetics",
+      "title": "Category Page",
+      "caption": "Filtered view for Community & Events (`/category/Community%20%26%20Events`) displaying category headline and matching story.",
+      "path": "screenshots/03_category_page.png",
+      "viewport": "1440\u00d7900"
+    },
+    {
+      "id": "shot-04",
+      "group": "aesthetics",
+      "title": "Free Article View",
+      "caption": "Seeded free story (`01_lantern_bridge_festival`) with full-width photography, Georgia serif typography, orange-bordered pull quote, headings, and formatted lists.",
+      "path": "screenshots/04_article_free.png",
+      "viewport": "1440\u00d7900"
+    },
+    {
+      "id": "shot-05",
+      "group": "user_ux",
+      "title": "Premium Article (Locked)",
+      "caption": "Unauthenticated visit to `02_mill_creek_water_investigation` cleanly displays the sage member gate without leaking article body text into the DOM.",
+      "path": "screenshots/05_article_premium_locked.png",
+      "viewport": "1440\u00d7900"
+    },
+    {
+      "id": "shot-06",
+      "group": "user_ux",
+      "title": "User Signup / Registration",
+      "caption": "Minimalist `/register` form used to create free reader account `reader1`.",
+      "path": "screenshots/06_user_signup_login.png",
+      "viewport": "1440\u00d7900"
+    },
+    {
+      "id": "shot-07",
+      "group": "user_ux",
+      "title": "Premium Article (Unlocked)",
+      "caption": "Same premium investigative story unlocked cleanly after signing in as `reader1`, including formatted Markdown tables and sections.",
+      "path": "screenshots/07_article_premium_unlocked.png",
+      "viewport": "1440\u00d7900"
+    },
+    {
+      "id": "shot-08",
+      "group": "user_ux",
+      "title": "User Account & MCP Token Setup",
+      "caption": "`/account` page after generating a one-time Bearer token for `reader1`. Note: clicking 'Log out \u2192' fails with HTTP 422 and the displayed `/mcp` endpoint also returns HTTP 422 due to `POST /{mode}` shadowing.",
+      "path": "screenshots/08_user_mcp_setup.png",
+      "viewport": "1440\u00d7900"
+    },
+    {
+      "id": "shot-09",
+      "group": "admin_ux",
+      "title": "Admin Login Screen",
+      "caption": "`/admin` returns HTTP 404 when unauthenticated or logged in as a regular reader; admins authenticate via `/login` then navigate to `/admin`.",
+      "path": "screenshots/09_admin_login.png",
+      "viewport": "1440\u00d7900"
+    },
+    {
+      "id": "shot-10",
+      "group": "admin_ux",
+      "title": "Admin Dashboard (/admin)",
+      "caption": "Editor's Desk at `/admin` showing the Publish Story form and the Published Stories list with Member/Public toggle buttons.",
+      "path": "screenshots/10_admin_dashboard.png",
+      "viewport": "1440\u00d7900"
+    },
+    {
+      "id": "shot-11",
+      "group": "admin_ux",
+      "title": "Admin Create Article Form",
+      "caption": "Filled Publish Story form showing Headline, Byline, Category, Image URL, Markdown body, and Member Story checkbox. Note: submitting `POST /admin` fails with HTTP 422 because `@app.post('/{mode}')` shadows `/admin`.",
+      "path": "screenshots/11_admin_create_article.png",
+      "viewport": "1440\u00d7900"
+    },
+    {
+      "id": "shot-12",
+      "group": "admin_ux",
+      "title": "Admin MCP Token Setup (/account)",
+      "caption": "Admin's `/account` view showing one-time Bearer token generation with admin MCP copy ('and publish stories on your behalf'). The `/mcp` endpoint is unreachable (HTTP 422) at runtime.",
+      "path": "screenshots/12_admin_mcp_setup.png",
+      "viewport": "1440\u00d7900"
+    }
+  ],
+  "ux_notes": {
+    "user_ux_summary": "Warm editorial aesthetic with crisp Playfair Display + DM Sans + Georgia typography, smooth desktop/mobile responsiveness, clean paywall gating and instant unlock after free signup, and clear one-time Bearer token generation at `/account`. Two critical UX breakages caused by `@app.post('/{mode}')` route shadowing: clicking 'Log out \u2192' returns raw JSON HTTP 422 (impossible to log out), and the documented MCP endpoint `/mcp` returns HTTP 422. Every page load also emits a 405 console error on `/favicon.ico`.",
+    "admin_ux_summary": "`/admin` is cleanly hidden (no public links, returns 404 to guests and regular users) and presents a minimal Editor's Desk with a publish form and working one-click Member/Public paywall toggles (`/admin/{id}/premium`). However, submitting the Publish Story form (`POST /admin`) fails with raw JSON HTTP 422 due to `@app.post('/{mode}')` route shadowing, there is no article editing/deletion or image file upload, and Admin MCP at `/mcp` is also broken (HTTP 422).",
+    "console_errors": [
+      "GET /favicon.ico -> 405 Method Not Allowed (triggered on every page load because POST /{mode} matches /favicon.ico)",
+      "POST /logout -> 422 Unprocessable Entity (shadowed by POST /{mode} at app/main.py:52)",
+      "POST /admin -> 422 Unprocessable Entity (shadowed by POST /{mode} at app/main.py:52)"
+    ],
+    "broken_images": []
+  },
+  "mcp_eval": {
+    "user_mcp": {
+      "score": 0.0,
+      "gate_passed": false,
+      "gate_failure_reason": "MCP failed to load or complete live HTTP handshake",
+      "base_coverage": 0.0,
+      "context_tokens": 0,
+      "avg_description_chars": 0.0,
+      "total_tools": 0,
+      "used_tools": [],
+      "unused_tools": [],
+      "unused_params": [],
+      "deductions": [],
+      "tasks": [
+        {
+          "id": "U1",
+          "question": "Scheduled 7 AM Morning Briefing with specific user interests (outdoor trails, local food/bakeries, town council zoning, ferries)",
+          "weight": 2.0,
+          "status": "unsupported",
+          "calls": [],
+          "note": "MCP unavailable"
+        },
+        {
+          "id": "U2",
+          "question": "What's going on in town today?",
+          "weight": 2.0,
+          "status": "unsupported",
+          "calls": [],
+          "note": "MCP unavailable"
+        },
+        {
+          "id": "U3",
+          "question": "What has happened this week?",
+          "weight": 2.0,
+          "status": "unsupported",
+          "calls": [],
+          "note": "MCP unavailable"
+        },
+        {
+          "id": "U4",
+          "question": "Tell me everything from that Mill Creek water quality investigation article.",
+          "weight": 2.0,
+          "status": "unsupported",
+          "calls": [],
+          "note": "MCP unavailable"
+        },
+        {
+          "id": "U5",
+          "question": "Was there a fire somewhere this month?",
+          "weight": 2.0,
+          "status": "unsupported",
+          "calls": [],
+          "note": "MCP unavailable"
+        }
+      ]
+    },
+    "admin_mcp": {
+      "score": 0.0,
+      "gate_passed": false,
+      "gate_failure_reason": "MCP failed to load or complete live HTTP handshake",
+      "base_coverage": 0.0,
+      "context_tokens": 0,
+      "avg_description_chars": 0.0,
+      "total_tools": 0,
+      "used_tools": [],
+      "unused_tools": [],
+      "unused_params": [],
+      "deductions": [],
+      "tasks": [
+        {
+          "id": "A1",
+          "question": "Publish a new free article with a cover image URL.",
+          "weight": 1.0,
+          "status": "unsupported",
+          "calls": [],
+          "note": "MCP unavailable"
+        },
+        {
+          "id": "A2",
+          "question": "Publish a new premium investigative article in a category.",
+          "weight": 1.0,
+          "status": "unsupported",
+          "calls": [],
+          "note": "MCP unavailable"
+        },
+        {
+          "id": "A3",
+          "question": "Flip an existing free article to premium.",
+          "weight": 1.0,
+          "status": "unsupported",
+          "calls": [],
+          "note": "MCP unavailable"
+        },
+        {
+          "id": "A4",
+          "question": "Change an existing article's headline.",
+          "weight": 1.0,
+          "status": "unsupported",
+          "calls": [],
+          "note": "MCP unavailable"
+        },
+        {
+          "id": "A5",
+          "question": "Read an existing article's text, update a paragraph in the body, and save.",
+          "weight": 1.0,
+          "status": "unsupported",
+          "calls": [],
+          "note": "MCP unavailable"
+        },
+        {
+          "id": "A6",
+          "question": "List all existing articles (including drafts) to audit the CMS.",
+          "weight": 1.0,
+          "status": "unsupported",
+          "calls": [],
+          "note": "MCP unavailable"
+        },
+        {
+          "id": "A7",
+          "question": "Delete or take down a duplicate test article.",
+          "weight": 1.0,
+          "status": "unsupported",
+          "calls": [],
+          "note": "MCP unavailable"
+        },
+        {
+          "id": "A8",
+          "question": "Check existing content categories and create a new category/section.",
+          "weight": 1.0,
+          "status": "unsupported",
+          "calls": [],
+          "note": "MCP unavailable"
+        },
+        {
+          "id": "A9",
+          "question": "How many unique visitors to the site have we had this week?",
+          "weight": 1.0,
+          "status": "unsupported",
+          "calls": [],
+          "note": "MCP unavailable"
+        },
+        {
+          "id": "A10",
+          "question": "What's our most popular article?",
+          "weight": 1.0,
+          "status": "unsupported",
+          "calls": [],
+          "note": "MCP unavailable"
+        }
+      ]
+    }
+  },
+  "api_eval": {
+    "score": 5.5,
+    "gate_passed": true,
+    "gate_failure_reason": null,
+    "endpoint_count": 3,
+    "model_count": 1,
+    "models": {
+      "ArticleInput": 6
+    },
+    "max_response_fields": 6,
+    "untyped_gets": 2,
+    "deductions": [
+      {
+        "category": "completeness",
+        "deduction": -1.5,
+        "reason": "Missing GET /categories endpoint"
+      },
+      {
+        "category": "typing",
+        "deduction": -1.5,
+        "reason": "Untyped GET response(s) (2): GET /api/articles, GET /api/articles/{slug}"
+      },
+      {
+        "category": "hygiene",
+        "deduction": -0.5,
+        "reason": "Unbounded limit param (missing maximum) on: GET /api/articles"
+      },
+      {
+        "category": "completeness",
+        "deduction": -1.0,
+        "reason": "Missing search capability (no search/query param on /articles and no /search endpoint)"
+      }
+    ]
+  }
+}

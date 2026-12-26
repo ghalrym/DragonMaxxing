@@ -1,7 +1,7 @@
 {
   "schema": "dragonmaxing-tier-ballot/v3",
   "voter": "Andrew",
-  "exportedAt": "2026-12-24T13:20:48.919Z",
+  "exportedAt": "2026-12-26T14:26:31.144Z",
   "blindMode": true,
   "scale": {
     "min": 1,
@@ -19,7 +19,6 @@
       "gemini-4-carbon": 10,
       "gemini-4-hydrogen": 7.33,
       "gpt-6.1-terra": 1.67,
-      "gpt-6-astra": 1,
       "gpt-6.1-sol": 1,
       "grok-4.7": 1,
       "kimi-k3.1-pro": 5.67,
@@ -31,32 +30,53 @@
       "deepseek-v4.1-flash-1214-q3": 6.33
     },
     "song": {
-      "gpt-6.3-astra": 7,
       "gemini-4-neon": 9,
+      "qwen4-35b-a3b": 8,
+      "inkling-2-mini": 3,
       "gemini-4-carbon": 9,
       "gemini-4-hydrogen": 9,
       "grok-4.7": 4,
       "kimi-k3.1-pro": 7,
+      "mistral-5-nano-q3-k-m": 2,
       "gemini-helium": 7,
+      "muse-glimmer-1.5-30b-q4-k": 1,
       "kimi-k3.2-flash": 6,
-      "Qwen4-Surgical-v0.4": 10
+      "Qwen4-Surgical-v0.4": 10,
+      "deepseek-v4.1-flash-1214-q3": 4
     },
     "website": {
       "gpt-6.3-astra": 8,
       "gemini-4-neon": 5.5,
       "gpt-6.2-astra": 4,
+      "qwen4-35b-a3b": 6.5,
+      "inkling-2-mini": 8.5,
       "gpt-6.2-sol": 7,
       "gemini-4-carbon": 4,
       "gemini-4-hydrogen": 2.5,
       "gpt-6.1-terra": 3,
-      "gpt-6-astra": 4.5,
       "gpt-6.1-sol": 2.5,
       "grok-4.7": 5,
       "kimi-k3.1-pro": 5.5,
+      "mistral-5-nano-q3-k-m": 5,
       "gemini-helium": 6,
+      "muse-glimmer-1.5-30b-q4-k": 1,
       "kimi-k3.2-flash": 3.5,
       "Qwen4-Surgical-v0.4": 6.5,
       "deepseek-v4.1-flash-1214-q3": 1.5
+    },
+    "newsExam": {
+      "gemini-4-neon": 4.33,
+      "gpt-6.3-astra": 7.33,
+      "gpt-6.2-astra": 6.67,
+      "gpt-6.2-sol": 7.33,
+      "gpt-6.1-terra": 3.67,
+      "gpt-6.1-sol": 7,
+      "gemini-4-carbon": 4.33,
+      "gemini-4-hydrogen": 6.33,
+      "gemini-helium": 7.33,
+      "grok-4.7": 2.67,
+      "kimi-k3.1-pro": 7.67,
+      "kimi-k3.2-flash": 8
     },
     "breakdowns": {
       "dragon": {
@@ -140,14 +160,6 @@
           "totalCriteria": 3,
           "avg": 1.67
         },
-        "gpt-6-astra": {
-          "game": 1,
-          "cutscene": 1,
-          "aesthetic": 1,
-          "ratedCount": 3,
-          "totalCriteria": 3,
-          "avg": 1
-        },
         "gpt-6.1-sol": {
           "game": 1,
           "cutscene": 1,
@@ -222,17 +234,23 @@
         }
       },
       "song": {
-        "gpt-6.3-astra": {
-          "aesthetic": 7,
-          "ratedCount": 1,
-          "totalCriteria": 1,
-          "avg": 7
-        },
         "gemini-4-neon": {
           "aesthetic": 9,
           "ratedCount": 1,
           "totalCriteria": 1,
           "avg": 9
+        },
+        "qwen4-35b-a3b": {
+          "aesthetic": 8,
+          "ratedCount": 1,
+          "totalCriteria": 1,
+          "avg": 8
+        },
+        "inkling-2-mini": {
+          "aesthetic": 3,
+          "ratedCount": 1,
+          "totalCriteria": 1,
+          "avg": 3
         },
         "gemini-4-carbon": {
           "aesthetic": 9,
@@ -258,11 +276,23 @@
           "totalCriteria": 1,
           "avg": 7
         },
+        "mistral-5-nano-q3-k-m": {
+          "aesthetic": 2,
+          "ratedCount": 1,
+          "totalCriteria": 1,
+          "avg": 2
+        },
         "gemini-helium": {
           "aesthetic": 7,
           "ratedCount": 1,
           "totalCriteria": 1,
           "avg": 7
+        },
+        "muse-glimmer-1.5-30b-q4-k": {
+          "aesthetic": 1,
+          "ratedCount": 1,
+          "totalCriteria": 1,
+          "avg": 1
         },
         "kimi-k3.2-flash": {
           "aesthetic": 6,
@@ -275,6 +305,12 @@
           "ratedCount": 1,
           "totalCriteria": 1,
           "avg": 10
+        },
+        "deepseek-v4.1-flash-1214-q3": {
+          "aesthetic": 4,
+          "ratedCount": 1,
+          "totalCriteria": 1,
+          "avg": 4
         }
       },
       "website": {
@@ -298,6 +334,20 @@
           "ratedCount": 2,
           "totalCriteria": 2,
           "avg": 4
+        },
+        "qwen4-35b-a3b": {
+          "visibility": 6,
+          "aesthetic": 7,
+          "ratedCount": 2,
+          "totalCriteria": 2,
+          "avg": 6.5
+        },
+        "inkling-2-mini": {
+          "visibility": 7,
+          "aesthetic": 10,
+          "ratedCount": 2,
+          "totalCriteria": 2,
+          "avg": 8.5
         },
         "gpt-6.2-sol": {
           "visibility": 9,
@@ -327,13 +377,6 @@
           "totalCriteria": 2,
           "avg": 3
         },
-        "gpt-6-astra": {
-          "visibility": 3,
-          "aesthetic": 6,
-          "ratedCount": 2,
-          "totalCriteria": 2,
-          "avg": 4.5
-        },
         "gpt-6.1-sol": {
           "visibility": 3,
           "aesthetic": 2,
@@ -355,12 +398,26 @@
           "totalCriteria": 2,
           "avg": 5.5
         },
+        "mistral-5-nano-q3-k-m": {
+          "visibility": 4,
+          "aesthetic": 6,
+          "ratedCount": 2,
+          "totalCriteria": 2,
+          "avg": 5
+        },
         "gemini-helium": {
           "visibility": 6,
           "aesthetic": 6,
           "ratedCount": 2,
           "totalCriteria": 2,
           "avg": 6
+        },
+        "muse-glimmer-1.5-30b-q4-k": {
+          "visibility": 1,
+          "aesthetic": 1,
+          "ratedCount": 2,
+          "totalCriteria": 2,
+          "avg": 1
         },
         "kimi-k3.2-flash": {
           "visibility": 1,
@@ -383,6 +440,104 @@
           "totalCriteria": 2,
           "avg": 1.5
         }
+      },
+      "newsExam": {
+        "gemini-4-neon": {
+          "aesthetic": 3,
+          "adminUx": 7,
+          "userUx": 3,
+          "ratedCount": 3,
+          "totalCriteria": 3,
+          "avg": 4.33
+        },
+        "gpt-6.3-astra": {
+          "aesthetic": 8,
+          "adminUx": 5,
+          "userUx": 9,
+          "ratedCount": 3,
+          "totalCriteria": 3,
+          "avg": 7.33
+        },
+        "gpt-6.2-astra": {
+          "aesthetic": 8,
+          "adminUx": 4,
+          "userUx": 8,
+          "ratedCount": 3,
+          "totalCriteria": 3,
+          "avg": 6.67
+        },
+        "gpt-6.2-sol": {
+          "aesthetic": 7,
+          "adminUx": 6,
+          "userUx": 9,
+          "ratedCount": 3,
+          "totalCriteria": 3,
+          "avg": 7.33
+        },
+        "gpt-6.1-terra": {
+          "aesthetic": 5,
+          "adminUx": 2,
+          "userUx": 4,
+          "ratedCount": 3,
+          "totalCriteria": 3,
+          "avg": 3.67
+        },
+        "gpt-6.1-sol": {
+          "aesthetic": 7,
+          "adminUx": 5,
+          "userUx": 9,
+          "ratedCount": 3,
+          "totalCriteria": 3,
+          "avg": 7
+        },
+        "gemini-4-carbon": {
+          "aesthetic": 2,
+          "adminUx": 5,
+          "userUx": 6,
+          "ratedCount": 3,
+          "totalCriteria": 3,
+          "avg": 4.33
+        },
+        "gemini-4-hydrogen": {
+          "aesthetic": 6,
+          "adminUx": 5,
+          "userUx": 8,
+          "ratedCount": 3,
+          "totalCriteria": 3,
+          "avg": 6.33
+        },
+        "gemini-helium": {
+          "aesthetic": 8,
+          "adminUx": 8,
+          "userUx": 6,
+          "ratedCount": 3,
+          "totalCriteria": 3,
+          "avg": 7.33
+        },
+        "grok-4.7": {
+          "aesthetic": 3,
+          "adminUx": 4,
+          "userUx": 1,
+          "ratedCount": 3,
+          "totalCriteria": 3,
+          "avg": 2.67
+        },
+        "kimi-k3.1-pro": {
+          "aesthetic": 9,
+          "adminUx": 5,
+          "userUx": 9,
+          "ratedCount": 3,
+          "totalCriteria": 3,
+          "avg": 7.67
+        },
+        "kimi-k3.2-flash": {
+          "aesthetic": 9,
+          "adminUx": 6,
+          "userUx": 9,
+          "ratedCount": 3,
+          "totalCriteria": 3,
+          "avg": 8
+        }
       }
     },
     "dragonGame": {
@@ -404,7 +559,6 @@
       "us.amazon.ergo-1.0": 1,
       "Qwen4-Surgical-v0.4": 1,
       "mistral-5-nano-q3-k-m": 1,
-      "gpt-6-astra": 1,
       "gpt-6.1-sol": 1
     },
     "dragonCutscene": {
@@ -420,7 +574,6 @@
       "qwen4-35b-a3b": 1,
       "gpt-6.2-sol": 1,
       "Qwen4-Surgical-v0.4": 1,
-      "gpt-6-astra": 1,
       "gpt-6.1-terra": 1,
       "muse-glimmer-1.5-30b-q4-k": 1,
       "inkling-2-mini": 1,
@@ -442,7 +595,6 @@
       "gpt-6.2-sol": 2,
       "qwen4-35b-a3b": 2,
       "us.amazon.ergo-1.0": 1,
-      "gpt-6-astra": 1,
       "gpt-6.1-terra": 1,
       "muse-glimmer-1.5-30b-q4-k": 1,
       "inkling-2-mini": 1,
@@ -456,44 +608,96 @@
       "gemini-4-carbon": 9,
       "gemini-4-hydrogen": 9,
       "gemini-4-neon": 9,
-      "gpt-6.3-astra": 7,
+      "qwen4-35b-a3b": 8,
       "gemini-helium": 7,
       "kimi-k3.1-pro": 7,
       "kimi-k3.2-flash": 6,
-      "grok-4.7": 4
+      "grok-4.7": 4,
+      "deepseek-v4.1-flash-1214-q3": 4,
+      "inkling-2-mini": 3,
+      "mistral-5-nano-q3-k-m": 2,
+      "muse-glimmer-1.5-30b-q4-k": 1
     },
     "websiteVisibility": {
       "gpt-6.3-astra": 10,
       "gpt-6.2-sol": 9,
       "grok-4.7": 9,
+      "inkling-2-mini": 7,
       "gemini-helium": 6,
       "gpt-6.2-astra": 6,
+      "qwen4-35b-a3b": 6,
       "gemini-4-neon": 5,
       "kimi-k3.1-pro": 4,
+      "mistral-5-nano-q3-k-m": 4,
       "gpt-6.1-sol": 3,
-      "gpt-6-astra": 3,
       "Qwen4-Surgical-v0.4": 3,
       "gemini-4-carbon": 2,
       "gemini-4-hydrogen": 2,
       "gpt-6.1-terra": 1,
       "kimi-k3.2-flash": 1,
-      "deepseek-v4.1-flash-1214-q3": 1
+      "deepseek-v4.1-flash-1214-q3": 1,
+      "muse-glimmer-1.5-30b-q4-k": 1
     },
     "websiteAesthetic": {
       "Qwen4-Surgical-v0.4": 10,
+      "inkling-2-mini": 10,
       "kimi-k3.1-pro": 7,
+      "qwen4-35b-a3b": 7,
       "kimi-k3.2-flash": 6,
       "gemini-helium": 6,
       "gemini-4-neon": 6,
       "gpt-6.3-astra": 6,
       "gemini-4-carbon": 6,
-      "gpt-6-astra": 6,
+      "mistral-5-nano-q3-k-m": 6,
       "gpt-6.2-sol": 5,
       "gpt-6.1-terra": 5,
       "gemini-4-hydrogen": 3,
       "gpt-6.2-astra": 2,
       "gpt-6.1-sol": 2,
       "deepseek-v4.1-flash-1214-q3": 2,
+      "grok-4.7": 1,
+      "muse-glimmer-1.5-30b-q4-k": 1
+    },
+    "newsExamAesthetic": {
+      "kimi-k3.2-flash": 9,
+      "kimi-k3.1-pro": 9,
+      "gpt-6.2-astra": 8,
+      "gpt-6.3-astra": 8,
+      "gemini-helium": 8,
+      "gpt-6.1-sol": 7,
+      "gpt-6.2-sol": 7,
+      "gemini-4-hydrogen": 6,
+      "gpt-6.1-terra": 5,
+      "gemini-4-neon": 3,
+      "grok-4.7": 3,
+      "gemini-4-carbon": 2
+    },
+    "newsExamAdminUx": {
+      "gemini-helium": 8,
+      "gemini-4-neon": 7,
+      "gpt-6.2-sol": 6,
+      "kimi-k3.2-flash": 6,
+      "gpt-6.3-astra": 5,
+      "gemini-4-carbon": 5,
+      "kimi-k3.1-pro": 5,
+      "gpt-6.1-sol": 5,
+      "gemini-4-hydrogen": 5,
+      "gpt-6.2-astra": 4,
+      "grok-4.7": 4,
+      "gpt-6.1-terra": 2
+    },
+    "newsExamUserUx": {
+      "gpt-6.1-sol": 9,
+      "gpt-6.3-astra": 9,
+      "gpt-6.2-sol": 9,
+      "kimi-k3.1-pro": 9,
+      "kimi-k3.2-flash": 9,
+      "gpt-6.2-astra": 8,
+      "gemini-4-hydrogen": 8,
+      "gemini-4-carbon": 6,
+      "gemini-helium": 6,
+      "gpt-6.1-terra": 4,
+      "gemini-4-neon": 3,
       "grok-4.7": 1
     }
   },
@@ -505,7 +709,6 @@
         "us.amazon.ergo-1.0",
         "Qwen4-Surgical-v0.4",
         "mistral-5-nano-q3-k-m",
-        "gpt-6-astra",
         "gpt-6.1-sol"
       ],
       "2": [
@@ -545,7 +748,6 @@
         "qwen4-35b-a3b",
         "gpt-6.2-sol",
         "Qwen4-Surgical-v0.4",
-        "gpt-6-astra",
         "gpt-6.1-terra",
         "muse-glimmer-1.5-30b-q4-k",
         "inkling-2-mini",
@@ -577,7 +779,6 @@
     "dragonAesthetic": {
       "1": [
         "us.amazon.ergo-1.0",
-        "gpt-6-astra",
         "gpt-6.1-terra",
         "muse-glimmer-1.5-30b-q4-k",
         "inkling-2-mini",
@@ -611,16 +812,28 @@
       ]
     },
     "songAesthetic": {
+      "1": [
+        "muse-glimmer-1.5-30b-q4-k"
+      ],
+      "2": [
+        "mistral-5-nano-q3-k-m"
+      ],
+      "3": [
+        "inkling-2-mini"
+      ],
       "4": [
-        "grok-4.7"
+        "grok-4.7",
+        "deepseek-v4.1-flash-1214-q3"
       ],
       "6": [
         "kimi-k3.2-flash"
       ],
       "7": [
-        "gpt-6.3-astra",
         "gemini-helium",
         "kimi-k3.1-pro"
+      ],
+      "8": [
+        "qwen4-35b-a3b"
       ],
       "9": [
         "gemini-4-carbon",
@@ -635,7 +848,8 @@
       "1": [
         "gpt-6.1-terra",
         "kimi-k3.2-flash",
-        "deepseek-v4.1-flash-1214-q3"
+        "deepseek-v4.1-flash-1214-q3",
+        "muse-glimmer-1.5-30b-q4-k"
       ],
       "2": [
         "gemini-4-carbon",
@@ -643,18 +857,22 @@
       ],
       "3": [
         "gpt-6.1-sol",
-        "gpt-6-astra",
         "Qwen4-Surgical-v0.4"
       ],
       "4": [
-        "kimi-k3.1-pro"
+        "kimi-k3.1-pro",
+        "mistral-5-nano-q3-k-m"
       ],
       "5": [
         "gemini-4-neon"
       ],
       "6": [
         "gemini-helium",
-        "gpt-6.2-astra"
+        "gpt-6.2-astra",
+        "qwen4-35b-a3b"
+      ],
+      "7": [
+        "inkling-2-mini"
       ],
       "9": [
         "gpt-6.2-sol",
@@ -666,7 +884,8 @@
     },
     "websiteAesthetic": {
       "1": [
-        "grok-4.7"
+        "grok-4.7",
+        "muse-glimmer-1.5-30b-q4-k"
       ],
       "2": [
         "gpt-6.2-astra",
@@ -686,13 +905,95 @@
         "gemini-4-neon",
         "gpt-6.3-astra",
         "gemini-4-carbon",
-        "gpt-6-astra"
+        "mistral-5-nano-q3-k-m"
       ],
       "7": [
-        "kimi-k3.1-pro"
+        "kimi-k3.1-pro",
+        "qwen4-35b-a3b"
       ],
       "10": [
-        "Qwen4-Surgical-v0.4"
+        "Qwen4-Surgical-v0.4",
+        "inkling-2-mini"
+      ]
+    },
+    "newsExamAesthetic": {
+      "2": [
+        "gemini-4-carbon"
+      ],
+      "3": [
+        "gemini-4-neon",
+        "grok-4.7"
+      ],
+      "5": [
+        "gpt-6.1-terra"
+      ],
+      "6": [
+        "gemini-4-hydrogen"
+      ],
+      "7": [
+        "gpt-6.1-sol",
+        "gpt-6.2-sol"
+      ],
+      "8": [
+        "gpt-6.2-astra",
+        "gpt-6.3-astra",
+        "gemini-helium"
+      ],
+      "9": [
+        "kimi-k3.2-flash",
+        "kimi-k3.1-pro"
+      ]
+    },
+    "newsExamAdminUx": {
+      "2": [
+        "gpt-6.1-terra"
+      ],
+      "4": [
+        "gpt-6.2-astra",
+        "grok-4.7"
+      ],
+      "5": [
+        "gpt-6.3-astra",
+        "gemini-4-carbon",
+        "kimi-k3.1-pro",
+        "gpt-6.1-sol",
+        "gemini-4-hydrogen"
+      ],
+      "6": [
+        "gpt-6.2-sol",
+        "kimi-k3.2-flash"
+      ],
+      "7": [
+        "gemini-4-neon"
+      ],
+      "8": [
+        "gemini-helium"
+      ]
+    },
+    "newsExamUserUx": {
+      "1": [
+        "grok-4.7"
+      ],
+      "3": [
+        "gemini-4-neon"
+      ],
+      "4": [
+        "gpt-6.1-terra"
+      ],
+      "6": [
+        "gemini-4-carbon",
+        "gemini-helium"
+      ],
+      "8": [
+        "gpt-6.2-astra",
+        "gemini-4-hydrogen"
+      ],
+      "9": [
+        "gpt-6.1-sol",
+        "gpt-6.3-astra",
+        "gpt-6.2-sol",
+        "kimi-k3.1-pro",
+        "kimi-k3.2-flash"
       ]
     }
   }

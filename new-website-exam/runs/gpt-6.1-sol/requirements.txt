@@ -1,0 +1,14 @@
+fastapi==0.115.14
+pydantic==2.11.7
+uvicorn[standard]==0.34.3
+SQLAlchemy==2.0.41
+alembic==1.16.2
+psycopg[binary]==3.2.9
+Jinja2==3.1.6
+python-multipart==0.0.20
+Markdown==3.8.2
+bleach==6.2.0
+itsdangerous==2.2.0
+Pillow==11.3.0
+httpx==0.28.1
+pytest==8.4.1

@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section style="margin-bottom:1.75rem;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem;">
+    <div>
+      <span class="badge badge-free">Free Reader Press Pass Active &#10003;</span>
+      <h1 style="margin:0.35rem 0 0.2rem;font-family:var(--font-display);font-size:2.2rem;">
+        Welcome, {{ user.display_name or user.username }}
+      </h1>
+      <p style="margin:0;color:var(--ink-muted);">
+        All Subscriber Exclusive articles are unlocked for you — and your AI agents can connect via
+        MCP over HTTP below.
+      </p>
+    </div>
+    <a href="/" class="btn btn-outline">Back to Front Page</a>
+  </section>
+
+  {% if newly_created_token %}
+    <div class="alert alert-amber" style="padding:1.25rem;">
+      <strong style="display:block;margin-bottom:0.35rem;font-size:1rem;">
+        &#128273; Your New Personal MCP &amp; REST API Key (Save it now — shown only once!)
+      </strong>
+      <div style="display:flex;gap:0.65rem;flex-wrap:wrap;align-items:center;margin-top:0.5rem;">
+        <input
+          id="new-mcp-token-value"
+          type="text"
+          readonly
+          value="{{ newly_created_token }}"
+          class="form-control mono"
+          style="flex:1;min-width:260px;font-weight:600;"
+        />
+        <button type="button" class="btn btn-primary" data-copy-target="#new-mcp-token-value">
+          Copy Key
+        </button>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if request.query_params.get('saved') %}
+    <div class="alert alert-success">Your AI Briefing beat preferences have been saved!</div>
+  {% endif %}
+
+  <div class="account-grid">
+    <!-- Left Column: MCP Agent Connection Hub -->
+    <div>
+      <section class="panel-card">
+        <h2>Connect Your AI Agent (MCP over HTTP)</h2>
+        <p style="color:var(--ink-muted);font-size:0.9rem;margin-top:0;">
+          Point any Model Context Protocol client (Claude, Cursor, Windsurf, or a custom agent) at
+          our Streamable HTTP endpoint using your Bearer token below.
+        </p>
+
+        <div class="form-group">
+          <label>MCP HTTP Endpoint URL</label>
+          <div style="display:flex;gap:0.5rem;">
+            <input id="mcp-url-field" type="text" readonly class="form-control mono" value="{{ mcp_endpoint }}" />
+            <button type="button" class="btn btn-outline btn-sm" data-copy-target="#mcp-url-field">Copy</button>
+          </div>
+        </div>
+
+        <label style="font-size:0.84rem;font-weight:600;display:block;margin-top:1rem;">
+          Client Configuration JSON (Claude / Cursor / Streamable HTTP)
+        </label>
+<pre id="mcp-json-snippet" class="code-block">{
+  "mcpServers": {
+    "cedarbrook-lantern": {
+      "url": "{{ mcp_endpoint }}",
+      "headers": {
+        "Authorization": "Bearer {{ newly_created_token or 'YOUR_MCP_API_KEY' }}"
+      }
+    }
+  }
+}</pre>
+        <button type="button" class="btn btn-outline btn-sm" data-copy-target="#mcp-json-snippet">
+          Copy MCP Config JSON
+        </button>
+
+        <div style="margin-top:1.35rem;padding-top:1.15rem;border-top:1px solid var(--rule);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
+            <div>
+              <strong>Live MCP Wire Test</strong>
+              <p style="margin:0.15rem 0 0;font-size:0.84rem;color:var(--ink-muted);">
+                Send a real JSON-RPC 2.0 request to <code class="mono">POST /mcp</code> right now.
+              </p>
+            </div>
+            <button id="run-mcp-live-test" type="button" class="btn btn-amber btn-sm">
+              Test MCP Connection
+            </button>
+          </div>
+          <pre id="mcp-live-output" class="code-block" style="margin-top:0.75rem;max-height:280px;">Click "Test MCP Connection" to inspect live tools and latest Cedarbrook dispatches...</pre>
+        </div>
+      </section>
+
+      <!-- Personal API/MCP Tokens Management -->
+      <section class="panel-card">
+        <h2>Your MCP &amp; REST API Keys</h2>
+        <p style="color:var(--ink-muted);font-size:0.88rem;margin-top:0;">
+          Create separate keys for each AI agent or script. Revoke any key at any time.
+        </p>
+
+        <form action="/account/tokens" method="post" style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:1.1rem;">
+          <input
+            type="text"
+            name="name"
+            class="form-control"
+            style="flex:1;min-width:200px;"
+            placeholder="Key label (e.g., Claude Desktop, Morning Bot)"
+            required
+          />
+          <button type="submit" class="btn btn-primary">Generate New Key</button>
+        </form>
+
+        {% if tokens %}
+          <div>
+            {% for tok in tokens %}
+              <div class="token-row">
+                <div>
+                  <strong>{{ tok.name }}</strong>
+                  <div class="mono" style="font-size:0.8rem;color:var(--ink-muted);">
+                    {{ tok.token_prefix }}•••••••• · Created {{ tok.created_at|format_date("%b %d, %Y") }}
+                    {% if tok.last_used_at %}· Last used {{ tok.last_used_at|relative_time }}{% endif %}
+                  </div>
+                </div>
+                <form action="/account/tokens/{{ tok.id }}/revoke" method="post" style="margin:0;">
+                  <button type="submit" class="btn btn-outline btn-sm">Revoke</button>
+                </form>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="color:var(--ink-muted);font-size:0.9rem;">No active keys yet. Generate one above!</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <!-- Right Column: AI Briefing Preferences & Saved Clipping Box -->
+    <div>
+      <section class="panel-card">
+        <h2>AI Briefing Beat Preferences</h2>
+        <p style="color:var(--ink-muted);font-size:0.88rem;margin-top:0;">
+          Choose the Cedarbrook sections your AI agent prioritizes when calling
+          <code class="mono">get_my_briefing</code>.
+        </p>
+
+        <form action="/account/preferences" method="post">
+          <div style="display:flex;flex-direction:column;gap:0.55rem;margin-bottom:1.15rem;">
+            {% for cat in nav_categories %}
+              <label style="display:flex;align-items:center;gap:0.6rem;font-size:0.92rem;cursor:pointer;">
+                <input
+                  type="checkbox"
+                  name="categories"
+                  value="{{ cat.slug }}"
+                  {% if cat.slug in (user.preferred_categories or []) %}checked{% endif %}
+                  style="width:17px;height:17px;accent-color:var(--amber);"
+                />
+                <span>{{ cat.name }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Save Briefing Beats</button>
+        </form>
+      </section>
+
+      <section class="panel-card">
+        <h2>Your Press Clipping Box ({{ bookmarks|length }})</h2>
+        <p style="color:var(--ink-muted);font-size:0.88rem;margin-top:0;">
+          Saved articles appear here and are also exposed to your AI agent via
+          <code class="mono">get_my_briefing</code>.
+        </p>
+
+        {% if bookmarks %}
+          <div style="display:flex;flex-direction:column;gap:0.85rem;">
+            {% for item in bookmarks %}
+              <div style="padding-bottom:0.85rem;border-bottom:1px solid var(--rule);">
+                <a href="/category/{{ item.category.slug }}" class="badge badge-cat" style="--cat-color:{{ item.category.accent_color }};">
+                  {{ item.category.name }}
+                </a>
+                <div style="margin-top:0.35rem;font-family:var(--font-display);font-weight:700;font-size:1.05rem;">
+                  <a href="/articles/{{ item.slug }}">{{ item.title }}</a>
+                </div>
+                <div style="font-size:0.78rem;color:var(--ink-muted);">
+                  By {{ item.author_name }} · {{ item.published_at|format_date("%b %d") }}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="color:var(--ink-muted);font-size:0.88rem;margin-bottom:0;">
+            No clipped stories yet. Click "Save Story" on any article to pin it to your box.
+          </p>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}{{ site_name }} — Front Page{% endblock %}
+
+{% block content %}
+  {% if lead_story %}
+  <section class="front-grid" aria-label="Top stories">
+    <!-- Hero Lead Story -->
+    <a href="/article/{{ lead_story.slug }}" class="hero-card">
+      <div class="hero-image-wrap">
+        {% if lead_story.cover_image_url %}
+          <img src="{{ lead_story.cover_image_url }}" alt="{{ lead_story.cover_image_caption or lead_story.title }}">
+        {% else %}
+          <div class="card-image-placeholder">Lantern</div>
+        {% endif %}
+      </div>
+      <div class="hero-body">
+        <div class="card-meta-row">
+          <span class="badge badge-cat" style="background: {{ lead_story.category.accent_color }};">{{ lead_story.category.name }}</span>
+          {% if lead_story.is_premium %}
+            <span class="badge badge-premium">★ Subscriber Exclusive</span>
+          {% else %}
+            <span class="badge badge-free">Free Dispatch</span>
+          {% endif %}
+          {% if lead_story.created_via_mcp %}
+            <span class="badge badge-mcp">via MCP</span>
+          {% endif %}
+        </div>
+        <h1 class="hero-title">{{ lead_story.title }}</h1>
+        <p class="hero-summary">{{ lead_story.summary }}</p>
+        <div class="byline">
+          <span>By <strong>{{ lead_story.author }}</strong></span>
+          <span>·</span>
+          <span>{{ lead_story.published_at|format_date }}</span>
+          <span>·</span>
+          <span>{{ lead_story.reading_time_minutes }} min read</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- Secondary Featured Briefs -->
+    <div class="briefs-column">
+      <div class="column-heading">
+        <span>Featured Dispatches</span>
+        <span>{{ total_count }} stories</span>
+      </div>
+      {% for story in secondary_featured %}
+        <a href="/article/{{ story.slug }}" class="side-story-card">
+          <div class="side-thumb">
+            {% if story.cover_image_url %}
+              <img src="{{ story.cover_image_url }}" alt="{{ story.title }}">
+            {% else %}
+              <div class="card-image-placeholder" style="font-size:1.1rem;">★</div>
+            {% endif %}
+          </div>
+          <div>
+            <div class="card-meta-row" style="margin-bottom:4px;">
+              <span class="badge badge-cat" style="background: {{ story.category.accent_color }};">{{ story.category.name }}</span>
+              {% if story.is_premium %}
+                <span class="badge badge-premium">★ Exclusive</span>
+              {% endif %}
+            </div>
+            <h3 class="side-title">{{ story.title }}</h3>
+            <div class="byline" style="font-size:0.75rem;">
+              <span>{{ story.author }}</span>
+              <span>·</span>
+              <span>{{ story.reading_time_minutes }} min</span>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+
+      <div class="panel-card" style="margin-bottom:0;padding:18px 20px;border-color:var(--lantern-border);background:var(--lantern-soft);">
+        <div style="font-family:var(--font-mono);font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--lantern);">Why Accounts Are Free</div>
+        <p style="margin:6px 0 12px;font-size:0.88rem;line-height:1.45;">
+          Unlock all <strong>{{ premium_count }} Subscriber Exclusives</strong> — and pipe fresh Cedarbrook reporting straight into your AI agent over MCP.
+        </p>
+        {% if current_user %}
+          <a href="/account" class="btn btn-lantern btn-sm">Open My Press Pass →</a>
+        {% else %}
+          <a href="/register" class="btn btn-lantern btn-sm">Claim Free Press Pass →</a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Playful Agent / MCP Banner -->
+  <section class="mcp-callout" aria-label="Connect your AI agent">
+    <div>
+      <span class="badge" style="background:rgba(232,155,60,0.2);color:#F3B35C;border:1px solid rgba(232,155,60,0.45);">Streamable HTTP · MCP Server</span>
+      <h2>Your AI agent deserves a local paper too.</h2>
+      <p>
+        Create a free reader account, mint a personal bearer token, and connect Claude, Cursor, or any MCP-compatible agent to <code>/mcp</code>. Ask for morning valley briefings, search archives, or read full investigative reports.
+      </p>
+      <div class="flex-row">
+        {% if current_user %}
+          <a href="/account" class="btn btn-lantern">Manage Agent Tokens</a>
+        {% else %}
+          <a href="/register" class="btn btn-lantern">Get Free Account &amp; Token</a>
+        {% endif %}
+        <a href="/connect-agent" class="btn btn-outline" style="color:#F6F1E7;border-color:rgba(246,241,231,0.35);">Setup Guide</a>
+        <a href="/docs" class="btn btn-ghost" style="color:#D7D2C6;">REST API Docs →</a>
+      </div>
+    </div>
+
+    <div class="mcp-terminal-preview" aria-hidden="true"><span class="tok-c">// Connect to The Cedarbrook Lantern MCP</span>
+{
+  <span class="tok-k">"mcpServers"</span>: {
+    <span class="tok-k">"cedarbrook-lantern"</span>: {
+      <span class="tok-k">"url"</span>: <span class="tok-s">"http://localhost:8000/mcp"</span>,
+      <span class="tok-k">"headers"</span>: {
+        <span class="tok-k">"Authorization"</span>: <span class="tok-s">"Bearer ctl_u_your_token"</span>
+      }
+    }
+  }
+}</div>
+  </section>
+
+  <!-- Subscriber Exclusives Shelf -->
+  {% if premium_stories %}
+  <section aria-label="Subscriber exclusives">
+    <div class="section-header">
+      <h2>★ Subscriber Exclusives</h2>
+      <a href="/search?tier=premium">Browse all exclusives →</a>
+    </div>
+    <div class="article-grid">
+      {% for article in premium_stories %}
+        <a href="/article/{{ article.slug }}" class="article-card" style="border-color:var(--lantern-border);">
+          <div class="card-image">
+            {% if article.cover_image_url %}
+              <img src="{{ article.cover_image_url }}" alt="{{ article.cover_image_caption or article.title }}" loading="lazy">
+            {% else %}
+              <div class="card-image-placeholder">★</div>
+            {% endif %}
+          </div>
+          <div class="card-body">
+            <div class="card-meta-row">
+              <span class="badge badge-cat" style="background: {{ article.category.accent_color }};">{{ article.category.name }}</span>
+              <span class="badge badge-premium">★ Exclusive</span>
+            </div>
+            <h3 class="card-title">{{ article.title }}</h3>
+            <p class="card-excerpt">{{ article.summary }}</p>
+            <div class="byline">
+              <span><strong>{{ article.author }}</strong></span>
+              <span>·</span>
+              <span>{{ article.published_at|format_date }}</span>
+              <span>·</span>
+              <span>{{ article.reading_time_minutes }} min</span>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Latest Across Cedarbrook -->
+  <section aria-label="Latest news">
+    <div class="section-header">
+      <h2>Latest Across Cedarbrook</h2>
+      <a href="/search">Full archive &amp; search →</a>
+    </div>
+    <div class="article-grid">
+      {% for article in all_articles %}
+        <a href="/article/{{ article.slug }}" class="article-card">
+          <div class="card-image">
+            {% if article.cover_image_url %}
+              <img src="{{ article.cover_image_url }}" alt="{{ article.cover_image_caption or article.title }}" loading="lazy">
+            {% else %}
+              <div class="card-image-placeholder">Lantern</div>
+            {% endif %}
+          </div>
+          <div class="card-body">
+            <div class="card-meta-row">
+              <span class="badge badge-cat" style="background: {{ article.category.accent_color }};">{{ article.category.name }}</span>
+              {% if article.is_premium %}
+                <span class="badge badge-premium">★ Exclusive</span>
+              {% else %}
+                <span class="badge badge-free">Free</span>
+              {% endif %}
+              {% if article.created_via_mcp %}
+                <span class="badge badge-mcp">via MCP</span>
+              {% endif %}
+            </div>
+            <h3 class="card-title">{{ article.title }}</h3>
+            <p class="card-excerpt">{{ article.summary }}</p>
+            <div class="byline">
+              <span><strong>{{ article.author }}</strong></span>
+              <span>·</span>
+              <span>{{ article.published_at|format_date }}</span>
+              <span>·</span>
+              <span>{{ article.reading_time_minutes }} min</span>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

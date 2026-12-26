@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}The Cedarbrook Dispatch{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="wire-bar">
+    <div class="container wire-inner">
+      <div class="wire-status">
+        <span><span class="wire-dot"></span>VALLEY WIRE ONLINE</span>
+        <span>{{ today_str }}</span>
+        <span>CEDAR RIVER: 4.2 FT</span>
+        <span>M/V CEDAR BELLE: ON SCHEDULE</span>
+        <span>91.3 FM</span>
+      </div>
+      <div class="wire-actions">
+        <a href="/mcp-guide">MCP Agent Bridge</a>
+        <a href="/docs" target="_blank" rel="noopener">REST API</a>
+        <button type="button" class="theme-toggle" data-theme-toggle>Night Edition</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="masthead">
+    <div class="container">
+      <div class="masthead-top">
+        <div class="masthead-search">
+          <form action="/search" method="get">
+            <input type="search" name="q" value="{{ query | default('') }}" placeholder="Search valley dispatches..." aria-label="Search articles" />
+            <button type="submit">Search</button>
+          </form>
+        </div>
+
+        <div class="brand-lockup">
+          <a href="/" class="brand-title">
+            <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="32" height="32" rx="7" fill="#1E5631"/>
+              <path d="M18 7L24 15H20.5L26 23H10L15.5 15H12L18 7Z" fill="#FBF9F4"/>
+              <rect x="16.5" y="23" width="3" height="6" fill="#E09F3E"/>
+            </svg>
+            <span>The Cedarbrook Dispatch</span>
+          </a>
+          <p class="brand-tagline">Independent Valley Journalism · Est. 1894 · Human &amp; Agent Ready</p>
+        </div>
+
+        <div class="masthead-user">
+          {% if user %}
+            <a href="/account" class="btn btn-outline btn-sm">
+              Press Pass: <strong>{{ user.username }}</strong>
+            </a>
+            <form action="/logout" method="post" style="display:inline;">
+              <button type="submit" class="btn btn-outline btn-sm">Sign Out</button>
+            </form>
+          {% else %}
+            <a href="/login" class="btn btn-outline btn-sm">Sign In</a>
+            <a href="/register" class="btn btn-primary btn-sm">Free Press Pass</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <nav class="desk-nav" aria-label="News Categories">
+        <ul class="desk-nav-list">
+          <li>
+            <a href="/" class="desk-nav-link {% if request.url.path == '/' %}active{% endif %}">Front Page</a>
+          </li>
+          {% for cat in categories %}
+          <li>
+            <a href="/category/{{ cat.slug }}" class="desk-nav-link {% if request.url.path == '/category/' + cat.slug %}active{% endif %}">
+              {{ cat.name }}
+            </a>
+          </li>
+          {% endfor %}
+          <li>
+            <a href="/mcp-guide" class="desk-nav-link desk-nav-pill {% if request.url.path == '/mcp-guide' %}active{% endif %}">
+              Connect AI Agent (MCP)
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h4>The Cedarbrook Dispatch</h4>
+        <p>
+          Reporting from the banks of the Cedar River since 1894. Free reader accounts unlock
+          Subscriber Exclusive investigations and give your personal AI agents live news access via
+          Model Context Protocol (MCP) over HTTP.
+        </p>
+      </div>
+      <div>
+        <h4>News Desks</h4>
+        <ul class="footer-links">
+          {% for cat in categories %}
+          <li><a href="/category/{{ cat.slug }}">{{ cat.name }} ({{ cat.article_count }})</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div>
+        <h4>Reader &amp; Developer Tools</h4>
+        <ul class="footer-links">
+          <li><a href="/register">Create Free Press Pass</a></li>
+          <li><a href="/account">MCP Agent Console</a></li>
+          <li><a href="/mcp-guide">HTTP MCP Integration Guide</a></li>
+          <li><a href="/api/articles" target="_blank" rel="noopener">JSON Feed (/api/articles)</a></li>
+          <li><a href="/docs" target="_blank" rel="noopener">OpenAPI / Swagger Docs</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

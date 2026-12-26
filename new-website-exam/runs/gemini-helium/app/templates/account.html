@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}My Press Pass &amp; MCP Tokens — {{ site_name }}{% endblock %}
+
+{% block content %}
+  {% if notice %}
+    <div class="alert alert-lantern">{{ notice }}</div>
+  {% endif %}
+
+  <div class="account-grid">
+    <!-- Left Column: Collectible Press Pass -->
+    <div>
+      <div class="press-pass">
+        <div class="press-pass-top">
+          <div>
+            <div class="press-pass-label">Cedarbrook Lantern</div>
+            <div style="font-size:0.78rem;color:#D7D2C6;">Verified Reader · MCP Enabled</div>
+          </div>
+          <img src="/static/img/logo.svg" alt="" style="width:36px;height:36px;">
+        </div>
+        <div class="press-pass-name">{{ current_user.display_name or current_user.username }}</div>
+        <div class="press-pass-user">@{{ current_user.username }}{% if current_user.email %} · {{ current_user.email }}{% endif %}</div>
+        <div class="press-pass-meta">
+          <span>PASS {{ current_user.reader_pass_number }}</span>
+          <span>ISSUED {{ current_user.created_at|format_date('%b %Y') }}</span>
+          <span style="color:#84E1A9;">● ACTIVE</span>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-top:20px;">
+        <h3 style="margin-top:0;">★ Unlocked Exclusives</h3>
+        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;">
+          {% for story in premium_stories %}
+            <li>
+              <a href="/article/{{ story.slug }}" style="display:block;font-size:0.9rem;font-weight:600;line-height:1.35;">
+                {{ story.title }}
+              </a>
+              <div style="font-size:0.76rem;color:var(--text-faint);">{{ story.category.name }} · {{ story.reading_time_minutes }} min</div>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <!-- Right Column: MCP Token Desk & Live Tester -->
+    <div>
+      {% if new_token %}
+        <div class="panel-card" style="border:2px solid var(--lantern);">
+          <span class="badge badge-premium">Save This Token Now</span>
+          <h2 style="margin-top:8px;">Your New Reader MCP Bearer Token</h2>
+          <p class="text-muted" style="font-size:0.9rem;margin:0;">
+            For security, we only store a SHA-256 hash. Copy your token below before leaving this page.
+          </p>
+          <div class="token-secret-box">
+            <span id="new-token-secret">{{ new_token }}</span>
+            <button type="button" class="btn btn-lantern btn-sm" data-copy-target="new-token-secret">Copy Token</button>
+          </div>
+          <div class="code-block-wrap" style="margin-top:14px;">
+            <button type="button" class="copy-btn" data-copy-target="mcp-json-snippet">Copy JSON</button>
+            <pre id="mcp-json-snippet" class="code-block">{
+  "mcpServers": {
+    "cedarbrook-lantern": {
+      "url": "{{ mcp_url }}",
+      "headers": {
+        "Authorization": "Bearer {{ new_token }}"
+      }
+    }
+  }
+}</pre>
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="panel-card">
+        <div class="flex-between" style="margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0;">AI Agent MCP Tokens</h2>
+            <p class="text-muted" style="margin:4px 0 0;font-size:0.88rem;">
+              Connect any MCP-over-HTTP client to <code>{{ mcp_url }}</code> to fetch live news &amp; full Subscriber Exclusives.
+            </p>
+          </div>
+        </div>
+
+        <form action="/account/tokens" method="post" class="flex-row" style="margin-bottom:20px;">
+          <input type="text" name="name" placeholder="Agent label (e.g. Claude Morning Brief)" class="form-input" style="max-width:320px;" required>
+          <button type="submit" class="btn btn-primary">+ Mint MCP Token</button>
+        </form>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Label</th>
+                <th>Prefix</th>
+                <th>Last Used</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for tok in tokens %}
+                <tr>
+                  <td><strong>{{ tok.name }}</strong></td>
+                  <td class="text-mono" style="font-size:0.8rem;">{{ tok.token_prefix }}</td>
+                  <td style="font-size:0.82rem;color:var(--text-muted);">{{ tok.last_used_at|format_relative }}</td>
+                  <td>
+                    {% if tok.is_active %}
+                      <span class="badge badge-free">Active</span>
+                    {% else %}
+                      <span class="badge" style="background:var(--bg-subtle);color:var(--text-faint);">Revoked</span>
+                    {% endif %}
+                  </td>
+                  <td style="text-align:right;">
+                    {% if tok.is_active %}
+                      <form action="/account/tokens/{{ tok.id }}/revoke" method="post" style="margin:0;">
+                        <button type="submit" class="btn btn-outline btn-sm">Revoke</button>
+                      </form>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">
+                    No MCP tokens yet. Mint your first token above to connect an AI agent!
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive Live Wire Tester -->
+      <div class="panel-card">
+        <h3 style="margin-top:0;">⚡ Live MCP Wire Tester</h3>
+        <p class="text-muted" style="font-size:0.86rem;margin:0 0 12px;">
+          Paste a reader token below to fire a real JSON-RPC 2.0 <code>tools/call</code> request against <code>POST /mcp</code>.
+        </p>
+        <div class="flex-row" style="margin-bottom:10px;">
+          <input id="mcp-test-token" type="password" placeholder="ctl_u_..." value="{{ new_token|default('') }}" class="form-input" style="max-width:300px;font-family:var(--font-mono);font-size:0.82rem;">
+          <select id="mcp-test-tool" class="form-select" style="max-width:210px;">
+            <option value="get_latest_news">get_latest_news</option>
+            <option value="get_front_page">get_front_page</option>
+            <option value="get_briefing">get_briefing</option>
+            <option value="list_categories">list_categories</option>
+          </select>
+          <button type="button" id="mcp-test-btn" class="btn btn-lantern btn-sm">Run Tool</button>
+        </div>
+        <pre id="mcp-test-output" class="code-block" style="max-height:260px;">Output will appear here…</pre>
+      </div>
+    </div>
+  </div>
+{% endblock %}

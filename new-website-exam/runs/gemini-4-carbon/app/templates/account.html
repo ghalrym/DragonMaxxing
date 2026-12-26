@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block title %}My Citizen Press Pass &amp; MCP Key — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  {% if welcome %}
+  <div class="alert alert-success" style="margin-top:1.5rem;">
+    ✦ Welcome aboard, <strong>{{ current_user.display_name or current_user.username }}</strong>! Your Citizen Press Pass is active, all Subscriber Exclusive articles are unlocked, and your personal HTTP MCP token is ready below.
+  </div>
+  {% elif token_created %}
+  <div class="alert alert-success" style="margin-top:1.5rem;">
+    ⚡ New MCP &amp; REST API key minted and ready for your AI agent.
+  </div>
+  {% endif %}
+
+  <div class="press-pass-grid">
+    <!-- Left Column: Physical Citizen Press Pass Credential Card -->
+    <aside>
+      <div class="press-pass-card">
+        <div class="press-pass-header">
+          <div>
+            <div style="font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-muted);">
+              {{ company_name }}
+            </div>
+            <strong style="font-family:var(--font-display); font-size:1.15rem;">Citizen Press Pass</strong>
+          </div>
+          <span class="pass-id-code">{{ current_user.pass_number }}</span>
+        </div>
+
+        <div style="margin-bottom:1rem;">
+          <div style="font-size:0.75rem; color:var(--ink-muted); text-transform:uppercase;">Passholder</div>
+          <div style="font-family:var(--font-display); font-size:1.45rem; font-weight:800;">
+            {{ current_user.display_name or current_user.username }}
+          </div>
+          <div style="font-family:var(--font-mono); font-size:0.8rem; color:var(--ink-secondary);">
+            @{{ current_user.username }}
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; background:var(--bg-inset); padding:0.75rem; border-radius:var(--radius-sm); font-size:0.78rem; margin-bottom:1rem;">
+          <div>
+            <span style="color:var(--ink-muted); display:block;">Exclusives</span>
+            <strong style="color:var(--accent-spruce);">✓ UNLOCKED</strong>
+          </div>
+          <div>
+            <span style="color:var(--ink-muted); display:block;">MCP HTTP Wire</span>
+            <strong style="color:var(--accent-amber);">⚡ ENABLED</strong>
+          </div>
+          <div>
+            <span style="color:var(--ink-muted); display:block;">Member Since</span>
+            <strong>{{ current_user.created_at | editorial_date }}</strong>
+          </div>
+          <div>
+            <span style="color:var(--ink-muted); display:block;">Active Keys</span>
+            <strong>{{ tokens | length }}</strong>
+          </div>
+        </div>
+
+        <div style="font-size:0.8rem; color:var(--ink-secondary);">
+          Your account grants full access to Subscriber Exclusives on the web, via the REST API, and through any MCP-compatible AI agent over HTTP.
+        </div>
+      </div>
+
+      <!-- Saved Reading List -->
+      <div style="margin-top:1.5rem; background:var(--bg-card); border:1px solid var(--rule-light); border-radius:var(--radius-md); padding:1.25rem;">
+        <h3 style="font-family:var(--font-display); margin:0 0 0.75rem; font-size:1.15rem;">
+          ★ Saved Reading List ({{ saved_articles | length }})
+        </h3>
+        {% if saved_articles %}
+        <ul class="desk-story-list">
+          {% for art in saved_articles %}
+          <li style="display:flex; justify-content:space-between; align-items:start; gap:0.5rem;">
+            <a href="/article/{{ art.slug }}">{{ art.title }}</a>
+            <form method="post" action="/account/bookmarks/{{ art.id }}/toggle">
+              <input type="hidden" name="next_url" value="/account" />
+              <button type="submit" class="almanac-btn" title="Remove">✕</button>
+            </form>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p style="font-size:0.85rem; color:var(--ink-muted); margin:0;">
+          Save any article while reading (or ask your AI agent via the <code>manage_reading_list</code> MCP tool!).
+        </p>
+        {% endif %}
+      </div>
+    </aside>
+
+    <!-- Right Column: MCP Agent Connection Studio & Live Playground -->
+    <section>
+      <div style="background:var(--bg-card); border:1px solid var(--rule-light); border-radius:var(--radius-lg); padding:1.65rem; margin-bottom:1.75rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+          <div>
+            <span class="badge badge-mcp">MCP over HTTP · Streamable HTTP &amp; SSE</span>
+            <h2 style="font-family:var(--font-display); font-size:1.6rem; margin:0.4rem 0 0;">
+              Connect Your AI Agent to Cedarbrook News
+            </h2>
+          </div>
+          <form method="post" action="/account/tokens" style="display:flex; gap:0.45rem;">
+            <input type="text" name="name" placeholder="Agent name (e.g. Claude)" class="form-control" style="width:190px; padding:0.4rem 0.65rem; font-size:0.82rem;" />
+            <button type="submit" class="btn btn-primary btn-sm">+ New Key</button>
+          </form>
+        </div>
+
+        <p style="color:var(--ink-secondary); font-size:0.92rem; margin:0 0 1.15rem;">
+          Copy your personal Bearer token or paste the ready-made configuration below into Claude Desktop, Claude Code, Cursor, VS Code, or any custom MCP HTTP agent.
+        </p>
+
+        <!-- Active Keys Table -->
+        <div class="data-table-wrap" style="margin-bottom:1.35rem;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Key Name</th>
+                <th>Personal Bearer Token</th>
+                <th>Last Agent Ping</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for tok in tokens %}
+              <tr>
+                <td><strong>{{ tok.name }}</strong></td>
+                <td>
+                  <div style="display:flex; align-items:center; gap:0.4rem;">
+                    <input id="tok-val-{{ tok.id }}" type="text" readonly value="{{ tok.raw_token }}" class="form-control" style="font-family:var(--font-mono); font-size:0.76rem; padding:0.28rem 0.5rem; max-width:290px;" />
+                    <button type="button" class="btn btn-outline btn-sm" data-copy-target="tok-val-{{ tok.id }}">Copy</button>
+                  </div>
+                </td>
+                <td style="font-family:var(--font-mono); font-size:0.76rem; color:var(--ink-muted);">
+                  {{ (tok.last_used_at | time_ago) if tok.last_used_at else "Ready" }}
+                </td>
+                <td>
+                  {% if tokens | length > 1 %}
+                  <form method="post" action="/account/tokens/{{ tok.id }}/revoke">
+                    <button type="submit" class="almanac-btn" style="color:var(--accent-crimson);">Revoke</button>
+                  </form>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Ready-to-copy MCP Client JSON Config -->
+        <div class="code-terminal" style="margin-bottom:1rem;">
+          <div class="terminal-bar">
+            <span>1. MCP Client Config (Streamable HTTP · Claude / Cursor / VS Code)</span>
+            <button type="button" class="almanac-btn" style="color:#fff; border-color:rgba(255,255,255,0.25);" data-copy-target="user-mcp-json">Copy Config</button>
+          </div>
+          <pre id="user-mcp-json">{
+  "mcpServers": {
+    "cedarbrook-lantern": {
+      "type": "http",
+      "url": "{{ site_base_url }}/mcp",
+      "headers": {
+        "Authorization": "Bearer {{ primary_token }}"
+      }
+    }
+  }
+}</pre>
+        </div>
+
+        <div class="code-terminal">
+          <div class="terminal-bar">
+            <span>2. Single-URL MCP Config (Query Token) &amp; Legacy SSE Endpoint</span>
+            <button type="button" class="almanac-btn" style="color:#fff; border-color:rgba(255,255,255,0.25);" data-copy-target="user-mcp-url">Copy URL</button>
+          </div>
+          <pre id="user-mcp-url">{{ site_base_url }}/mcp?token={{ primary_token }}</pre>
+        </div>
+      </div>
+
+      <!-- Live In-Browser MCP HTTP Wire Playground -->
+      <div style="background:var(--bg-card); border:1px solid var(--rule-light); border-radius:var(--radius-lg); padding:1.65rem; margin-bottom:1.75rem;">
+        <h3 style="font-family:var(--font-display); font-size:1.35rem; margin:0 0 0.4rem;">
+          ⚡ Test Your Agent's MCP Connection Live
+        </h3>
+        <p style="font-size:0.88rem; color:var(--ink-secondary); margin:0 0 1rem;">
+          Click any MCP JSON-RPC 2.0 call below to send a real HTTP request to <code>POST /mcp</code> using your active Citizen Press Pass token:
+        </p>
+        <input type="hidden" id="mcp-console-token" value="{{ primary_token }}" />
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem;">
+          <button type="button" class="btn btn-outline btn-sm" data-mcp-action="initialize">1. initialize</button>
+          <button type="button" class="btn btn-outline btn-sm" data-mcp-action="tools/list">2. tools/list</button>
+          <button type="button" class="btn btn-primary btn-sm" data-mcp-action="daily_briefing">3. Call get_daily_briefing</button>
+          <button type="button" class="btn btn-spruce btn-sm" data-mcp-action="search_chromium">4. Call search_news ("chromium")</button>
+          <button type="button" class="btn btn-outline btn-sm" data-mcp-action="latest_news">5. Call get_latest_news</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr; gap:0.85rem;">
+          <div class="code-terminal">
+            <div class="terminal-bar"><span>Outgoing JSON-RPC Request → POST /mcp</span></div>
+            <pre id="mcp-console-req">{"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}</pre>
+          </div>
+          <div class="code-terminal" style="max-height:360px; overflow-y:auto;">
+            <div class="terminal-bar"><span>Incoming MCP HTTP Response</span></div>
+            <pre id="mcp-console-res">Click any button above to query The Cedarbrook Lantern MCP server live...</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent AI Agent Activity Feed -->
+      <div style="background:var(--bg-card); border:1px solid var(--rule-light); border-radius:var(--radius-lg); padding:1.5rem;">
+        <h3 style="font-family:var(--font-display); font-size:1.25rem; margin:0 0 0.75rem;">
+          📡 Recent AI Agent MCP Wire Activity
+        </h3>
+        {% if recent_mcp_logs %}
+        <ul class="desk-story-list">
+          {% for log in recent_mcp_logs %}
+          <li style="display:flex; justify-content:space-between; gap:1rem; font-weight:400;">
+            <span>
+              <code style="font-family:var(--font-mono); font-size:0.78rem; color:var(--accent-amber);">{{ log.tool_name }}</code>
+              — {{ log.summary }}
+            </span>
+            <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--ink-muted); white-space:nowrap;">
+              {{ log.created_at | time_ago }}
+            </span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p style="font-size:0.86rem; color:var(--ink-muted); margin:0;">
+          No MCP tool invocations logged yet. Try clicking <strong>Call get_daily_briefing</strong> above or connecting your AI client!
+        </p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

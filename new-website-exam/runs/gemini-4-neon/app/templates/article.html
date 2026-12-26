@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <article class="article-shell">
+    <header class="article-header">
+      <div class="article-card-badges">
+        <a
+          href="/category/{{ article.category.slug }}"
+          class="badge badge-cat"
+          style="--cat-color: {{ article.category.accent_color }};"
+        >
+          {{ article.category.name }}
+        </a>
+        {% if article.is_premium %}
+          <span class="badge badge-premium">&#128273; Subscriber Exclusive</span>
+          {% if user %}
+            <span class="badge badge-free">Member Access Unlocked &#10003;</span>
+          {% endif %}
+        {% else %}
+          <span class="badge badge-free">Open Edition</span>
+        {% endif %}
+      </div>
+
+      <h1 class="article-title">{{ article.title }}</h1>
+      <p class="article-dek">{{ article.summary }}</p>
+
+      <div class="article-meta-bar">
+        <div class="byline-row">
+          <strong>By {{ article.author_name }}</strong>
+          <span>·</span>
+          <span>Published {{ article.published_at|format_date }}</span>
+          <span>·</span>
+          <span>{{ article.reading_time_minutes }} min read</span>
+          <span>·</span>
+          <span>{{ article.views_count }} views</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+          {% if user %}
+            <form action="/articles/{{ article.slug }}/bookmark" method="post" style="margin:0;">
+              <button type="submit" class="btn btn-outline btn-sm">
+                {% if is_bookmarked %}&#9733; Saved in Clipping Box{% else %}&#9734; Save Story{% endif %}
+              </button>
+            </form>
+            <button
+              type="button"
+              class="btn btn-outline btn-sm"
+              data-copy-text="news://articles/{{ article.slug }}"
+              title="Copy MCP Resource URI for your AI agent"
+            >
+              Copy MCP URI
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    </header>
+
+    {% if article.image_url %}
+      <figure class="article-figure">
+        <img src="{{ article.image_url }}" alt="{{ article.image_caption or article.title }}" />
+        {% if article.image_caption %}
+          <figcaption>{{ article.image_caption }}</figcaption>
+        {% endif %}
+      </figure>
+    {% endif %}
+
+    {% if is_locked %}
+      <!-- Teaser Preview with Fade -->
+      <div class="article-prose premium-teaser-fade">
+        {{ rendered_html|safe }}
+      </div>
+
+      <!-- Free Account Unlock Gate -->
+      <section class="premium-gate-card" aria-label="Subscriber Exclusive Gate">
+        <span class="badge badge-premium">&#128273; Subscriber Exclusive Dispatch</span>
+        <h2>Unlock the Rest of This Story — 100% Free</h2>
+        <p>
+          <strong>The Cedarbrook Lantern</strong> never charges a credit card for investigative
+          reporting. Create a free reader account to unlock this full story immediately and get
+          your personal <strong>MCP over HTTP</strong> key to connect your AI agents directly to
+          our newsroom.
+        </p>
+
+        <div class="gate-perks">
+          <span>&#10003; Free Forever Reader Account</span>
+          <span>&#10003; Full Investigative Archive</span>
+          <span>&#10003; Personal MCP AI Agent Key</span>
+          <span>&#10003; REST API Access</span>
+        </div>
+
+        <div style="display:flex;justify-content:center;gap:0.85rem;flex-wrap:wrap;">
+          <a href="/register?next={{ next_encoded }}" class="btn btn-amber">
+            Create Free Account &amp; Read Now
+          </a>
+          <a href="/login?next={{ next_encoded }}" class="btn btn-outline">
+            Already Have an Account? Sign In
+          </a>
+        </div>
+      </section>
+    {% else %}
+      <div class="article-prose">
+        {{ rendered_html|safe }}
+      </div>
+
+      <div class="panel-card" style="margin-top:2.5rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+        <div>
+          <strong style="font-family:var(--font-display);font-size:1.1rem;">Want your AI agent to track follow-ups to this story?</strong>
+          <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--ink-muted);">
+            MCP Resource URI: <code class="mono">news://articles/{{ article.slug }}</code> · REST API: <code class="mono">/api/v1/articles/{{ article.slug }}</code>
+          </p>
+        </div>
+        {% if user %}
+          <a href="/account" class="btn btn-primary btn-sm">Open AI Agent Hub</a>
+        {% else %}
+          <a href="/register" class="btn btn-amber btn-sm">Get Free MCP Key</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </article>
+
+  {% if related_articles %}
+  <section style="margin-top:3.5rem;">
+    <div class="section-heading-row">
+      <h2>More From The Cedarbrook Lantern</h2>
+      <a href="/category/{{ article.category.slug }}" style="font-size:0.86rem;font-weight:700;color:var(--amber);">
+        More in {{ article.category.name }} &rarr;
+      </a>
+    </div>
+    <div class="article-grid">
+      {% for item in related_articles %}
+        <article class="article-card">
+          {% if item.image_url %}
+            <a href="/articles/{{ item.slug }}">
+              <img src="{{ item.image_url }}" alt="{{ item.title }}" class="article-card-img" />
+            </a>
+          {% endif %}
+          <div class="article-card-body">
+            <div class="article-card-badges">
+              <a href="/category/{{ item.category.slug }}" class="badge badge-cat" style="--cat-color:{{ item.category.accent_color }};">
+                {{ item.category.name }}
+              </a>
+              {% if item.is_premium %}
+                <span class="badge badge-premium">&#128273; Exclusive</span>
+              {% endif %}
+            </div>
+            <h3><a href="/articles/{{ item.slug }}">{{ item.title }}</a></h3>
+            <p>{{ item.summary }}</p>
+            <div class="article-card-footer">
+              <span>{{ item.author_name }}</span>
+              <span>{{ item.reading_time_minutes }} min read</span>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+{% endblock %}

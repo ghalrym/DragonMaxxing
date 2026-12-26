@@ -1,0 +1,35 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Readers{% endblock %}
+
+{% block content %}
+  <h1 class="mt-0" style="font-family:var(--font-serif);font-size:2rem;">Registered Readers</h1>
+  <p class="text-muted" style="margin:0 0 22px;">Free Press Pass holders who can read Subscriber Exclusives and connect AI agents over <code>/mcp</code>.</p>
+
+  <div class="panel-card">
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr><th>Pass #</th><th>Reader</th><th>Username</th><th>Email</th><th>Active MCP Tokens</th><th>Joined</th></tr>
+        </thead>
+        <tbody>
+          {% for r in readers %}
+            <tr>
+              <td class="text-mono" style="font-size:0.8rem;color:var(--lantern);">{{ r.reader_pass_number }}</td>
+              <td><strong>{{ r.display_name or r.username }}</strong></td>
+              <td class="text-mono" style="font-size:0.82rem;">@{{ r.username }}</td>
+              <td style="font-size:0.86rem;color:var(--text-muted);">{{ r.email or "—" }}</td>
+              <td>{{ tok_counts.get(r.id, 0) }}</td>
+              <td style="font-size:0.82rem;color:var(--text-muted);">{{ r.created_at|format_date }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="6" style="text-align:center;color:var(--text-muted);padding:28px;">
+                No reader accounts registered yet.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Account · {{ site_name }}{% endblock %}
+{% block content %}
+<section class="wrap narrow">
+  <h1>{{ user.username }}</h1>
+  <p class="lede">Premium stories are open on this account. Point an agent at the reader MCP endpoint with your token.</p>
+  <dl class="token-box">
+    <dt>Reader MCP</dt>
+    <dd><code>POST /mcp</code></dd>
+    <dt>API token</dt>
+    <dd><code>{{ user.api_token }}</code></dd>
+    <dt>Authorization</dt>
+    <dd><code>Bearer {{ user.api_token }}</code></dd>
+  </dl>
+  <form method="post" action="/account/token">
+    <button class="btn ghost" type="submit">Issue a new token</button>
+  </form>
+  <p>REST: <a href="/api/articles">/api/articles</a> · send the same Bearer token to read premium bodies.</p>
+</section>
+{% endblock %}

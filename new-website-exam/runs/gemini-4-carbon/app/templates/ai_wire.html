@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Connect Your AI Agent via MCP — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:2rem;">
+  <header style="border-bottom:3px double var(--rule-strong); padding-bottom:1.5rem; margin-bottom:2rem;">
+    <span class="badge badge-mcp">Model Context Protocol · Streamable HTTP &amp; Legacy SSE</span>
+    <h1 style="font-family:var(--font-display); font-size:clamp(2rem, 3.6vw, 2.9rem); margin:0.55rem 0 0.5rem;">
+      The Cedarbrook Lantern AI Agent Wire
+    </h1>
+    <p style="font-family:var(--font-body); font-size:1.18rem; color:var(--ink-secondary); max-width:780px; margin:0;">
+      Local journalism built for both human front-porch reading and autonomous AI agents. Create a free account to receive an HTTP MCP Bearer key so your assistant can search, read, and brief you on every dispatch—including Subscriber Exclusives.
+    </p>
+  </header>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:1.35rem; margin-bottom:2.25rem;">
+    <div class="desk-box">
+      <h3>1. Free Citizen Account</h3>
+      <p style="font-size:0.9rem; color:var(--ink-secondary); margin:0;">
+        Register in seconds at <a href="/register" style="color:var(--accent-amber); font-weight:700;">/register</a> (or via <code>POST /api/auth/register</code>) to automatically mint a personal <code>cbl_usr_...</code> Bearer token.
+      </p>
+    </div>
+    <div class="desk-box">
+      <h3>2. Connect MCP over HTTP</h3>
+      <p style="font-size:0.9rem; color:var(--ink-secondary); margin:0;">
+        Supports both modern <strong>Streamable HTTP</strong> (<code>{{ site_base_url }}/mcp</code>) and <strong>HTTP+SSE</strong> (<code>{{ site_base_url }}/mcp/sse</code>) using Bearer header, <code>X-API-Key</code>, <code>?token=</code>, or Basic Auth.
+      </p>
+    </div>
+    <div class="desk-box">
+      <h3>3. Up-to-Date Briefings</h3>
+      <p style="font-size:0.9rem; color:var(--ink-secondary); margin:0;">
+        Your agent gains tools like <code>get_daily_briefing</code>, <code>get_latest_news</code>, <code>search_news</code>, <code>get_article</code>, <code>list_categories</code>, and <code>manage_reading_list</code>.
+      </p>
+    </div>
+  </div>
+
+  <section style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:2.5rem;" class="editor-split">
+    <div style="background:var(--bg-card); border:1px solid var(--rule-light); border-radius:var(--radius-lg); padding:1.5rem;">
+      <h2 style="font-family:var(--font-display); font-size:1.4rem; margin:0 0 0.75rem;">
+        Reader MCP Configuration
+      </h2>
+      {% if not current_user %}
+      <p style="font-size:0.88rem; color:var(--ink-secondary);">
+        <a href="/register?next=/ai-wire" style="color:var(--accent-amber); font-weight:700;">Create a free account</a> to see your live personal token pre-filled below!
+      </p>
+      {% endif %}
+      <div class="code-terminal" style="margin-bottom:1rem;">
+        <div class="terminal-bar">
+          <span>mcpServers JSON (Claude / Cursor / VS Code)</span>
+          <button type="button" class="almanac-btn" style="color:#fff; border-color:rgba(255,255,255,0.25);" data-copy-target="wire-mcp-cfg">Copy</button>
+        </div>
+        <pre id="wire-mcp-cfg">{
+  "mcpServers": {
+    "cedarbrook-lantern": {
+      "type": "http",
+      "url": "{{ site_base_url }}/mcp",
+      "headers": {
+        "Authorization": "Bearer {{ active_token_value or 'cbl_usr_YOUR_FREE_PASS_KEY' }}"
+      }
+    }
+  }
+}</pre>
+      </div>
+
+      <div class="code-terminal">
+        <div class="terminal-bar">
+          <span>Python Official MCP SDK Example</span>
+          <button type="button" class="almanac-btn" style="color:#fff; border-color:rgba(255,255,255,0.25);" data-copy-target="wire-py-sdk">Copy</button>
+        </div>
+        <pre id="wire-py-sdk">import asyncio
+from mcp import ClientSession
+from mcp.client.streamable_http import streamablehttp_client
+
+async def brief_me():
+    headers = {"Authorization": "Bearer {{ active_token_value or 'cbl_usr_YOUR_FREE_PASS_KEY' }}"}
+    async with streamablehttp_client("{{ site_base_url }}/mcp", headers=headers) as (r, w, _):
+        async with ClientSession(r, w) as session:
+            await session.initialize()
+            res = await session.call_tool("get_daily_briefing", {"max_stories": 3})
+            print(res.content[0].text)
+
+asyncio.run(brief_me())</pre>
+      </div>
+    </div>
+
+    <div style="background:var(--bg-card); border:1px solid var(--rule-light); border-radius:var(--radius-lg); padding:1.5rem;">
+      <h2 style="font-family:var(--font-display); font-size:1.4rem; margin:0 0 0.5rem;">
+        Interactive MCP HTTP Inspector
+      </h2>
+      <p style="font-size:0.88rem; color:var(--ink-secondary); margin:0 0 0.85rem;">
+        Paste any Citizen Press Pass token (or sign in) and dispatch real JSON-RPC 2.0 requests to <code>POST /mcp</code>:
+      </p>
+      <div class="form-group">
+        <label for="mcp-console-token">Bearer Token</label>
+        <input id="mcp-console-token" type="text" class="form-control" style="font-family:var(--font-mono); font-size:0.8rem;" value="{{ active_token_value or '' }}" placeholder="cbl_usr_... (create a free account to mint one)" />
+      </div>
+      <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+        <button type="button" class="btn btn-outline btn-sm" data-mcp-action="initialize">initialize</button>
+        <button type="button" class="btn btn-outline btn-sm" data-mcp-action="tools/list">tools/list</button>
+        <button type="button" class="btn btn-primary btn-sm" data-mcp-action="daily_briefing">get_daily_briefing</button>
+        <button type="button" class="btn btn-spruce btn-sm" data-mcp-action="latest_news">get_latest_news</button>
+      </div>
+      <div class="code-terminal" style="margin-bottom:0.75rem;">
+        <div class="terminal-bar"><span>Outgoing JSON-RPC Request → POST /mcp</span></div>
+        <pre id="mcp-console-req">{"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}</pre>
+      </div>
+      <div class="code-terminal" style="max-height:290px; overflow-y:auto;">
+        <div class="terminal-bar"><span>Live MCP JSON-RPC Response</span></div>
+        <pre id="mcp-console-res">Select an action above to test POST {{ site_base_url }}/mcp ...</pre>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My account{% endblock %}
+{% block content %}
+<section class="workspace">
+<div class="bar"><h1>My account</h1><form action="/logout" method="post"><button class="more">Log out</button></form></div>
+<p>Signed in as <strong>{{user.username}}</strong> · <a href="/saved">Saved stories</a>{% if user.is_admin %} · <a href="/admin">Newsroom</a>{% endif %}</p>
+<div class="panel">
+<h2>Connect an AI agent</h2>
+<p>Give your agent access to the latest news, including premium articles. {% if user.is_admin %}<strong>Your token also allows publishing, editing and deleting stories through the API. Only share it with agents you trust.</strong>{% endif %}</p>
+<h3>1. Add an MCP server</h3>
+<p>Choose Streamable HTTP in your agent’s settings and use this URL.</p>
+<div class="copy"><code>{{request.base_url}}mcp</code><button data-copy="{{request.base_url}}mcp" aria-label="Copy MCP URL">{{icon("copy")}}</button></div>
+<h3>2. Set up authentication</h3>
+<p>Use a bearer token, or add the header <code>Authorization: Bearer YOUR_TOKEN</code>. Generating a new token disconnects previous agents.</p>
+{% if token %}
+<p class="success">Copy your token now. It won’t be shown again.</p>
+<div class="copy"><code id="token">{{token}}</code><button data-copy="{{token}}" aria-label="Copy token">{{icon("copy")}}</button></div>
+{% elif request.query_params.get("revoked") %}<p class="success">Agent access revoked.</p>{% endif %}
+<form class="actions" method="post">
+<button class="btn" name="action" value="issue">Generate token</button>
+<button class="danger" name="action" value="revoke" data-confirm="Disconnect all agents?">Revoke access</button></form>
+<h3>3. Try it out</h3>
+<p>Ask your agent to “Summarize the three latest stories in Cedarbrook.”{% if user.is_admin %} Use <code>publish_article</code> to post or <code>update_article</code> to edit a story.{% endif %}</p>
+<p>Prefer direct queries? Use the same token with the <a href="/docs">REST API</a>.</p>
+</div>
+</section>
+{% endblock %}

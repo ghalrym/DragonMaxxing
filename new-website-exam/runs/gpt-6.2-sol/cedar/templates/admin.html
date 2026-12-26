@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "cards.html" import member_badge %}
+{% block title %}Newsroom · The Cedar Post{% endblock %}
+{% block main_class %}workspace-page{% endblock %}
+{% block content %}
+<header class="page-heading admin-heading">
+  <div><span class="topic">The Cedar Post</span><h1>Newsroom.</h1></div>
+  <div class="button-row">
+    <a class="button outline" href="/account">Agent access</a>
+    <a class="button" href="/admin/new">New story <span aria-hidden="true">+</span></a>
+  </div>
+</header>
+{% if request.query_params.get('saved') in ['published', 'draft'] %}
+  <p class="notice" role="status">{{ 'Story published.' if request.query_params.get('saved') == 'published' else 'Draft saved.' }}</p>
+{% endif %}
+<nav class="filter-nav" aria-label="Filter newsroom stories">
+  <a href="/admin" {% if not state %}aria-current="page"{% endif %}>All stories</a>
+  <a href="/admin?state=published" {% if state == 'published' %}aria-current="page"{% endif %}>Published</a>
+  <a href="/admin?state=drafts" {% if state == 'drafts' %}aria-current="page"{% endif %}>Drafts</a>
+</nav>
+<div class="newsroom-list">
+  {% for story in stories %}
+  <article class="newsroom-row">
+    <div>
+      <div class="story-labels"><span class="topic">{{ story.category.nav_label }}</span>{% if story.premium %}{{ member_badge() }}{% endif %}</div>
+      <h2><a href="/admin/edit/{{ story.slug }}">{{ story.title }}</a></h2>
+      <div class="story-byline">{{ story.byline }} · Updated {{ story.updated_at | story_date }}</div>
+    </div>
+    <div class="newsroom-actions">
+      <span class="status {{ 'published' if story.published_at else '' }}">{{ 'Published' if story.published_at else 'Draft' }}</span>
+      {% if story.published_at %}<a class="arrow-link" href="/articles/{{ story.slug }}">View <span aria-hidden="true">↗</span></a>{% endif %}
+      <a class="button outline" href="/admin/edit/{{ story.slug }}">Edit</a>
+    </div>
+  </article>
+  {% else %}<p class="empty">There are no stories in this view.</p>{% endfor %}
+</div>
+{% endblock %}

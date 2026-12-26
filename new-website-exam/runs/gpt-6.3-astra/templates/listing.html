@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{title}}{% endblock %}
+{% block content %}
+<section class="listing">
+<h1>{{title}}</h1>
+{% if request.url.path=='/search' %}
+<form class="search-bar" action="/search"><input name="q" aria-label="Search" type="search" value="{{q}}" placeholder="Search stories, topics or authors" maxlength="150"><button class="btn">Search</button></form>
+{% if q %}<p>Results for “{{q}}”</p>{% endif %}
+{% endif %}
+{% for a in stories %}{{card(a,'row-story')}}{% else %}
+<p>{{"Select the bookmark on a story to save it here." if request.url.path=='/saved' else 'No matching stories found.'}}</p>
+<a class="more" href="/latest">Browse all stories {{icon('arrow')}}</a>
+{% endfor %}
+{% if number > 1 or has_next %}
+<nav aria-label="Story pages" class="bar">
+{% if number > 1 %}<a class="more" href="{{request.url.include_query_params(page=number-1)}}">Previous page</a>{% endif %}
+<span>Page {{number}}</span>
+{% if has_next %}<a class="more" href="{{request.url.include_query_params(page=number+1)}}">Next page {{icon('arrow')}}</a>{% endif %}
+</nav>
+{% endif %}
+</section>
+{% endblock %}

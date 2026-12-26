@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# If running inside the container or an active local environment with dependencies installed:
+if python3 -c "import app.cli" >/dev/null 2>&1 && [[ -n "${DATABASE_URL:-}" ]]; then
+    exec python3 -m app.cli "$@"
+fi
+
+# Otherwise delegate into the running docker-compose web service:
+cd "$SCRIPT_DIR"
+if docker compose ps --status running web >/dev/null 2>&1; then
+    exec docker compose exec -T web create-admin "$@"
+elif command -v docker-compose >/dev/null 2>&1 && docker-compose ps web >/dev/null 2>&1; then
+    exec docker-compose exec -T web create-admin "$@"
+else
+    echo "Error: Neither local DATABASE_URL environment nor a running Docker 'web' container was detected." >&2
+    echo "Start the stack with 'docker-compose up -d' first, then run './create-admin <user> <pass>'." >&2
+    exit 1
+fi

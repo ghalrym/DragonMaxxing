@@ -1,0 +1,52 @@
+{% from "components.html" import icon, brand, photo, label, bookmark, card with context %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Local news{% endblock %} | Cedarbrook Post</title>
+<link rel="icon" href="/static/mark.svg">
+<link rel="preload" href="/static/serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/site.css">
+<script src="/static/site.js" defer></script>
+</head>
+<body>
+<header>
+<div class="wrap mast">
+<div class="actions"><button data-dialog="menu" aria-label="Open menu">{{icon('menu',23)}}</button><span class="divider"></span>
+<button data-dialog="search" aria-label="Search">{{icon('search',22)}} <span>Search</span></button></div>
+{{brand()}}
+<div class="actions right">
+{% if user %}<a class="mobile-hide" href="/saved">{{icon('bookmark',17)}} Saved</a><a class="btn" href="/account" aria-label="My account">{{icon('user',18)}} <span>Account</span></a>
+{% else %}<a class="mobile-hide" href="/login">Log in</a><a class="btn" href="/register">Join free</a>{% endif %}
+</div>
+</div>
+<nav class="sections" aria-label="News sections">
+<div class="wrap"><a href="/" {% if request.url.path=='/' %}aria-current="page"{% endif %}>Home</a>
+{% for item in sections %}<a {% if category==item or (story and story.category==item) %}aria-current="page"{% endif %} href="/category/{{item|urlencode}}">{{item|section}}</a>{% endfor %}</div>
+</nav>
+</header>
+<dialog id="menu">
+<div class="bar">{{brand()}}<button data-close aria-label="Close menu">{{icon('close')}}</button></div>
+<p class="muted">{{today}}</p>
+<nav>
+<a href="/latest">Latest stories</a>
+{% for item in sections %}<a href="/category/{{item|urlencode}}">{{item}}</a>{% endfor %}
+</nav>
+<nav><a href="/saved">Saved stories</a>
+{% if user %}<a href="/account">Account & agent access</a>
+{% if user.is_admin %}<a href="/admin">Newsroom</a>{% endif %}
+<form method="post" action="/logout"><button>Log out</button></form>
+{% else %}<a href="/login">Log in</a><a href="/register">Join free</a>{% endif %}
+</nav></dialog>
+<dialog id="search">
+<div class="bar"><h2>Search the Post</h2><button data-close aria-label="Close search">{{icon('close')}}</button></div>
+<form class="search-bar" action="/search"><input name="q" type="search" placeholder="Search stories, topics or authors" autofocus required maxlength="150"><button class="btn">Search</button></form>
+</dialog>
+<main class="wrap">{% block content %}{% endblock %}</main>
+<footer><div class="wrap">
+<div>{{brand()}}<p>Independent news from Cedarbrook and the Cedar River valley.</p></div>
+<nav><a href="/latest">Latest stories</a><a href="/account">Connect an agent</a><a href="/docs">REST API</a></nav>
+</div></footer>
+<div id="toast" role="status"></div>
+</body>
+</html>

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} — {{ site_name }}{% endblock %}
+
+{% block top_chrome %}
+  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+{% endblock %}
+
+{% block content %}
+  <article class="article-layout">
+    <header class="article-header">
+      <div class="card-meta-row">
+        <a href="/category/{{ article.category.slug }}" class="badge badge-cat" style="background: {{ article.category.accent_color }};">
+          {{ article.category.name }}
+        </a>
+        {% if article.is_premium %}
+          <span class="badge badge-premium">★ Subscriber Exclusive</span>
+        {% else %}
+          <span class="badge badge-free">Free Dispatch</span>
+        {% endif %}
+        {% if article.created_via_mcp %}
+          <span class="badge badge-mcp">Filed via MCP</span>
+        {% endif %}
+      </div>
+
+      <h1 class="article-title">{{ article.title }}</h1>
+      <p class="article-dek">{{ article.summary }}</p>
+
+      <div class="byline" style="justify-content:center;">
+        <span>By <strong>{{ article.author }}</strong></span>
+        <span>·</span>
+        <span>{{ article.published_at|format_date }}</span>
+        <span>·</span>
+        <span>{{ article.reading_time_minutes }} min read</span>
+      </div>
+    </header>
+
+    {% if article.cover_image_url %}
+      <figure class="article-hero-figure">
+        <img src="{{ article.cover_image_url }}" alt="{{ article.cover_image_caption or article.title }}">
+        {% if article.cover_image_caption %}
+          <figcaption>{{ article.cover_image_caption }}</figcaption>
+        {% endif %}
+      </figure>
+    {% endif %}
+
+    {% if locked %}
+      <!-- Gated preview: never leaks full body -->
+      <div class="article-prose premium-teaser-fade" id="article-prose">
+        {{ teaser_html|safe }}
+      </div>
+
+      <div class="paywall-card" role="region" aria-label="Subscriber Exclusive Gate">
+        <span class="badge badge-premium">★ Subscriber Exclusive · Free Account</span>
+        <h2>Unlock this investigation — for free.</h2>
+        <p>
+          Full access to Cedarbrook Lantern investigative reports never costs a dime. Create a free reader account so you can read every story here <em>and</em> plug live valley news straight into your AI agent via MCP.
+        </p>
+        <div class="paywall-perks">
+          <span>✓ Full premium reporting</span>
+          <span>✓ Personal MCP HTTP token</span>
+          <span>✓ REST API access</span>
+          <span>✓ Zero paywall fees</span>
+        </div>
+        <div class="paywall-actions">
+          <a href="/register?next={{ next_url }}" class="btn btn-lantern btn-lg">Create Free Account</a>
+          <a href="/login?next={{ next_url }}" class="btn btn-outline btn-lg">Sign In to Read</a>
+        </div>
+      </div>
+    {% else %}
+      <div class="article-prose" id="article-prose">
+        {{ body_html|safe }}
+      </div>
+
+      <div class="panel-card" style="margin-top:36px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div>
+          <strong style="font-family:var(--font-serif);font-size:1.1rem;">Want this story in your AI agent?</strong>
+          <div style="font-size:0.86rem;color:var(--text-muted);">
+            Fetch it via REST at <code>/api/v1/articles/{{ article.slug }}</code> or via MCP tool <code>get_article</code>.
+          </div>
+        </div>
+        <a href="/connect-agent" class="btn btn-outline btn-sm">Connect via MCP →</a>
+      </div>
+    {% endif %}
+  </article>
+
+  {% if related_articles %}
+  <section class="related-section" style="margin-top:52px;">
+    <div class="section-header">
+      <h2>Keep Reading</h2>
+      <a href="/category/{{ article.category.slug }}">More in {{ article.category.name }} →</a>
+    </div>
+    <div class="article-grid">
+      {% for rel in related_articles %}
+        <a href="/article/{{ rel.slug }}" class="article-card">
+          <div class="card-image">
+            {% if rel.cover_image_url %}
+              <img src="{{ rel.cover_image_url }}" alt="{{ rel.title }}" loading="lazy">
+            {% else %}
+              <div class="card-image-placeholder">Lantern</div>
+            {% endif %}
+          </div>
+          <div class="card-body">
+            <div class="card-meta-row">
+              <span class="badge badge-cat" style="background: {{ rel.category.accent_color }};">{{ rel.category.name }}</span>
+              {% if rel.is_premium %}
+                <span class="badge badge-premium">★ Exclusive</span>
+              {% endif %}
+            </div>
+            <h3 class="card-title">{{ rel.title }}</h3>
+            <div class="byline">
+              <span>{{ rel.author }}</span>
+              <span>·</span>
+              <span>{{ rel.reading_time_minutes }} min</span>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+{% endblock %}

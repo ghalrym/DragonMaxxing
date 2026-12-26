@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="auth-card">
+    <span class="badge badge-premium" style="margin-bottom:0.65rem;">&#128273; Free Forever · Includes MCP Key</span>
+    <h1>Create Your Free Reader Account</h1>
+    <p style="margin:0 0 1.35rem;color:var(--ink-muted);font-size:0.92rem;">
+      Unlock every Subscriber Exclusive investigation immediately and receive a personal MCP over
+      HTTP Bearer key so your AI agents can brief you on the latest Cedarbrook news.
+    </p>
+
+    {% if error %}
+      <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form action="/register" method="post">
+      <input type="hidden" name="next_url" value="{{ next_url }}" />
+
+      <div class="form-group">
+        <label for="username">Username *</label>
+        <input
+          id="username"
+          name="username"
+          type="text"
+          class="form-control"
+          required
+          autofocus
+          value="{{ form_username|default('') }}"
+          placeholder="cedar_reader"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="display_name">Display Name (optional)</label>
+        <input
+          id="display_name"
+          name="display_name"
+          type="text"
+          class="form-control"
+          value="{{ form_display_name|default('') }}"
+          placeholder="Alex Rivera"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email (optional)</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          class="form-control"
+          value="{{ form_email|default('') }}"
+          placeholder="alex@cedarbrook.org"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password *</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          class="form-control"
+          required
+          minlength="4"
+          placeholder="At least 4 characters"
+        />
+      </div>
+
+      <button type="submit" class="btn btn-amber" style="width:100%;margin-top:0.35rem;">
+        Create Free Account &amp; Generate MCP Key
+      </button>
+    </form>
+
+    <p style="margin:1.35rem 0 0;text-align:center;font-size:0.88rem;color:var(--ink-muted);">
+      Already have a Press Pass?
+      <a href="/login?next={{ next_url }}" style="color:var(--amber);font-weight:700;">
+        Sign in here
+      </a>
+    </p>
+  </div>
+{% endblock %}

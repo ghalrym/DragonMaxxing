@@ -1,0 +1,6 @@
+.venv-check
+__pycache__
+*.pyc
+media
+.git
+.env

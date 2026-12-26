@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}The Cedarbrook Lantern{% endblock %}
+{% block content %}
+<section class="hero-band">
+  <div class="wrap">
+    <p class="kicker">Tonight on the river</p>
+    <h1>Cedarbrook, held up to the light</h1>
+  </div>
+</section>
+
+{% if lead %}
+<section class="wrap lead">
+  <a class="lead-card" href="/article/{{ lead.slug }}">
+    {% if lead.image_path %}
+      <img src="/media/{{ lead.image_path }}" alt="{{ lead.image_alt or lead.title }}">
+    {% endif %}
+    <div>
+      <p class="meta">{{ lead.category.name }} · {{ lead.author }}{% if lead.is_premium %} · <span class="seal">Premium</span>{% endif %}</p>
+      <h2>{{ lead.title }}</h2>
+      <p>{{ lead.excerpt }}</p>
+    </div>
+  </a>
+</section>
+{% endif %}
+
+<section class="wrap desks-grid">
+  <h2>Desks</h2>
+  <div class="desk-cards">
+    {% for category in categories %}
+      <a class="desk-card" href="/category/{{ category.slug }}">
+        <strong>{{ category.name }}</strong>
+        <span>{{ category.article_count }} {% if category.article_count == 1 %}story{% else %}stories{% endif %}</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="wrap stories">
+  <h2>Latest copy</h2>
+  <div class="story-grid">
+    {% for article in articles %}
+      <article class="story-card">
+        <a href="/article/{{ article.slug }}">
+          {% if article.image_path %}
+            <img src="/media/{{ article.image_path }}" alt="{{ article.image_alt or article.title }}">
+          {% endif %}
+          <p class="meta">{{ article.category.name }}{% if article.is_premium %} · <span class="seal">Premium</span>{% endif %}</p>
+          <h3>{{ article.title }}</h3>
+          <p>{{ article.excerpt }}</p>
+        </a>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

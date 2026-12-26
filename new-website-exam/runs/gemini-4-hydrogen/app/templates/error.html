@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} — The Cedarbrook Dispatch{% endblock %}
+
+{% block content %}
+  <div class="auth-card" style="text-align:center; max-width:540px;">
+    <span class="badge badge-cat">HTTP {{ status_code }}</span>
+    <h1 style="margin-top:0.6rem;">{{ heading }}</h1>
+    <p class="section-sub" style="margin-bottom:1.5rem;">{{ message }}</p>
+    <a href="/" class="btn btn-primary">Return to Front Page</a>
+  </div>
+{% endblock %}

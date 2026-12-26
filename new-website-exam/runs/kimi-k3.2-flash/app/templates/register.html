@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-glow">{{ icon('signal', 'icon-xl') }}</div>
+    <span class="eyebrow">FREE FOREVER · NO CARD REQUIRED</span>
+    <h1>Light your lantern. Join the Signal.</h1>
+    <p class="auth-sub">Free accounts unlock every Subscriber Exclusive and give your AI agents live access over MCP.</p>
+    {% if error %}<div class="form-error">{{ error }}</div>{% endif %}
+    <form method="post" action="/register" class="stacked-form">
+      <input type="hidden" name="next" value="{{ next }}">
+      <label>Choose a username
+        <input type="text" name="username" required minlength="3" maxlength="64" autocomplete="username" autofocus placeholder="e.g. cedar_reader">
+      </label>
+      <label>Email <span class="label-optional">(optional)</span>
+        <input type="email" name="email" autocomplete="email" placeholder="you@riverbend.example">
+      </label>
+      <label>Password
+        <input type="password" name="password" required minlength="4" autocomplete="new-password" placeholder="At least 4 characters">
+      </label>
+      <button type="submit" class="btn btn--gold btn--lg full-width">Create free account</button>
+    </form>
+    <div class="auth-foot">Already have an account? <a href="/login{% if next %}?next={{ next }}{% endif %}">Sign in</a></div>
+  </div>
+</div>
+{% endblock %}

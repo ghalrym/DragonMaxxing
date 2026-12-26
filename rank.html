@@ -824,6 +824,10 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
   overflow: hidden;
 }
 .modal.modal-wide { width: min(1220px, 100%); }
+.modal.modal-exam { width: min(1400px, 100%); height: 92vh; max-height: 94vh; }
+.modal.modal-exam .modal-body { flex: 1; min-height: 0; overflow: hidden; padding: 12px 16px; gap: 10px; }
+.modal.modal-exam .inspect-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.modal.modal-exam .inspect-stage img { flex: 1; min-height: 0; max-height: 100%; }
 .modal-head {
   display: flex;
   align-items: center;
@@ -890,6 +894,24 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
   border: 0;
   background: #111114;
   display: block;
+}
+.inspect-iframe.is-exam {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+.exam-auto-pill {
+  position: absolute;
+  left: 7px;
+  top: 7px;
+  z-index: 2;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(17, 17, 20, 0.84);
+  border: 1px solid var(--border-strong);
+  font: 600 10.5px/1 var(--mono);
+  color: var(--ok);
+  backdrop-filter: blur(4px);
 }
 .inspect-audio-box {
   padding: 28px 24px;
@@ -1232,7 +1254,7 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
     <div class="modal-head">
       <div>
         <div class="modal-title" id="combine-title">Combine &amp; Average Friends' Ballots</div>
-        <div class="modal-sub">Drop or paste JSON ballots from you and your friends to average Dragon, Song, and Webdesign scores.</div>
+        <div class="modal-sub">Drop or paste JSON ballots from you and your friends to average Dragon, Song, Webdesign, and News Exam scores.</div>
       </div>
       <button type="button" class="btn btn-ghost btn-sm" id="combine-close">Close</button>
     </div>
@@ -1354,7 +1376,28 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
       };
     });
 
-  // 3 Top-Level Sections -> 7 Sub-Rating Boards
+  const modelById = Object.fromEntries((DATA.models || []).map((m) => [m.id, m]));
+  const newsExamItems = Object.entries(DATA.newsExams || {})
+    .filter(([id, e]) => !excludedSet.has(id) && e && (e.report || e.preview))
+    .map(([id, e]) => {
+      const m = modelById[id];
+      return {
+        id,
+        name: (m && m.name) || e.modelLabel || id,
+        lab: (m && m.lab) || e.lab || "",
+        title: e.title || (m && m.name) || id,
+        preview: e.preview || "",
+        report: e.report || "",
+        reviewJson: e.reviewJson || "",
+        agentScore: typeof e.agentScore === "number" ? e.agentScore : null,
+        agentBreakdown: e.agentBreakdown || null,
+        currentScore: typeof e.score === "number" ? e.score : null,
+        time: e.time || "",
+        summary: e.summary || ""
+      };
+    });
+
+  // 4 Top-Level Sections -> 9 Sub-Rating Boards
   const SECTIONS = [
     {
       id: "dragon",
@@ -1428,6 +1471,45 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
           label: "Webdesign · Aesthetic",
           prompt: "Rank 1–10 on how much you like this website aesthetically.",
           promptNote: "Averaged equally across Information Visibility & Aesthetic for your Webdesign score"
+        }
+      ]
+    },
+    {
+      id: "newsExam",
+      label: "News Exam",
+      noun: "News Site",
+      mediaType: "newsExam",
+      items: newsExamItems,
+      subCats: [
+        {
+          id: "newsExamAesthetic",
+          subKey: "aesthetic",
+          shortLabel: "Aesthetic",
+          label: "News Exam · Aesthetic",
+          reportTab: "screenshots",
+          shotFilter: "aesthetics",
+          prompt: "Rank 1–10 on brand identity, visual design, and creative polish.",
+          promptNote: "Click any card to inspect screenshots & automated audits (REST API, User/Admin MCP, Functional, Architecture & Security are graded automatically)"
+        },
+        {
+          id: "newsExamAdminUx",
+          subKey: "adminUx",
+          shortLabel: "Admin UX",
+          label: "News Exam · Admin UX",
+          reportTab: "screenshots",
+          shotFilter: "admin_ux",
+          prompt: "Rank 1–10 on how simple and effective the /admin posting workflow is.",
+          promptNote: "Review /admin screenshots & workflow notes inside the inspector"
+        },
+        {
+          id: "newsExamUserUx",
+          subKey: "userUx",
+          shortLabel: "User UX",
+          label: "News Exam · User UX",
+          reportTab: "screenshots",
+          shotFilter: "user_ux",
+          prompt: "Rank 1–10 on multi-page reader navigation, paywall flow, and MCP setup UX.",
+          promptNote: "Review multi-page user journey screenshots & paywall flow inside the inspector"
         }
       ]
     }
@@ -1818,6 +1900,11 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
       mediaHtml = `<div class="card-media">
         ${item.preview ? `<img src="${escapeHtml(item.preview)}" alt="${escapeHtml(lbl.primary)}" loading="lazy" draggable="false">` : ""}
       </div>`;
+    } else if (cat.mediaType === "newsExam") {
+      mediaHtml = `<div class="card-media">
+        ${item.agentScore != null ? `<span class="exam-auto-pill" title="Gemini Neon automated audit average (#7–#11)">Auto ${item.agentScore.toFixed(1)}/10</span>` : ""}
+        ${item.preview ? `<img src="${escapeHtml(item.preview)}" alt="${escapeHtml(lbl.primary)}" loading="lazy" draggable="false">` : ""}
+      </div>`;
     } else {
       const isPlaying = playingSongId === item.id && !audioEl.paused;
       if (isPlaying) card.classList.add("is-playing");
@@ -2199,9 +2286,34 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
   const inspectModal = document.getElementById("inspect-modal");
   let inspectCtx = null; // { catId, itemId, webViewMode }
 
-  function openInspector(catId, itemId, webViewMode = "shot") {
-    if (!getItem(catId, itemId)) return;
-    inspectCtx = { catId, itemId, webViewMode };
+  function syncExamReportIframe(cat) {
+    if (!cat || cat.mediaType !== "newsExam") return;
+    const iframe = inspectModal.querySelector(".inspect-iframe.is-exam");
+    if (!iframe || !iframe.contentWindow) return;
+    iframe.contentWindow.postMessage({
+      type: "exam-report:navigate",
+      tab: cat.reportTab || "overview",
+      shotFilter: cat.shotFilter || "all"
+    }, "*");
+  }
+
+  function buildExamReportUrl(item, cat) {
+    if (!item.report) return "";
+    const u = new URL(item.report, location.href);
+    u.searchParams.set("embed", "1");
+    if (state.blindMode) u.searchParams.set("blind", "1");
+    if (cat.reportTab) u.searchParams.set("tab", cat.reportTab);
+    if (cat.shotFilter) u.searchParams.set("shot", cat.shotFilter);
+    return u.href;
+  }
+
+  function openInspector(catId, itemId, webViewMode = null) {
+    const cat = catById[catId];
+    if (!cat || !getItem(catId, itemId)) return;
+    const defaultMode = cat.mediaType === "newsExam" ? "report" : "shot";
+    inspectCtx = { catId, itemId, webViewMode: webViewMode || defaultMode };
+    const modalBox = inspectModal.querySelector(".modal");
+    if (modalBox) modalBox.classList.toggle("modal-exam", cat.mediaType === "newsExam");
     renderInspector(true);
     inspectModal.hidden = false;
   }
@@ -2209,6 +2321,8 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
   function closeInspector() {
     inspectModal.hidden = true;
     inspectCtx = null;
+    const modalBox = inspectModal.querySelector(".modal");
+    if (modalBox) modalBox.classList.remove("modal-exam");
     inspectModal.querySelectorAll("audio").forEach((a) => a.pause());
     inspectModal.querySelectorAll("iframe").forEach((f) => { f.src = "about:blank"; });
   }
@@ -2277,6 +2391,7 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
             setActiveCategory(nextCat);
             renderAll();
             renderInspectorHeaderAndControls();
+            syncExamReportIframe(catById[nextCat]);
           }
         });
       });
@@ -2330,6 +2445,48 @@ body.dock-collapsed:not(.dock-inline) .unranked-lane { display: none; }
           </div>
           ${!state.blindMode && item.summary ? `<p class="inspect-desc">${escapeHtml(item.summary)}</p>` : ""}
         `;
+      } else if (cat.mediaType === "newsExam") {
+        const isReport = webViewMode !== "shot" && item.report;
+        const reportUrl = buildExamReportUrl(item, cat);
+        const ab = item.agentBreakdown;
+        const agentLine = ab
+          ? [
+              ab.apiSchema != null ? `REST ${ab.apiSchema.toFixed(1)}` : "",
+              ab.userMcp != null ? `U-MCP ${ab.userMcp.toFixed(1)}` : "",
+              ab.adminMcp != null ? `A-MCP ${ab.adminMcp.toFixed(1)}` : "",
+              `Func ${ab.functional.toFixed(1)}`,
+              `Arch ${ab.architecture.toFixed(1)}`,
+              `Sec ${ab.userMcpSec.toFixed(1)}/${ab.adminMcpSec.toFixed(1)}/${ab.overallSec.toFixed(1)}`,
+              `(Auto Avg ${item.agentScore != null ? item.agentScore.toFixed(1) : "—"}/10)`
+            ].filter(Boolean).join(" · ")
+          : "";
+        body.innerHTML = `
+          <div class="inspect-top-bar" id="inspect-top-bar"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div class="tabs" style="padding:3px;">
+              <button type="button" class="tab" id="exam-mode-report" aria-selected="${isReport}" style="padding:6px 12px;font-size:12.5px;">Full Audit Report</button>
+              <button type="button" class="tab" id="exam-mode-shot" aria-selected="${!isReport}" style="padding:6px 12px;font-size:12.5px;">Landing Screenshot</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              ${agentLine ? `<span style="font:500 11.5px/1.2 var(--mono);color:var(--text-2);">${escapeHtml(agentLine)}</span>` : ""}
+              ${!state.blindMode && item.report ? `<a class="btn btn-ghost btn-sm" href="${escapeHtml(item.report)}" target="_blank" rel="noopener">Open Report in New Tab ↗</a>` : ""}
+            </div>
+          </div>
+          <div class="inspect-stage">
+            ${isReport
+              ? `<iframe class="inspect-iframe is-exam" src="${escapeHtml(reportUrl)}" title="${escapeHtml(lbl.primary)} Audit Report"></iframe>`
+              : `<img src="${escapeHtml(item.preview)}" alt="${escapeHtml(lbl.primary)}">`}
+          </div>
+          ${!state.blindMode && item.summary ? `<p class="inspect-desc">${escapeHtml(item.summary)}</p>` : ""}
+        `;
+        body.querySelector("#exam-mode-report").addEventListener("click", () => {
+          inspectCtx.webViewMode = "report";
+          renderInspector(true);
+        });
+        body.querySelector("#exam-mode-shot").addEventListener("click", () => {
+          inspectCtx.webViewMode = "shot";
+          renderInspector(true);
+        });
       } else {
         const isLive = webViewMode === "live" && item.url;
         body.innerHTML = `

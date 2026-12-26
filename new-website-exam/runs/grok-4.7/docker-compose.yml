@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: lantern
+      POSTGRES_PASSWORD: lantern
+      POSTGRES_DB: lantern
+    volumes:
+      - lantern_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lantern -d lantern"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://lantern:lantern@db:5432/lantern
+      SECRET_KEY: cedarbrook-lantern-dev-secret
+      UPLOAD_DIR: /app/uploads
+      SEED_DIR: /app/seed_data
+    volumes:
+      - lantern_uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  lantern_pg:
+  lantern_uploads:

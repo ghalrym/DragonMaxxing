@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "cards.html" import art_image, label, member_badge, card %}
+{% block content %}
+<div class="front-heading">
+  <h1>The Front Page</h1>
+  {% if lead %}<time datetime="{{ lead.published_at.date() }}">{{ lead.published_at.strftime('%A, %B') }} {{ lead.published_at.day }}, {{ lead.published_at.year }}</time>{% endif %}
+</div>
+{% if lead %}
+<div class="front-grid">
+  <article class="lead">
+    <a class="lead-image" href="/articles/{{ lead.slug }}" tabindex="-1" aria-hidden="true">{{ art_image(lead, eager=true) }}</a>
+    <div class="story-labels">{{ label(lead) }}{% if lead.premium %}{{ member_badge() }}{% endif %}</div>
+    <h2><a href="/articles/{{ lead.slug }}">{{ lead.title }}</a></h2>
+    <p>{{ lead.summary }}</p>
+    <div class="lead-meta">
+      <span class="story-byline">By {{ lead.byline }}</span>
+      <a class="arrow-link" href="/articles/{{ lead.slug }}">Read the story <span aria-hidden="true">↗</span></a>
+    </div>
+  </article>
+  {% if latest %}
+  <aside class="latest" aria-labelledby="latest-title">
+    <div class="rail-title"><span aria-hidden="true">✦</span><h2 id="latest-title">Latest Dispatches</h2></div>
+    {% for story in latest %}
+      <article class="dispatch">
+        <div class="dispatch-copy">
+          <div class="story-labels">{{ label(story) }}{% if story.premium %}{{ member_badge() }}{% endif %}</div>
+          <h3><a href="/articles/{{ story.slug }}">{{ story.title }}</a></h3>
+          <time datetime="{{ story.published_at.date() }}">{{ story.published_at | story_date }}</time>
+        </div>
+        <a class="thumb" href="/articles/{{ story.slug }}" tabindex="-1" aria-hidden="true">{{ art_image(story) }}</a>
+      </article>
+    {% endfor %}
+    <a class="arrow-link rail-link" href="/search">Explore all stories <span aria-hidden="true">↗</span></a>
+  </aside>
+  {% endif %}
+</div>
+{% else %}
+<p class="empty">Stories will appear here as they’re published.</p>
+{% endif %}
+
+{% if premium_stories %}
+<section class="premium-strip" aria-labelledby="premium-heading">
+  <div class="premium-intro">
+    <span class="premium-kicker"><i aria-hidden="true">✦</i> Cedar Post Premium</span>
+    <h2 id="premium-heading">The deeper read.</h2>
+    <p>Investigations and in-depth local reporting, included with a free Cedar Post account.</p>
+    {% if viewer %}<a class="button light" href="/account">Your account <span aria-hidden="true">↗</span></a>
+    {% else %}<a class="button light" href="/signup">Join free <span aria-hidden="true">↗</span></a>{% endif %}
+  </div>
+  <div class="premium-list">
+    {% for story in premium_stories %}
+    <article>
+      <span class="topic">{{ story.category.nav_label }}</span>
+      <h3><a href="/articles/{{ story.slug }}">{{ story.title }}</a></h3>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if features %}
+<section class="feature-section" aria-labelledby="features-heading">
+  <header class="section-heading">
+    <h2 id="features-heading">Around the Valley</h2>
+    <a class="arrow-link" href="/search">Story archive <span aria-hidden="true">↗</span></a>
+  </header>
+  <div class="story-grid">
+    {% for story in features %}{{ card(story) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="connection-strip">
+  <div>
+    <span class="topic">REST API &amp; MCP</span>
+    <h2>Take the Post with you.</h2>
+    <p>Connect an AI agent to follow the latest Cedarbrook stories.</p>
+  </div>
+  <a class="button outline" href="/developers">Explore the integrations <span aria-hidden="true">↗</span></a>
+</section>
+{% endblock %}

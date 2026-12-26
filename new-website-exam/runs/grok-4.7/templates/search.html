@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Search · {{ site_name }}{% endblock %}
+{% block content %}
+<section class="wrap page-head">
+  <h1>Search</h1>
+  {% if query %}
+    <p class="lede">Results for “{{ query }}”</p>
+  {% endif %}
+</section>
+<section class="wrap stories">
+  {% if query and articles %}
+    <div class="story-grid">
+      {% for article in articles %}
+        <article class="story-card">
+          <a href="/article/{{ article.slug }}">
+            <p class="meta">{{ article.category.name }}{% if article.is_premium %} · <span class="seal">Premium</span>{% endif %}</p>
+            <h3>{{ article.title }}</h3>
+            <p>{{ article.excerpt }}</p>
+          </a>
+        </article>
+      {% endfor %}
+    </div>
+  {% elif query %}
+    <p class="empty">No stories matched that search.</p>
+  {% else %}
+    <p class="empty">Type a name, a creek, or a ferry time.</p>
+  {% endif %}
+</section>
+{% endblock %}

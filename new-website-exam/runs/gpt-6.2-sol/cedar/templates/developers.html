@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}REST API &amp; MCP · The Cedar Post{% endblock %}
+{% block main_class %}workspace-page{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <a class="topic" href="/">The Cedar Post</a>
+  <h1>The Post for developers.</h1>
+  <p>Build with local reporting or bring the latest stories into your AI agent.</p>
+  <div class="button-row">
+  {% if viewer %}<a class="button" href="/account">Manage access keys <span aria-hidden="true">↗</span></a>
+  {% else %}<a class="button" href="/signup?next=/account">Get a free access key <span aria-hidden="true">↗</span></a>{% endif %}
+  </div>
+</header>
+<div class="workspace-grid">
+  <section class="panel">
+    <span class="topic">HTTP · JSON</span>
+    <h2>REST API</h2>
+    <p>List the latest stories, filter by category or search the archive. To read premium stories, send <code>Authorization: Bearer YOUR_KEY</code>.</p>
+    <ul class="endpoint-list">
+      <li><code>GET /api/v1/categories</code><span>Browse all sections.</span></li>
+      <li><code>GET /api/v1/articles</code><span>Filter with <code>category</code>, <code>q</code> or <code>premium</code>. Page with <code>limit</code> and <code>offset</code>.</span></li>
+      <li><code>GET /api/v1/articles/{slug}</code><span>Read a story in Markdown.</span></li>
+    </ul>
+    <a class="arrow-link" href="/docs">Interactive API reference <span aria-hidden="true">↗</span></a>
+  </section>
+  <section class="panel">
+    <span class="topic">Streamable HTTP</span>
+    <h2>Model Context Protocol</h2>
+    <p>Use this remote MCP endpoint and send your access key as a Bearer token.</p>
+    <div class="code-line"><code id="developer-mcp">{{ request.base_url }}mcp</code><button type="button" data-copy="developer-mcp" class="text-button">Copy</button></div>
+    <ul class="endpoint-list">
+      <li><code>list_categories</code><span>Find section names and slugs.</span></li>
+      <li><code>list_articles</code><span>Find the latest matching reports.</span></li>
+      <li><code>read_article</code><span>Read the full story, including premium reporting.</span></li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

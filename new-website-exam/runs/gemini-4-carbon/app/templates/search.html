@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Search Archive — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:2rem;">
+  <header style="border-bottom:2px solid var(--rule-strong); padding-bottom:1.25rem; margin-bottom:1.75rem;">
+    <h1 style="font-family:var(--font-display); font-size:2.2rem; margin:0 0 0.4rem;">
+      Search the Cedarbrook Valley Archive
+    </h1>
+    <p style="color:var(--ink-secondary); margin:0 0 1.25rem;">
+      Full-text search across every headline, byline, council packet investigation, and community dispatch.
+    </p>
+
+    <form method="get" action="/search" class="search-filter-form">
+      <div>
+        <label for="q" style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:0.25rem;">Keyword or Phrase</label>
+        <input id="q" type="search" name="q" value="{{ query }}" placeholder="e.g., chromium, ferry, sourdough, North Ridge..." class="form-control" />
+      </div>
+      <div>
+        <label for="category" style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:0.25rem;">Editorial Desk</label>
+        <select id="category" name="category" class="form-control">
+          <option value="">All Categories</option>
+          {% for cat in nav_categories %}
+            <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="premium" style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:0.25rem;">Access Tier</label>
+        <select id="premium" name="premium" class="form-control">
+          <option value="all" {% if selected_premium == 'all' %}selected{% endif %}>All Dispatches</option>
+          <option value="free" {% if selected_premium == 'free' %}selected{% endif %}>Public Free</option>
+          <option value="premium" {% if selected_premium == 'premium' %}selected{% endif %}>Subscriber Exclusives</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="height:41px;">Search</button>
+    </form>
+  </header>
+
+  <div style="margin-bottom:1rem; font-family:var(--font-mono); font-size:0.82rem; color:var(--ink-muted);">
+    Found {{ results | length }} matching dispatch{% if results | length != 1 %}es{% endif %}{% if query %} for "{{ query }}"{% endif %}.
+  </div>
+
+  {% if results %}
+  <div class="articles-grid">
+    {% for art in results %}
+    <article class="story-card">
+      {% if art.image_url %}
+      <a href="/article/{{ art.slug }}" class="story-card-img">
+        <img src="{{ art.image_url }}" alt="{{ art.image_alt or art.title }}" loading="lazy" />
+      </a>
+      {% endif %}
+      <div class="story-card-body">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <a href="/category/{{ art.category.slug }}" class="badge badge-category">{{ art.category.name }}</a>
+          {% if art.is_premium %}
+            <span class="badge badge-premium">✦ Subscriber Exclusive</span>
+          {% endif %}
+        </div>
+        <h2 class="story-card-title"><a href="/article/{{ art.slug }}">{{ art.title }}</a></h2>
+        <p class="story-card-excerpt">{{ art.summary }}</p>
+        <div class="byline-row">
+          <span class="byline-author">By {{ art.author }}</span>
+          <span>·</span>
+          <span>{{ art.published_at | editorial_date }}</span>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div style="background:var(--bg-card); border:1px solid var(--rule-light); border-radius:var(--radius-md); padding:2.5rem; text-align:center;">
+    <h3 style="font-family:var(--font-display); margin-top:0;">No dispatches matched your query</h3>
+    <p style="color:var(--ink-secondary);">Try searching for <code>Mill Creek</code>, <code>ferry</code>, <code>depot</code>, or <code>observatory</code>.</p>
+    <a href="/search" class="btn btn-outline btn-sm">Reset Filters</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

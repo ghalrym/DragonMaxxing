@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% from "_macros.html" import article_card, premium_badge, icon %}
+
+{% block content %}
+<div class="container front-page">
+  {% if hero %}
+  <section class="hero-grid">
+    <article class="hero-lead" style="--accent: {{ '#d9772b' }}">
+      <a href="/article/{{ hero.slug }}" class="hero-lead__image">
+        {% if hero.image_path %}<img src="{{ hero.image_path }}" alt="{{ hero.image_alt or hero.title }}">{% endif %}
+        <span class="hero-badge">FRONT PAGE · TOP OF THE SIGNAL</span>
+      </a>
+      <div class="hero-lead__body">
+        <div class="hero-lead__meta">
+          <a href="/category/{{ hero.category_slug }}" class="kicker kicker--amber">{{ hero.category }}</a>
+          <span class="mono-muted">{{ hero.published_at | dtformat('%A, %B %d') }}</span>
+        </div>
+        <h1 class="hero-title"><a href="/article/{{ hero.slug }}">{{ hero.title }}</a></h1>
+        {% if hero.subtitle %}<p class="hero-dek">{{ hero.subtitle }}</p>{% endif %}
+        <p class="hero-excerpt">{{ hero.body_markdown | excerpt(52) }}</p>
+        <div class="byline-row">
+          <span class="byline-author">{{ hero.author }}</span>
+          <span class="byline-meta">{{ hero.body_markdown | reading_time }} min read · {{ hero.views }} views</span>
+          <a href="/article/{{ hero.slug }}" class="read-link">Read the full dispatch {{ icon('arrow', 'icon-xs') }}</a>
+        </div>
+      </div>
+    </article>
+
+    <aside class="hero-stack">
+      <div class="stack-header">
+        <span class="eyebrow">ON THE STACK</span>
+        <span class="mono-muted">FRESH OFF THE WIRE</span>
+      </div>
+      {% for item in side_stack %}
+        <article class="stack-item">
+          <span class="stack-item__num mono">0{{ loop.index }}</span>
+          <div>
+            <div class="stack-item__meta">
+              <a href="/category/{{ item.category_slug }}" class="kicker-sm">{{ item.category }}</a>
+              {% if item.is_premium %}<span class="mini-lock" title="Subscriber Exclusive — free account required">{{ icon('lock', 'icon-xs') }}</span>{% endif %}
+            </div>
+            <h2><a href="/article/{{ item.slug }}">{{ item.title }}</a></h2>
+            <span class="stack-item__by">{{ item.author.split(' · ')[0] }} · {{ item.published_at | dtformat('%b %d') }}</span>
+          </div>
+        </article>
+      {% endfor %}
+      <a href="/search" class="stack-more">Browse the full archive →</a>
+    </aside>
+  </section>
+  {% endif %}
+
+  <section class="channel-dial" aria-label="Tune into a channel">
+    <div class="dial-header">
+      <div>
+        <span class="eyebrow">THE VALLEY BAND</span>
+        <h2 class="section-title">Tune into a channel</h2>
+      </div>
+      <span class="mono-muted">8 FREQUENCIES · LIVE PAGES</span>
+    </div>
+    <div class="dial-grid">
+      {% for c in channels %}
+        <a href="/category/{{ c.slug }}" class="dial-card" style="--ch-accent: {{ c.accent }}">
+          <div class="dial-card__top">
+            <span class="dial-icon">{{ icon(c.icon) }}</span>
+            <span class="dial-freq mono">{{ c.freq }}</span>
+          </div>
+          <h3>{{ c.label }}</h3>
+          <p>{{ c.blurb }}</p>
+          <div class="dial-card__foot">
+            <span>{{ c.count }} dispatch{{ 'es' if c.count != 1 else '' }}</span>
+            <span class="dial-tune">Tune in →</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if premium_spotlight %}
+  <section class="lantern-archive">
+    <div class="archive-head">
+      <div>
+        <span class="eyebrow eyebrow--gold">{{ icon('lock', 'icon-xs') }} THE LANTERN ARCHIVE</span>
+        <h2 class="section-title section-title--light">Subscriber Exclusives</h2>
+        <p class="archive-sub">Deep-dive investigations and document-backed reporting. Membership costs $0 forever — your account also unlocks agent access via MCP.</p>
+      </div>
+      <div class="archive-cta">
+        {% if can_premium %}
+          <span class="pill-unlocked">✓ Unlocked on your account — full access</span>
+        {% else %}
+          <a href="/register" class="btn btn--gold">Unlock free — 20 seconds</a>
+          <a href="/login" class="btn btn--outline-light">Sign in</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="archive-grid">
+      {% for a in premium_spotlight %}
+        <article class="archive-card">
+          <a href="/article/{{ a.slug }}" class="archive-card__img">
+            {% if a.image_path %}<img src="{{ a.image_path }}" alt="{{ a.image_alt or a.title }}" loading="lazy">{% endif %}
+            <span class="archive-tag">PREMIUM · FREE WITH ACCOUNT</span>
+          </a>
+          <div class="archive-card__body">
+            <span class="kicker-sm kicker-gold">{{ a.category }}</span>
+            <h3><a href="/article/{{ a.slug }}">{{ a.title }}</a></h3>
+            <p>{{ a.body_markdown | excerpt(28) }}</p>
+            <a href="/article/{{ a.slug }}" class="archive-read">{% if can_premium %}Read dispatch{% else %}Preview &amp; unlock{% endif %} →</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% for shelf in channel_shelves %}
+  <section class="channel-shelf">
+    <div class="shelf-head" style="border-color: {{ shelf.channel.accent }}">
+      <div class="shelf-title-group">
+        <span class="shelf-icon" style="background: {{ shelf.channel.accent }}">{{ icon(shelf.channel.icon) }}</span>
+        <div>
+          <span class="mono-muted">CHANNEL {{ shelf.channel.freq }} FM</span>
+          <h2><a href="/category/{{ shelf.channel.slug }}">{{ shelf.channel.label }}</a></h2>
+        </div>
+      </div>
+      <a href="/category/{{ shelf.channel.slug }}" class="shelf-link" style="color: {{ shelf.channel.accent }}">All {{ shelf.channel.label }} {{ icon('arrow', 'icon-xs') }}</a>
+    </div>
+    <div class="card-grid card-grid--3">
+      {% for a in shelf.articles %}
+        {{ article_card(a) }}
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+
+  <section class="relay-banner">
+    <div class="relay-banner__art">
+      <div class="signal-orbit orbit-1"></div>
+      <div class="signal-orbit orbit-2"></div>
+      <div class="signal-orbit orbit-3"></div>
+      <div class="signal-core">{{ icon('signal', 'icon-xl') }}</div>
+    </div>
+    <div class="relay-banner__text">
+      <span class="eyebrow">MCP OVER HTTP · BUILT FOR YOUR AGENTS</span>
+      <h2 class="section-title">Your AI agent reads the valley with you.</h2>
+      <p>Make a free account and hand your Claude, Cursor, or custom agent a personal API token. Your agent gets a live stream of the latest dispatches — including Subscriber Exclusives unlocked by your membership.</p>
+      <div class="code-strip mono">
+        <span class="code-strip__label">POST</span> {{ request.base_url }}mcp
+        <span class="code-strip__sep">·</span> Authorization: Bearer cbs_u_…
+      </div>
+      <div class="relay-banner__actions">
+        {% if current_user %}
+          <a href="/account" class="btn btn--ink">Open your Agent Relay</a>
+        {% else %}
+          <a href="/register" class="btn btn--ink">Create free account</a>
+        {% endif %}
+        <a href="/developers" class="btn btn--ghost">Agent &amp; REST guide</a>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

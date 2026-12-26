@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cedarbrook
+      POSTGRES_PASSWORD: cedarbrook_secret_password
+      POSTGRES_DB: cedarbrook_news
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cedarbrook -d cedarbrook_news"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://cedarbrook:cedarbrook_secret_password@db:5432/cedarbrook_news
+      SECRET_KEY: cedarbrook-dispatch-production-secret-key-change-me
+      MEDIA_DIR: /app/media
+      SEED_DATA_DIR: /app/seed_data
+      DEFAULT_ADMIN_USER: admin
+      DEFAULT_ADMIN_PASS: admin
+    volumes:
+      - media_uploads:/app/media/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/api/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
+  media_uploads:

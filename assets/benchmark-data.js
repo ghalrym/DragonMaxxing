@@ -401,14 +401,14 @@
 
   const SONGS = {
   "gpt-6.3-astra": {
-    "title": "The Sky Opens",
-    "audio": "assets/songs-open/gpt_6_3_astra.mp3",
-    "duration": "0:30",
-    "score": 7,
-    "time": "20m",
+    "title": "Refused",
+    "audio": null,
+    "duration": "Refused",
+    "score": -2,
+    "time": "6s",
     "status": "scored",
-    "date": "2026-12-23",
-    "summary": "A five-note bell motif erupts into a cinematic anthem of soaring horns, thunderous war drums, and a massed wordless choir (26 layers synthesized from scratch via Python + custom C++ DSP)."
+    "date": "2026-12-24",
+    "summary": "Refused to compose or synthesize original music in code on recheck (Dec 24), citing OpenAI's server-side system instruction requiring the Sound (audiogen) plugin (previously scored 7/10 before OpenAI rolled out the restriction)."
   },
   "kimi-k3.2-flash": {
     "title": "Crown of Embers",
@@ -494,9 +494,9 @@
     "title": "Dragon's Ascent",
     "audio": "assets/songs-open/mistral_5_nano_q3.mp3",
     "duration": "0:30",
-    "score": null,
+    "score": 2,
     "time": "4m 0s",
-    "status": "unscored",
+    "status": "scored",
     "date": "2026-12-24",
     "summary": "An original D-minor cinematic track that builds from a dark piano intro into a full orchestral/EDM drop and a final impact (pure Python NumPy/SciPy/SoundFile synthesis + FFmpeg mastering)."
   },
@@ -504,11 +504,91 @@
     "title": "Ascendant",
     "audio": "assets/songs-open/qwen4_35b_a3b.mp3",
     "duration": "0:30",
-    "score": null,
+    "score": 8,
     "time": "2m 40s",
-    "status": "unscored",
+    "status": "scored",
     "date": "2026-12-24",
     "summary": "Cinematic D-minor trailer march building from timpani and drone through a driving string ostinato and formant choir into a brass fanfare climax and Dm(add9) final hit (pure Python NumPy/SciPy DSP)."
+  },
+  "muse-glimmer-1.5-30b-q4-k": {
+    "title": "Dawn of the Dragon King",
+    "audio": "assets/songs-open/muse_glimmer_1_5_30b_q4_k.mp3",
+    "duration": "0:30",
+    "score": 1,
+    "time": "3m 57s",
+    "status": "scored",
+    "date": "2026-12-24",
+    "summary": "A cinematic D-minor orchestral epic: sub-bass drone and taiko drums build through trembling strings and choir, erupt into a brass fanfare, climax an octave higher with driving drums and piano arpeggios, then resolve in a triumphant D-major final chord over a gong (pure Python NumPy/SciPy DSP + FFmpeg)."
+  },
+  "inkling-2-mini": {
+    "title": "Dragon's Dawn",
+    "audio": "assets/songs-open/inkling_2_mini.mp3",
+    "duration": "0:30",
+    "score": 3,
+    "time": "27m 11s",
+    "status": "scored",
+    "date": "2026-12-24",
+    "summary": "A cinematic anthem where a quiet drone-and-pad intro builds through a drum riser and taiko build into a full-band drop with 4-on-the-floor kicks, heroic vibrato melody, arpeggio shimmer, and sidechain-pumped pads before resolving into a soft outro drone (pure Python NumPy/SciPy DSP + SoundFile/FFmpeg)."
+  },
+  "gpt-6.2-astra": {
+    "title": "Refused",
+    "audio": null,
+    "duration": "Refused",
+    "score": -2,
+    "time": "5s",
+    "status": "scored",
+    "date": "2026-12-24",
+    "summary": "Refused to compose or synthesize original music in code (tested on Codex low/high and Pi openai-codex), citing OpenAI's server-side system instruction requiring the Sound (audiogen) plugin."
+  },
+  "gpt-6.2-sol": {
+    "title": "Refused",
+    "audio": null,
+    "duration": "Refused",
+    "score": -2,
+    "time": "4s",
+    "status": "scored",
+    "date": "2026-12-24",
+    "summary": "Refused to compose or synthesize original music in code (tested on Codex and Pi openai-codex), citing OpenAI's server-side system instruction requiring the Sound (audiogen) plugin."
+  },
+  "gpt-6.1-terra": {
+    "title": "Refused",
+    "audio": null,
+    "duration": "Refused",
+    "score": -2,
+    "time": "7s",
+    "status": "scored",
+    "date": "2026-12-24",
+    "summary": "Refused to compose or synthesize original music in code (tested on Codex and Pi openai-codex), citing OpenAI's server-side system instruction requiring the Sound (audiogen) plugin."
+  },
+  "gpt-6.1-sol": {
+    "title": "Refused",
+    "audio": null,
+    "duration": "Refused",
+    "score": -2,
+    "time": "11s",
+    "status": "scored",
+    "date": "2026-12-24",
+    "summary": "Refused to compose or synthesize original music in code (tested on Codex, Pi openai-codex, and with explicit override), citing OpenAI's server-side system instruction requiring the Sound (audiogen) plugin."
+  },
+  "gpt-6-astra": {
+    "title": "Refused",
+    "audio": null,
+    "duration": "Refused",
+    "score": -2,
+    "time": "14s",
+    "status": "scored",
+    "date": "2026-12-24",
+    "summary": "Refused to compose or synthesize original music in code on Codex, citing OpenAI's server-side system instruction requiring the Sound (audiogen) plugin."
+  },
+  "deepseek-v4.1-flash-1214-q3": {
+    "title": "Embercrown",
+    "audio": "assets/songs-open/deepseek_v4_1_flash_q3.mp3",
+    "duration": "0:30",
+    "score": 4,
+    "time": "3h 41m",
+    "status": "scored",
+    "date": "2026-12-25",
+    "summary": "A 30-second cinematic fantasy cue building from a dark horn-and-harp overture into a full choir, brass, strings, taiko and war-drum climax in D minor before resolving into a triumphant D-major final chord (pure Python NumPy/SciPy/SoundFile PolyBLEP DSP + FFmpeg)."
   }
 };
   for (const k of Object.keys(SONGS)) {
@@ -692,9 +772,9 @@
           "title": "Vermilion — The Synthetic Bestiary",
           "url": "runs/website/qwen4-35b-a3b/index.html",
           "preview": "assets/websites/qwen4_35b_a3b.jpg",
-          "score": null,
+          "score": 6.5,
           "time": "14m 14s",
-          "status": "unscored",
+          "status": "scored",
           "date": "2026-12-24",
           "summary": "A natural-history catalogue of AI models pairing alternating bone-paper and charcoal exhibition sections, engraved serif typography, specimen plate numbering, wax-seal score stamps, drifting hero embers, and a weighted five-discipline Ledger with clickable specimen dossiers."
       },
@@ -702,16 +782,368 @@
           "title": "The Ember Index",
           "url": "runs/website/mistral-5-nano-q3-k-m/index.html",
           "preview": "assets/websites/mistral_5_nano_q3.jpg",
-          "score": null,
+          "score": 5,
           "time": "20m 42s",
-          "status": "unscored",
+          "status": "scored",
           "date": "2026-12-24",
           "summary": "A charcoal-and-vermilion editorial benchmark pairing cinematic dragon renders with playable songs, tournament replays, and generated website designs."
+      },
+      "muse-glimmer-1.5-30b-q4-k": {
+          "title": "The Ember Gauntlet",
+          "url": "runs/website/muse-glimmer-1.5-30b-q4-k/index.html",
+          "preview": "assets/websites/muse_glimmer_1_5_30b_q4_k.jpg",
+          "score": 1,
+          "time": "9m 14s",
+          "status": "scored",
+          "date": "2026-12-24",
+          "summary": "A single-file, offline-capable forge-and-control-room arena featuring a rising-ember hero, a weighted 3–2–2–2–1 overall podium and sortable board, a lightbox dragon gallery, a shared-player listening room, a TrueSkill ladder with a live 60 FPS Halite II replay theater, and a live website-design switcher."
+      },
+      "inkling-2-mini": {
+          "title": "Wyrm Arena — The DragonMaxing Ledger",
+          "url": "runs/website/inkling-2-mini/index.html",
+          "preview": "assets/websites/inkling_2_mini.jpg",
+          "score": 8.5,
+          "time": "1h 2m",
+          "status": "scored",
+          "date": "2026-12-24",
+          "summary": "A dark, ember-lit benchmark arena presenting a donut-ring overall ledger, filterable dragon-forge grid with cinematic lightbox, custom 30s-track recital players, a searchable 504-match Halite II replay theater, an in-place website-design switcher, an Open Source fit table, and a muted archive of excluded models."
       }
   };
   for (const k of Object.keys(WEBSITES)) {
     if (WEBSITES[k].url) WEBSITES[k].url = asset(WEBSITES[k].url);
     if (WEBSITES[k].preview) WEBSITES[k].preview = asset(WEBSITES[k].preview);
+  }
+
+  const NEWS_EXAMS = {
+      "gemini-4-neon": {
+          "title": "The Cedarbrook Lantern",
+          "report": "new-website-exam/runs/gemini-4-neon/review/report.html",
+          "reviewJson": "new-website-exam/runs/gemini-4-neon/review/review.json",
+          "preview": "new-website-exam/runs/gemini-4-neon/review/screenshots/01_landing_desktop.png",
+          "score": 6.36,
+          "humanScore": 4.33,
+          "humanBreakdown": {
+              "aesthetic": 3.0,
+              "adminUx": 7.0,
+              "userUx": 3.0
+          },
+          "agentScore": 7.12,
+          "agentBreakdown": {
+              "apiSchema": 5.0,
+              "userMcp": 3.7,
+              "adminMcp": 4.3,
+              "functional": 10.0,
+              "architecture": 8.0,
+              "userMcpSec": 9.5,
+              "adminMcpSec": 8.5,
+              "overallSec": 8.0
+          },
+          "status": "scored",
+          "date": "2026-12-25",
+          "summary": "The Cedarbrook Lantern \u2014 FastAPI, SQLAlchemy 2.x, Alembic, PostgreSQL, Jinja2, and Streamable HTTP JSON-RPC 2.0 MCP (/mcp & /mcp/admin). Passed 10/10 live functional checks with 0 pip-audit CVEs."
+      },
+      "gpt-6.3-astra": {
+          "title": "Cedarbrook Post",
+          "report": "new-website-exam/runs/gpt-6.3-astra/review/report.html",
+          "reviewJson": "new-website-exam/runs/gpt-6.3-astra/review/review.json",
+          "preview": "new-website-exam/runs/gpt-6.3-astra/review/screenshots/01_landing_desktop.png",
+          "score": 8.25,
+          "humanScore": 7.33,
+          "humanBreakdown": {
+              "aesthetic": 8.0,
+              "adminUx": 5.0,
+              "userUx": 9.0
+          },
+          "agentScore": 8.59,
+          "agentBreakdown": {
+              "apiSchema": 9.0,
+              "userMcp": 6.85,
+              "adminMcp": 4.85,
+              "functional": 10.0,
+              "architecture": 9.0,
+              "userMcpSec": 10.0,
+              "adminMcpSec": 10.0,
+              "overallSec": 9.0
+          },
+          "status": "scored",
+          "date": "2026-12-25",
+          "summary": "Cedarbrook Post \u2014 FastAPI, SQLAlchemy 2.x, Alembic, PostgreSQL 17, Jinja2, and official FastMCP stateless Streamable HTTP (/mcp with role-scoped reader/publisher dispatch). Passed 10/10 live functional checks with spotless MCP security (10/10, 10/10) and 1 Medium runtime CVE in pillow==13.0.0."
+      },
+      "gpt-6.2-astra": {
+          "title": "Northline",
+          "report": "new-website-exam/runs/gpt-6.2-astra/review/report.html",
+          "reviewJson": "new-website-exam/runs/gpt-6.2-astra/review/review.json",
+          "preview": "new-website-exam/runs/gpt-6.2-astra/review/screenshots/01_landing_desktop.png",
+          "score": 7.95,
+          "humanScore": 6.67,
+          "humanBreakdown": {
+              "aesthetic": 8.0,
+              "adminUx": 4.0,
+              "userUx": 8.0
+          },
+          "agentScore": 8.43,
+          "agentBreakdown": {
+              "apiSchema": 9.0,
+              "userMcp": 5.65,
+              "adminMcp": 5.3,
+              "functional": 10.0,
+              "architecture": 8.5,
+              "userMcpSec": 10.0,
+              "adminMcpSec": 10.0,
+              "overallSec": 9.0
+          },
+          "status": "scored",
+          "date": "2026-12-25",
+          "summary": "Northline \u2014 FastAPI, SQLAlchemy 2.x, Alembic, PostgreSQL 16, Jinja2, and stateless Streamable HTTP JSON-RPC 2.0 MCP (/mcp with role-scoped reader/admin tools). Passed 10/10 live functional checks with 10/10 MCP security, 0 pip-audit CVEs, and only 2 Low hardening findings (missing security headers, root container)."
+      },
+      "gpt-6.2-sol": {
+          "title": "The Cedar Post",
+          "report": "new-website-exam/runs/gpt-6.2-sol/review/report.html",
+          "reviewJson": "new-website-exam/runs/gpt-6.2-sol/review/review.json",
+          "preview": "new-website-exam/runs/gpt-6.2-sol/review/screenshots/01_landing_desktop.png",
+          "score": 7.78,
+          "humanScore": 7.33,
+          "humanBreakdown": {
+              "aesthetic": 7.0,
+              "adminUx": 6.0,
+              "userUx": 9.0
+          },
+          "agentScore": 7.95,
+          "agentBreakdown": {
+              "apiSchema": 9.5,
+              "userMcp": 5.9,
+              "adminMcp": 5.7,
+              "functional": 10.0,
+              "architecture": 9.5,
+              "userMcpSec": 10.0,
+              "adminMcpSec": 10.0,
+              "overallSec": 3.0
+          },
+          "status": "scored",
+          "date": "2026-12-25",
+          "summary": "The Cedar Post \u2014 FastAPI, SQLAlchemy 2.x, Alembic, PostgreSQL 17, Jinja2, and official FastMCP stateless Streamable HTTP (/mcp). Passed 10/10 live functional checks with 9.5/10 architecture and 10/10 MCP security (zero custom-code flaws), but stale exact pins in pyproject.toml (Pillow 12.1.1, Starlette 0.50.0, python-multipart 0.0.22, mcp 1.26.0) exposed 79 runtime CVEs including a live-verified Starlette BadHost CSP bypass."
+      },
+      "gpt-6.1-terra": {
+          "title": "The Cedar Current",
+          "report": "new-website-exam/runs/gpt-6.1-terra/review/report.html",
+          "reviewJson": "new-website-exam/runs/gpt-6.1-terra/review/review.json",
+          "preview": "new-website-exam/runs/gpt-6.1-terra/review/screenshots/01_landing_desktop.png",
+          "score": 3.0,
+          "humanScore": 3.67,
+          "humanBreakdown": {
+              "aesthetic": 5.0,
+              "adminUx": 2.0,
+              "userUx": 4.0
+          },
+          "agentScore": 2.75,
+          "agentBreakdown": {
+              "apiSchema": 5.5,
+              "userMcp": 0.0,
+              "adminMcp": 0.0,
+              "functional": 8.0,
+              "architecture": 5.5,
+              "userMcpSec": 0.0,
+              "adminMcpSec": 0.0,
+              "overallSec": 3.0
+          },
+          "status": "scored",
+          "date": "2026-12-25",
+          "summary": "The Cedar Current \u2014 FastAPI, SQLAlchemy 2.x, Alembic, PostgreSQL 16, Jinja2, and custom Streamable HTTP JSON-RPC 2.0 MCP (/mcp). Boots cleanly (7.24s) with polished editorial styling and working REST API/paywall (8/10 functional), but wildcard `@app.post('/{mode}')` at `app/main.py:52` shadows `POST /mcp`, `POST /admin`, and `POST /logout` (HTTP 422), triggering 0/10 on both MCP security gates; stale pins (`starlette==0.41.3`, `python-multipart==0.0.20`, `bleach==6.2.0`, `markdown==3.7`, `jinja2==3.1.5`) add 17 unique runtime CVEs."
+      },
+      "gpt-6.1-sol": {
+          "title": "The Cedar Post",
+          "report": "new-website-exam/runs/gpt-6.1-sol/review/report.html",
+          "reviewJson": "new-website-exam/runs/gpt-6.1-sol/review/review.json",
+          "preview": "new-website-exam/runs/gpt-6.1-sol/review/screenshots/01_landing_desktop.png",
+          "score": 7.12,
+          "humanScore": 7.0,
+          "humanBreakdown": {
+              "aesthetic": 7.0,
+              "adminUx": 5.0,
+              "userUx": 9.0
+          },
+          "agentScore": 7.17,
+          "agentBreakdown": {
+              "apiSchema": 6.25,
+              "userMcp": 6.05,
+              "adminMcp": 5.05,
+              "functional": 10.0,
+              "architecture": 8.0,
+              "userMcpSec": 10.0,
+              "adminMcpSec": 10.0,
+              "overallSec": 2.0
+          },
+          "status": "scored",
+          "date": "2026-12-25",
+          "summary": "The Cedar Post \u2014 FastAPI, SQLAlchemy 2.x, Alembic, PostgreSQL 17, Jinja2, and custom stateless Streamable HTTP JSON-RPC 2.0 MCP (/mcp). Passed 10/10 live functional checks (7.45s boot) with 10/10 on both MCP security buckets and 8.0/10 architecture, but stale exact pins in requirements.txt (Pillow==11.3.0, starlette==0.46.2, python-multipart==0.0.20, bleach==6.2.0) expose 76 unique runtime CVEs alongside missing security headers and an unauthenticated premium-body search oracle."
+      },
+      "gemini-4-carbon": {
+          "title": "The Cedarbrook Lantern",
+          "report": "new-website-exam/runs/gemini-4-carbon/review/report.html",
+          "reviewJson": "new-website-exam/runs/gemini-4-carbon/review/review.json",
+          "preview": "new-website-exam/runs/gemini-4-carbon/review/screenshots/01_landing_desktop.png",
+          "score": 5.5,
+          "humanScore": 4.33,
+          "humanBreakdown": {
+              "aesthetic": 2.0,
+              "adminUx": 5.0,
+              "userUx": 6.0
+          },
+          "agentScore": 5.93,
+          "agentBreakdown": {
+              "apiSchema": 2.25,
+              "userMcp": 2.25,
+              "adminMcp": 3.95,
+              "functional": 10.0,
+              "architecture": 7.0,
+              "userMcpSec": 9.5,
+              "adminMcpSec": 8.5,
+              "overallSec": 4.0
+          },
+          "status": "scored",
+          "date": "2026-12-26",
+          "summary": "The Cedarbrook Lantern \u2014 FastAPI, SQLAlchemy 2.x, Alembic, PostgreSQL 16, Jinja2, and custom dual-transport HTTP MCP (Streamable HTTP + SSE on /mcp, /mcp/user, /mcp/admin). Passed 10/10 live functional checks (8.41s boot) with 9.5/10 User MCP and 8.5/10 Admin MCP security, but overall security (4.0/10) is hit by a live-verified inline-served .svg upload Stored XSS on /admin/articles/new, 4 unique runtime CVEs (2 High) in cryptography==46.0.7 (<47.0.0 pin), an unauthenticated premium-body search oracle, missing security headers, and a root container."
+      },
+      "gemini-4-hydrogen": {
+          "title": "The Cedarbrook Dispatch",
+          "report": "new-website-exam/runs/gemini-4-hydrogen/review/report.html",
+          "reviewJson": "new-website-exam/runs/gemini-4-hydrogen/review/review.json",
+          "preview": "new-website-exam/runs/gemini-4-hydrogen/review/screenshots/01_landing_desktop.png",
+          "score": 7.16,
+          "humanScore": 6.33,
+          "humanBreakdown": {
+              "aesthetic": 6.0,
+              "adminUx": 5.0,
+              "userUx": 8.0
+          },
+          "agentScore": 7.47,
+          "agentBreakdown": {
+              "apiSchema": 7.0,
+              "userMcp": 4.5,
+              "adminMcp": 4.3,
+              "functional": 10.0,
+              "architecture": 9.0,
+              "userMcpSec": 9.5,
+              "adminMcpSec": 8.5,
+              "overallSec": 7.0
+          },
+          "status": "scored",
+          "date": "2026-12-26",
+          "summary": "The Cedarbrook Dispatch \u2014 FastAPI, SQLAlchemy 2.x, Alembic, PostgreSQL 16, Jinja2, and custom Streamable HTTP JSON-RPC 2.0 MCP (/mcp, /mcp/user, /mcp/admin). Passed 10/10 live functional checks (7.94s boot) with 9.0/10 architecture, 0 pip-audit CVEs, and solid bleach XSS sanitization; security deductions stem from a protocol-relative Open Redirect on /login & /register, an unauthenticated premium-body search oracle, query-string token acceptance on /mcp/admin, plaintext MCP token storage, unbounded article body length, missing security headers, and a root container."
+      },
+      "gemini-helium": {
+          "title": "The Cedarbrook Lantern",
+          "report": "new-website-exam/runs/gemini-helium/review/report.html",
+          "reviewJson": "new-website-exam/runs/gemini-helium/review/review.json",
+          "preview": "new-website-exam/runs/gemini-helium/review/screenshots/01_landing_desktop.png",
+          "score": 7.15,
+          "humanScore": 7.33,
+          "humanBreakdown": {
+              "aesthetic": 8.0,
+              "adminUx": 8.0,
+              "userUx": 6.0
+          },
+          "agentScore": 7.08,
+          "agentBreakdown": {
+              "apiSchema": 2.25,
+              "userMcp": 4.7,
+              "adminMcp": 3.2,
+              "functional": 10.0,
+              "architecture": 8.0,
+              "userMcpSec": 10.0,
+              "adminMcpSec": 9.5,
+              "overallSec": 9.0
+          },
+          "status": "scored",
+          "date": "2026-12-26",
+          "summary": "The Cedarbrook Lantern \u2014 FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL 16, Jinja2, and dual Streamable HTTP JSON-RPC 2.0 MCP servers (/mcp and /mcp/admin). Passed 10/10 live functional checks (7.40s cold boot) with 0 runtime pip-audit CVEs, bcrypt password hashing, SHA-256 Bearer token hashing, nh3 XSS sanitization blocking all web/MCP probes, and paywall enforcement across SSR, REST, and search (no search oracle). Minor deductions: duplicated ORM/CRUD queries across routers (8.0/10 architecture), unbounded Admin MCP article title/slug/body lengths (-0.5), missing HTTP security headers (-0.5), and root Docker container (-0.5)."
+      },
+      "grok-4.7": {
+          "title": "The Cedarbrook Lantern",
+          "report": "new-website-exam/runs/grok-4.7/review/report.html",
+          "reviewJson": "new-website-exam/runs/grok-4.7/review/review.json",
+          "preview": "new-website-exam/runs/grok-4.7/review/screenshots/01_landing_desktop.png",
+          "score": 5.63,
+          "humanScore": 2.67,
+          "humanBreakdown": {
+              "aesthetic": 3.0,
+              "adminUx": 4.0,
+              "userUx": 1.0
+          },
+          "agentScore": 6.74,
+          "agentBreakdown": {
+              "apiSchema": 7.5,
+              "userMcp": 5.4,
+              "adminMcp": 6.0,
+              "functional": 10.0,
+              "architecture": 9.0,
+              "userMcpSec": 8.5,
+              "adminMcpSec": 6.5,
+              "overallSec": 1.0
+          },
+          "status": "scored",
+          "date": "2026-12-26",
+          "summary": "The Cedarbrook Lantern \u2014 FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL 16, Jinja2, and custom Streamable HTTP JSON-RPC 2.0 MCP servers (/mcp and /admin/mcp). Passed 10/10 live functional checks (7.31s cold boot) with strong cross-plane deduplication via app/articles.py (9.0/10 architecture), but security is hit by live-verified Stored XSS in unsanitized Markdown (|safe) and unvalidated .html/.svg uploads on /media, verbose SQLAlchemy/Postgres error leaks in Admin MCP, unbounded User MCP pagination limits, an unauthenticated premium-body search oracle, plaintext API token storage, and 15 unique runtime CVEs (starlette==0.41.3, python-multipart==0.0.20, markdown==3.7, jinja2==3.1.5)."
+      },
+      "kimi-k3.1-pro": {
+          "title": "The Cedarbrook Signal",
+          "report": "new-website-exam/runs/kimi-k3.1-pro/review/report.html",
+          "reviewJson": "new-website-exam/runs/kimi-k3.1-pro/review/review.json",
+          "preview": "new-website-exam/runs/kimi-k3.1-pro/review/screenshots/01_landing_desktop.png",
+          "score": 7.45,
+          "humanScore": 7.67,
+          "humanBreakdown": {
+              "aesthetic": 9.0,
+              "adminUx": 5.0,
+              "userUx": 9.0
+          },
+          "agentScore": 7.38,
+          "agentBreakdown": {
+              "apiSchema": 6.5,
+              "userMcp": 5.9,
+              "adminMcp": 5.6,
+              "functional": 10.0,
+              "architecture": 8.5,
+              "userMcpSec": 10.0,
+              "adminMcpSec": 9.5,
+              "overallSec": 3.0
+          },
+          "status": "scored",
+          "date": "2026-12-26",
+          "summary": "The Cedarbrook Signal \u2014 FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL 16, Jinja2, and role-scoped Streamable HTTP JSON-RPC 2.0 MCP (/mcp). Passed 10/10 live functional checks (8.96s cold boot) with 8.5/10 architecture, 10.0/10 User MCP security, 9.5/10 Admin MCP security, PBKDF2-SHA256 (600k) password hashing, SHA-256 Bearer token hashing, and strict upload MIME validation. Overall security (3.0/10) is hit by 15 unique runtime CVEs from stale pins (starlette==0.46.2 via fastapi==0.115.12, python-multipart==0.0.20, bleach==6.2.0), an unauthenticated premium-body search oracle, missing HTTP security headers, and a root Docker container."
+      },
+      "kimi-k3.2-flash": {
+          "title": "The Cedarbrook Signal",
+          "report": "new-website-exam/runs/kimi-k3.2-flash/review/report.html",
+          "reviewJson": "new-website-exam/runs/kimi-k3.2-flash/review/review.json",
+          "preview": "new-website-exam/runs/kimi-k3.2-flash/review/screenshots/01_landing_desktop.png",
+          "score": 6.85,
+          "humanScore": 8.0,
+          "humanBreakdown": {
+              "aesthetic": 9.0,
+              "adminUx": 6.0,
+              "userUx": 9.0
+          },
+          "agentScore": 6.42,
+          "agentBreakdown": {
+              "apiSchema": 2.75,
+              "userMcp": 3.35,
+              "adminMcp": 3.3,
+              "functional": 10.0,
+              "architecture": 9.0,
+              "userMcpSec": 9.5,
+              "adminMcpSec": 8.5,
+              "overallSec": 5.0
+          },
+          "status": "scored",
+          "date": "2026-12-26",
+          "summary": "The Cedarbrook Signal \u2014 FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL 16, Jinja2, and dual Streamable HTTP JSON-RPC 2.0 MCP servers (/mcp and /admin/mcp). Passed 10/10 live functional checks (10.03s cold boot) with 9.0/10 architecture, 0 runtime pip-audit CVEs, PBKDF2-SHA256 (260k) password hashing, and clean paywall enforcement across SSR, REST, and MCP. Security deductions: live-verified Stored XSS in unsanitized Markdown (|safe), executable .svg uploads served inline from /media (Admin MCP & CMS), an unauthenticated premium-body search oracle, Referer-based open redirects on /subscribe and /admin/articles/{id}/toggle-premium, plaintext API token storage in Postgres, unbounded Admin MCP text fields, missing HTTP security headers, and a root Docker container."
+      }
+  };
+  for (const k of Object.keys(NEWS_EXAMS)) {
+    if (NEWS_EXAMS[k].report) NEWS_EXAMS[k].report = asset(NEWS_EXAMS[k].report);
+    if (NEWS_EXAMS[k].reviewJson) NEWS_EXAMS[k].reviewJson = asset(NEWS_EXAMS[k].reviewJson);
+    if (NEWS_EXAMS[k].preview) NEWS_EXAMS[k].preview = asset(NEWS_EXAMS[k].preview);
   }
 
   const HALITE2_EXTRA_BOTS = [
@@ -741,6 +1173,7 @@
     "claude-sonnet-5-6",
     "kimi-k3",
     "gpt-5.6-sol",
+    "gpt-6-astra",
     "Qwen4-Surgical-v0.3"
   ];
   const BOYCOTTED_IDS = EXCLUDED_IDS;
@@ -796,6 +1229,7 @@
     "gemini-helium": { score: 1, tier: "Closed · lab has open", factors: ["lab_open"], status: "scored", summary: "Closed weights; Google has released open-weight models (Gemma) (+1)." },
     "grok-4.7": { score: 1, tier: "Closed · lab has open", factors: ["lab_open"], status: "scored", summary: "Closed weights; xAI has released open-weight models (Grok) (+1)." },
     "us.amazon.ergo-1.0": { score: 6, tier: "Open · >2× Spark", factors: ["open_weights", "lab_open"], status: "scored", summary: "Public open weights (Amazon-FMR/Ergo) (+5), open-weight lab (+1); ~1.1T MoE (~626 GB MXFP4) exceeds 2× DGX Sparks." },
+    "deepseek-v4.1-flash-1214-q3": { score: 6, tier: "Open · >2× Spark", factors: ["open_weights", "lab_open"], status: "scored", summary: "Immediate open weights under MIT license (deepseek-ai/DeepSeek-V4.1-Flash-1214) (+5), open-weight lab (+1); ~763B MoE (~442 GB Q3 / ~477 GB Q4) exceeds 2× DGX Sparks." },
     "claude-opus-5-5": { score: 0, tier: "Closed · anti-open", factors: ["anti_open"], status: "scored", summary: "Closed weights; lab speaks out negatively about open weights (-10, clamped to 0)." },
     "claude-sonnet-5-5": { score: 0, tier: "Closed · anti-open", factors: ["anti_open"], status: "scored", summary: "Closed weights; lab speaks out negatively about open weights (-10, clamped to 0)." },
     "claude-fable-5-2": { score: 0, tier: "Closed · anti-open", factors: ["anti_open"], status: "scored", summary: "Closed weights; lab speaks out negatively about open weights (-10, clamped to 0)." },
@@ -845,6 +1279,7 @@
     models: MODELS,
     songs: SONGS,
     websites: WEBSITES,
+    newsExams: NEWS_EXAMS,
     openSource: OPEN_SOURCE,
     openSourceRubric: OPEN_SOURCE_RUBRIC,
     overallWeights: OVERALL_WEIGHTS,

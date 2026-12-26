@@ -1,0 +1,24 @@
+{% macro story_card(article, number=None) %}
+<article class="story-card">
+  <a class="story-image image-frame" href="/article/{{ article.slug }}">
+    {% if article.image_path %}<img src="{{ article.image_path }}" alt="{{ article.image_alt }}" loading="lazy">{% endif %}
+    {% if article.premium %}<span class="image-badge">Member exclusive</span>{% endif %}
+    {% if number %}<span class="story-number">{{ '%02d'|format(number) }}</span>{% endif %}
+  </a>
+  <div class="story-meta"><a href="/section/{{ article.category.slug }}">{{ article.category.name }}</a><span>{{ article.published_at|date('%b %-d') }}</span></div>
+  <h3><a href="/article/{{ article.slug }}">{{ article.title }}</a></h3>
+  <p>{{ article.dek }}</p>
+  <div class="story-byline">By {{ article.author }} <span>·</span> {{ (article.content.split()|length / 220)|round(0, 'ceil')|int }} min read</div>
+</article>
+{% endmacro %}
+
+{% macro compact_story(article, number=None) %}
+<article class="compact-story">
+  {% if number %}<span class="compact-number">{{ '%02d'|format(number) }}</span>{% endif %}
+  <div><div class="story-meta"><a href="/section/{{ article.category.slug }}">{{ article.category.name }}</a>{% if article.premium %}<span class="tiny-premium">Exclusive</span>{% endif %}</div><h3><a href="/article/{{ article.slug }}">{{ article.title }}</a></h3><div class="story-byline">{{ article.published_at|date('%B %-d') }} · By {{ article.author }}</div></div>
+</article>
+{% endmacro %}
+
+{% macro token_reveal(new_token) %}
+{% if new_token %}<div class="token-reveal" role="alert"><div><span class="eyebrow">Save this now</span><h3>Your new agent token</h3><p>For security, the full token is only shown once.</p></div><div class="copy-field"><code data-token>{{ new_token }}</code><button type="button" data-copy="{{ new_token }}">Copy token</button></div></div>{% endif %}
+{% endmacro %}

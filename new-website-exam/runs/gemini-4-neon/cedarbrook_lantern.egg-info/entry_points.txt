@@ -1,0 +1,3 @@
+[console_scripts]
+create-admin = app.cli:create_admin_main
+seed-lantern = app.cli:seed_main

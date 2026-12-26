@@ -1,0 +1,120 @@
+{% extends "admin/base_admin.html" %}
+
+{% block content %}
+  <div class="admin-header">
+    <div>
+      <h1>Newsroom Command Desk</h1>
+      <p style="margin:0.2rem 0 0;color:var(--adm-muted);font-size:0.9rem;">
+        Manage published stories, toggle Subscriber Exclusive gating in real time, and control
+        your publishing MCP agents.
+      </p>
+    </div>
+    <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+      <a href="/admin/mcp" class="btn btn-ghost">Admin MCP Keys</a>
+      <a href="/admin/articles/new" class="btn btn-amber">+ Publish New Story</a>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Published Stories</div>
+      <div class="stat-value">{{ stats.total_articles }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Subscriber Exclusives</div>
+      <div class="stat-value" style="color:var(--adm-amber);">{{ stats.premium_count }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Open Edition</div>
+      <div class="stat-value" style="color:var(--adm-green);">{{ stats.free_count }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Sections</div>
+      <div class="stat-value">{{ stats.total_categories }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Reader Accounts</div>
+      <div class="stat-value">{{ stats.total_readers }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Active MCP Keys</div>
+      <div class="stat-value">{{ stats.active_tokens }}</div>
+    </div>
+  </div>
+
+  <section class="card" style="overflow-x:auto;">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Story</th>
+          <th>Section</th>
+          <th>Author</th>
+          <th>Access Tier (Click to Toggle)</th>
+          <th>Published</th>
+          <th style="text-align:right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in articles %}
+          <tr>
+            <td style="max-width:340px;">
+              <div style="display:flex;align-items:center;gap:0.75rem;">
+                {% if item.image_url %}
+                  <img
+                    src="{{ item.image_url }}"
+                    alt=""
+                    style="width:52px;height:38px;object-fit:cover;border-radius:6px;flex-shrink:0;"
+                  />
+                {% endif %}
+                <div>
+                  <a href="/articles/{{ item.slug }}" target="_blank" style="font-weight:700;">
+                    {{ item.title }}
+                  </a>
+                  <div style="font-size:0.76rem;color:var(--adm-muted);">
+                    /{{ item.slug }} · {{ item.views_count }} views
+                    {% if item.is_featured %}· <span style="color:var(--adm-amber);">Featured</span>{% endif %}
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td>{{ item.category.name }}</td>
+            <td style="color:var(--adm-muted);">{{ item.author_name }}</td>
+            <td>
+              <form action="/admin/articles/{{ item.id }}/toggle-premium" method="post" style="margin:0;">
+                <button
+                  type="submit"
+                  class="premium-toggle-btn js-premium-toggle {% if item.is_premium %}is-on{% endif %}"
+                  data-toggle-url="/admin/articles/{{ item.id }}/toggle-premium"
+                  title="Toggle Subscriber Exclusive status"
+                >
+                  <span class="toggle-dot"></span>
+                  {% if item.is_premium %}Subscriber Exclusive{% else %}Free Public{% endif %}
+                </button>
+              </form>
+            </td>
+            <td style="color:var(--adm-muted);white-space:nowrap;">
+              {{ item.published_at|format_date("%b %d, %Y") }}
+            </td>
+            <td style="text-align:right;white-space:nowrap;">
+              <a href="/admin/articles/{{ item.id }}/edit" class="btn btn-ghost btn-sm">Edit</a>
+              <form
+                action="/admin/articles/{{ item.id }}/delete"
+                method="post"
+                style="display:inline;"
+                onsubmit="return confirm('Delete this story permanently?');"
+              >
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" style="text-align:center;color:var(--adm-muted);padding:2rem;">
+              No articles published yet. Click "+ Publish New Story" to write your first dispatch.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% endblock %}

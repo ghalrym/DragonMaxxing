@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Newsroom Desk · {{ site_name }}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/lantern-logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/css/admin.css" />
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <img src="/static/img/lantern-logo.svg" alt="Lantern Logo" />
+        <div>
+          <div class="admin-brand-title">{{ site_name }}</div>
+          <div class="admin-brand-sub">Newsroom Command</div>
+        </div>
+      </div>
+
+      <nav class="admin-nav">
+        <a href="/admin" class="{% if active_nav == 'articles' %}active{% endif %}">
+          &#128240; All Dispatches
+        </a>
+        <a href="/admin/articles/new" class="{% if active_nav == 'new' %}active{% endif %}">
+          &#9997;&#65039; Publish New Story
+        </a>
+        <a href="/admin/categories" class="{% if active_nav == 'categories' %}active{% endif %}">
+          &#128193; Sections &amp; Beats
+        </a>
+        <a href="/admin/mcp" class="{% if active_nav == 'mcp' %}active{% endif %}">
+          &#129302; Admin MCP Agent Keys
+        </a>
+        <a href="/" target="_blank" rel="noopener">
+          &#8599; View Public Edition
+        </a>
+      </nav>
+
+      <div style="border-top:1px solid var(--adm-border);padding-top:1rem;">
+        <div style="font-size:0.82rem;color:var(--adm-muted);margin-bottom:0.65rem;">
+          Signed in as <strong style="color:var(--adm-ink);">{{ admin.username }}</strong>
+        </div>
+        <form action="/admin/logout" method="post" style="margin:0;">
+          <button type="submit" class="btn btn-ghost btn-sm" style="width:100%;">
+            Sign Out
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>

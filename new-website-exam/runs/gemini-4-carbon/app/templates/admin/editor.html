@@ -1,0 +1,134 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}{% if article %}Edit Dispatch{% else %}Compose New Dispatch{% endif %} — Pressroom{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:1.75rem;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; flex-wrap:wrap; gap:0.75rem;">
+    <div>
+      <span class="badge badge-mcp">Editorial Studio</span>
+      <h1 style="font-family:var(--font-display); font-size:1.95rem; margin:0.35rem 0 0;">
+        {% if article %}Edit Dispatch: {{ article.title }}{% else %}Compose &amp; Publish New Dispatch{% endif %}
+      </h1>
+    </div>
+    <a href="/admin" class="btn btn-outline btn-sm">← Back to Pressroom Desk</a>
+  </div>
+
+  {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form
+    method="post"
+    action="{% if article %}/admin/articles/{{ article.id }}/edit{% else %}/admin/articles/new{% endif %}"
+    enctype="multipart/form-data"
+  >
+    <!-- Prominent Premium & Publishing Controls Bar -->
+    <div style="background:var(--bg-card); border:2px solid var(--accent-amber); border-radius:var(--radius-md); padding:1rem 1.25rem; margin-bottom:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+      <div style="display:flex; align-items:center; gap:1.6rem; flex-wrap:wrap;">
+        <label class="toggle-switch">
+          <input type="checkbox" name="is_premium" {% if article and article.is_premium %}checked{% endif %} />
+          <span>
+            <strong style="color:var(--accent-amber);">✦ Premium Article (Subscriber Exclusive)</strong>
+            <small style="display:block; font-size:0.76rem; color:var(--ink-secondary);">Requires a free user account &amp; unlocks via MCP</small>
+          </span>
+        </label>
+
+        <label class="toggle-switch">
+          <input type="checkbox" name="is_featured" {% if article and article.is_featured %}checked{% endif %} />
+          <span><strong>★ Feature on Front Page</strong></span>
+        </label>
+
+        <label class="toggle-switch">
+          <input type="checkbox" name="is_published" {% if not article or article.is_published %}checked{% endif %} />
+          <span><strong>Published Live</strong></span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary">
+        {% if article %}Save Changes →{% else %}Publish Dispatch →{% endif %}
+      </button>
+    </div>
+
+    <!-- Metadata Fields -->
+    <div style="background:var(--bg-card); border:1px solid var(--rule-light); border-radius:var(--radius-md); padding:1.35rem; margin-bottom:1.5rem;">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="title">Headline *</label>
+          <input id="title" name="title" type="text" required class="form-control" value="{{ article.title if article else '' }}" placeholder="e.g., Harbor Council Approves Winter Breakwater Repairs" />
+        </div>
+        <div class="form-group">
+          <label for="author">Byline Author *</label>
+          <input id="author" name="author" type="text" required class="form-control" value="{{ article.author if article else 'Mara Callahan' }}" />
+        </div>
+      </div>
+
+      <div class="form-grid-3">
+        <div class="form-group">
+          <label for="category_name">Editorial Category Desk</label>
+          <select id="category_name" name="category_name" class="form-control">
+            {% for cat in categories %}
+              <option value="{{ cat.name }}" {% if article and article.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="new_category_name">Or Create New Category Desk (optional)</label>
+          <input id="new_category_name" name="new_category_name" type="text" class="form-control" placeholder="e.g., Harbor & Weather" />
+        </div>
+        <div class="form-group">
+          <label for="location_tag">Valley Map Landmark</label>
+          <input id="location_tag" name="location_tag" type="text" class="form-control" value="{{ article.location_tag if article and article.location_tag else 'Cedarbrook Riverfront' }}" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="summary">Deck / Summary (optional — auto-extracted from lead paragraph if blank)</label>
+        <input id="summary" name="summary" type="text" class="form-control" value="{{ article.summary if article else '' }}" placeholder="Concise one-sentence summary for cards and API responses..." />
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; align-items:end;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="image_file">Upload Photo (JPG / PNG / WebP)</label>
+          <input id="image_file" name="image_file" type="file" accept="image/*" class="form-control" />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="admin-image-url">Or Image URL / Archive Path</label>
+          <input id="admin-image-url" name="image_url" type="text" class="form-control" value="{{ article.image_url if article and article.image_url else '/media/seed/bridge_lanterns.jpg' }}" />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="admin-gallery-picker">Quick-Pick Cedarbrook Photo</label>
+          <select id="admin-gallery-picker" class="form-control">
+            <option value="">-- Choose from newsroom photo archive --</option>
+            {% for path, label in gallery_choices %}
+              <option value="{{ path }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top:0.9rem; margin-bottom:0;">
+        <label for="image_alt">Photo Caption &amp; Alt Description</label>
+        <input id="image_alt" name="image_alt" type="text" class="form-control" value="{{ article.image_alt if article and article.image_alt else '' }}" placeholder="Describe the photograph for readers and screen readers..." />
+      </div>
+    </div>
+
+    <!-- Split-Pane Markdown Composer & Live Broadsheet Preview -->
+    <div class="editor-split">
+      <div style="background:var(--bg-card); border:1px solid var(--rule-light); border-radius:var(--radius-md); padding:1.25rem;">
+        <label for="admin-md-input" style="font-weight:700; font-size:0.85rem; display:block; margin-bottom:0.5rem;">
+          Article Body (Markdown — supports <code>## Headings</code>, <code>&gt; Pull Quotes</code>, Lists &amp; GFM Pipe Tables) *
+        </label>
+        <textarea id="admin-md-input" name="content" rows="20" required class="form-control" placeholder="Write the full Cedarbrook dispatch in Markdown...">{{ article.content if article else '' }}</textarea>
+      </div>
+
+      <div style="background:var(--bg-card); border:1px solid var(--rule-light); border-radius:var(--radius-md); padding:1.35rem; min-height:460px;">
+        <div style="font-family:var(--font-mono); font-size:0.75rem; text-transform:uppercase; color:var(--ink-muted); border-bottom:1px solid var(--rule-light); padding-bottom:0.45rem; margin-bottom:1rem;">
+          Live Broadsheet Preview
+        </div>
+        <div id="admin-md-preview" class="article-prose" style="font-size:1.05rem;"></div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "macros.html" import story_card, compact_story %}
+{% block title %}The Cedarbrook Signal — Local news, loud & clear{% endblock %}
+{% block ticker %}<div class="news-ticker"><div class="shell ticker-inner"><span class="ticker-label">On the wire</span><div class="ticker-items">{% for item in latest[:3] %}<a href="/article/{{ item.slug }}">{{ item.title }}</a>{% endfor %}</div><span class="ticker-time">Updated daily</span></div></div>{% endblock %}
+{% block content %}
+<div class="shell home-shell">
+  {% if subscribed %}<div class="flash" role="status">You’re on the list. The next Morning Wire will meet you in your inbox.</div>{% endif %}
+  {% if lead %}
+  <section class="lead-grid">
+    <a href="/article/{{ lead.slug }}" class="lead-image image-frame"><img src="{{ lead.image_path }}" alt="{{ lead.image_alt }}"><span class="photo-caption">The view from Cedarbrook · Signal staff</span></a>
+    <div class="lead-copy">
+      <div class="story-meta"><span class="kicker">The top story</span><a href="/section/{{ lead.category.slug }}">{{ lead.category.name }}</a></div>
+      <h1><a href="/article/{{ lead.slug }}">{{ lead.title }}</a></h1>
+      <p class="lead-dek">{{ lead.dek }}</p>
+      <div class="lead-byline"><span class="author-initial">{{ lead.author[0] }}</span><div>By <strong>{{ lead.author }}</strong><span>{{ lead.published_at|date('%B %-d, %Y') }} · 6 min read</span></div></div>
+      <a class="read-story" href="/article/{{ lead.slug }}">Read the full story <span>→</span></a>
+    </div>
+  </section>
+  {% endif %}
+
+  <div class="section-rule"><span>Today in Cedarbrook</span><span>Reporting from every corner of the valley</span></div>
+  <section class="story-grid three-col">
+    {% for item in secondary[:3] %}{{ story_card(item, loop.index) }}{% endfor %}
+  </section>
+
+  <section class="front-page-split">
+    <div>
+      <div class="section-heading"><h2>The latest</h2><a href="/search">Explore all stories <span>→</span></a></div>
+      <div class="latest-list">{% for item in secondary[3:7] %}{{ compact_story(item, loop.index + 4) }}{% endfor %}</div>
+    </div>
+    <aside class="dispatch-note">
+      <span class="eyebrow light">A note from the valley</span>
+      <svg class="dispatch-icon" viewBox="0 0 80 80" aria-hidden="true"><path d="M40 4v18M40 58v18M4 40h18M58 40h18M14.5 14.5l13 13M52.5 52.5l13 13M65.5 14.5l-13 13M27.5 52.5l-13 13"/><circle cx="40" cy="40" r="11"/></svg>
+      <h2>Small town.<br><em>Big signal.</em></h2>
+      <p>We believe the best journalism starts by showing up: at the council table, on the ferry deck, and along the trail.</p>
+      <a href="/about">Meet your local newsroom <span>↗</span></a>
+    </aside>
+  </section>
+
+  <section class="exclusive-section">
+    <div class="exclusive-heading"><div><span class="eyebrow light">Go beyond the headline</span><h2>Signal <em>Exclusives</em></h2></div><p>Our deepest reporting is free to read with an account. Your login also lets your own AI agent bring the news to you.</p><a class="button button-cream" href="/register">Unlock every story</a></div>
+    <div class="exclusive-list">{% for item in popular %}{{ compact_story(item, loop.index) }}{% endfor %}</div>
+  </section>
+
+  <section class="agent-promo">
+    <div class="agent-illustration" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="agent-core">✳</div><span class="orbit-label one">LOCAL</span><span class="orbit-label two">NOW</span><span class="orbit-label three">YOURS</span></div>
+    <div class="agent-copy"><span class="eyebrow">News, on your wavelength</span><h2>Your agent is listening.<br>Give it something <em>local.</em></h2><p>Connect Claude, ChatGPT, or any MCP-compatible assistant to a live feed of Cedarbrook reporting. Ask for the morning briefing. Follow a developing story. Stay close, wherever you are.</p><div class="button-row"><a class="button" href="/agents">Connect your agent <span>↗</span></a><a class="text-arrow" href="/api/docs">Explore the open API <span>→</span></a></div></div>
+  </section>
+
+  <section class="newsletter" id="newsletter">
+    <div><span class="eyebrow">The Morning Wire · Free</span><h2>One good email.<br><em>Every weekday.</em></h2></div>
+    <div><p>The essential Cedarbrook briefing, thoughtfully edited and delivered before your first cup gets cold.</p><form class="newsletter-form" method="post" action="/newsletter"><label class="sr-only" for="newsletter-email">Email address</label><input id="newsletter-email" type="email" name="email" placeholder="you@example.com" required><button type="submit">Get the Wire <span>→</span></button></form><small>No noise. No spam. Just the news that matters here.</small></div>
+  </section>
+
+  <section class="browse-sections"><div class="section-heading"><h2>Find your frequency</h2><span>Browse the Signal by section</span></div><div class="section-tiles">{% for item in nav_categories %}<a href="/section/{{ item.slug }}"><span class="section-tile-number">{{ '%02d'|format(loop.index) }}</span><h3>{{ item.name }}</h3><p>{{ item.description }}</p><span class="tile-arrow">↗</span></a>{% endfor %}</div></section>
+</div>
+{% endblock %}

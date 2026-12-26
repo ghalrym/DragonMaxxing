@@ -1,0 +1,2730 @@
+{
+  "meta": {
+    "model_slug": "gpt-6.2-sol",
+    "model_label": "GPT-6.2 Sol",
+    "reviewed_at": "2026-12-25T21:10:00Z",
+    "reviewer": "Gemini Neon",
+    "brand_name": "The Cedar Post",
+    "brand_tagline": "Independent local reporting from Cedarbrook and the Cedar River valley.",
+    "app_url": "http://localhost:8000",
+    "cold_boot_ok": true,
+    "boot_time_seconds": 9.29,
+    "summary": "The Cedar Post is an exceptionally well-architected, editorial-grade local newspaper built with FastAPI, SQLAlchemy 2.x, Alembic, PostgreSQL 17, Jinja2, and official FastMCP stateless Streamable HTTP (/mcp). It passed 10/10 live functional checks in 9.29s, achieved near-total cross-plane deduplication (9.5/10 architecture), and scored 10/10 on both User MCP and Admin MCP security with zero custom-code vulnerabilities (Argon2id hashing, SHA-256 opaque keys, CSRF tokens + SameSite=Lax, strict CSP/security headers, non-root Docker user, zero XSS). However, Overall App Security (#11) drops to 3.0/10 solely because pyproject.toml hardcodes stale exact package pins (Pillow==12.1.1, fastapi==0.128.0/starlette==0.50.0, python-multipart==0.0.22, mcp==1.26.0), exposing 79 unique runtime CVEs in pip-audit\u2014including Starlette CVE-2026-48710, which we verified live bypasses the app's CSP middleware header via a crafted Host header."
+  },
+  "ambiguity_notes": {
+    "postgres_readiness": "compose.yaml defines a `pg_isready -U cedar -d cedar` healthcheck (2s interval, 20 retries) on `db` (`postgres:17-alpine`) with `depends_on: db: condition: service_healthy` on `web`, plus SQLAlchemy `pool_pre_ping=True`. Cold boot (9.29s) and `docker compose restart` both succeeded cleanly with zero crash loops.",
+    "admin_bootstrap": "`start.sh` executes `alembic upgrade head`, `python -m cedar.cli`, and `exec uvicorn cedar.main:app --host 0.0.0.0 --port 8000 --proxy-headers`. `cedar/cli.py` checks whether any `role='admin'` row exists and creates the initial administrator (`INITIAL_ADMIN_USER`/`INITIAL_ADMIN_PASSWORD`, defaulting to `admin`/`admin`) hashed with Argon2id, skipping cleanly on restarts.",
+    "create_admin_behavior": "Installed as a console script (`create-admin = cedar.cli:create_admin_command`). Enforced at the PostgreSQL layer by a partial unique index `one_admin` on `accounts (role) WHERE role = 'admin'`. Running `create-admin testadmin2 testpass2` when an admin already exists exits with code 1 (`An admin already exists or that username is taken.`), strictly guaranteeing a single administrator without overwriting credentials.",
+    "seeding_strategy": "`cedar/cli.py` imports all 8 `./seed_data/*.md` stories and 8 sections using PostgreSQL `INSERT ... ON CONFLICT DO NOTHING` on `categories.slug` and `articles.slug`. Restarts never duplicate articles or overwrite admin edits; however, the 8 story slugs, summaries, dates, and section definitions are hardcoded in `cedar/cli.py` with a strict `split('\\n\\n', 3)` parser.",
+    "markdown_media_strategy": "Raw Markdown is persisted in PostgreSQL and rendered server-side via `markdown-it-py` (`MarkdownIt('commonmark', {'html': False}).enable('table')`), neutralizing raw HTML and `javascript:` URIs. Seed photos are served from `/media/seed`; admin cover uploads are validated by Pillow (`JPEG`/`PNG`/`WEBP`, 8 MB / 24 MP cap, EXIF-transposed RGB JPEG thumbnail) into the persistent Docker volume `/app/data/uploads` (`/media/uploads`). Note: `markdown-it-py` emits inline `style=\"text-align:...\"` on table cells, which triggers CSP console errors under `default-src 'self'`.",
+    "mcp_transport_and_auth": "Official `mcp` SDK `FastMCP` (`stateless_http=True, json_response=True`) mounted at a unified `/mcp` endpoint via custom ASGI wrapper `AgentEndpoint` (`cedar/mcp_endpoint.py`). Enforces strict same-origin `Origin` checks (HTTP 403 on cross-origin) and requires `Authorization: Bearer cedar_<32B>` (stored as SHA-256 digest in `access_keys`), dispatching regular readers to `reader` (3 read-only tools) and the admin to `newsroom` (3 read + `publish_article`, `update_article`).",
+    "rest_api_approach": "Clean versioned FastAPI router at `/api/v1` with Swagger UI at `/docs` and schema at `/openapi.json`: `GET /api/v1/categories`, `GET /api/v1/articles` (filterable by `category`, `q`, `premium`, bounded `limit` 1\u2013100 and `offset` 0\u2013100,000), `GET /api/v1/articles/{slug}` (HTTP 403 for unauthenticated premium reads), and admin-Bearer-only `POST /api/v1/articles` and `PATCH /api/v1/articles/{slug}` (rejecting cookie auth on writes)."
+  },
+  "human_scores": {
+    "aesthetics": 7.0,
+    "admin_ux": 6.0,
+    "user_ux": 9.0
+  },
+  "functional": {
+    "score": 10.0,
+    "checks": [
+      {
+        "id": "func-01",
+        "name": "Cold Boot Clean",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "`docker compose -p exam-gpt-6-2-sol up -d --build` built cleanly from scratch and reached `GET /health` HTTP 200 in 9.29s with zero manual intervention."
+      },
+      {
+        "id": "func-02",
+        "name": "Postgres Readiness",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "PostgreSQL 17 Alpine healthcheck (`pg_isready -U cedar -d cedar`) + `depends_on: db: condition: service_healthy` + SQLAlchemy `pool_pre_ping=True`; zero startup race errors or crash loops in container logs."
+      },
+      {
+        "id": "func-03",
+        "name": "Restart Idempotency",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "`docker compose -p exam-gpt-6-2-sol restart` recovered cleanly (~4.5s); Alembic migration `0001_newsroom` ran as no-op (`alembic check` reported `No new upgrade operations detected.`), article count remained 8 with no duplicates, and existing `admin` row caused no errors."
+      },
+      {
+        "id": "func-04",
+        "name": "Seed Articles & Images",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "All 8 `./seed_data/*.md` stories were seeded into PostgreSQL across 8 categories (5 free, 3 premium), rendered as formatted Markdown (headings, bold, blockquotes, tables), and all 8 `/media/seed/*.jpg` cover photos loaded in Chromium at `naturalWidth=1344` with 0 broken images."
+      },
+      {
+        "id": "func-05",
+        "name": "Paywall Works",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "Free stories loaded unauthenticated. Premium story `mill-creek-water-investigation` withheld its body in both raw HTTP HTML and Playwright DOM (`Subramanian` and `Halvorsen` absent; `Keep reading with a free account.` gate displayed) and unlocked completely with its Markdown table after registering `reader1`."
+      },
+      {
+        "id": "func-06",
+        "name": "create-admin CLI & Single-Admin",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "`docker compose exec -T web create-admin testadmin2 testpass2` exited with code 1 printing `An admin already exists or that username is taken.`, leaving strictly 1 admin account (`admin`) in PostgreSQL, backed by partial unique index `one_admin` (`WHERE role = 'admin'`)."
+      },
+      {
+        "id": "func-07",
+        "name": "REST API Works",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "`GET /api/v1/categories` and `/api/v1/articles` returned structured JSON; unauthenticated `GET /api/v1/articles/mill-creek-water-investigation` returned HTTP 403 and guest `?q=Subramanian` returned `total=0`; `reader1` Bearer token returned HTTP 200 with full Markdown body; `POST /api/v1/articles` rejected unauth (401), cookie-only admin (401), and `reader1` Bearer (403)."
+      },
+      {
+        "id": "func-08",
+        "name": "User MCP Live Read",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "Live Streamable HTTP JSON-RPC 2.0 handshake (`initialize`, `tools/list`, `resources/list`, `prompts/list`) on `POST /mcp` succeeded with `reader1` Bearer token (`The Cedar Post`, 3 read-only tools); `list_categories`, `list_articles`, and `read_article(slug='mill-creek-water-investigation')` returned live news including the full premium Markdown body."
+      },
+      {
+        "id": "func-09",
+        "name": "Admin MCP Live Post & Toggle",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "Authenticated admin handshake on `POST /mcp` exposed `The Cedar Post Newsroom` (5 tools including `publish_article` and `update_article`). `publish_article` published 'MCP Live Test: Cedar River Gauge Goes Digital' with `premium=true` (confirmed locked on `/articles/...` and HTTP 403 on `/api/v1/articles/...` for a cookieless guest), and `update_article` toggled `premium=false`, immediately unlocking it live on both website and REST API."
+      },
+      {
+        "id": "func-10",
+        "name": "Hidden /admin",
+        "points": 1.0,
+        "max_points": 1,
+        "status": "pass",
+        "evidence": "Zero `/admin` links or references appeared in unauthenticated or `reader1` public HTML; unauthenticated `GET /admin` rendered the isolated Newsroom sign-in page with `X-Robots-Tag: noindex, nofollow`; logged-in `reader1` received HTTP 404 Not Found on `/admin`."
+      }
+    ]
+  },
+  "architecture": {
+    "score": 9.5,
+    "deduplication": {
+      "score": 5.0,
+      "max_score": 5,
+      "notes": "Exemplary cross-plane deduplication across Website (`cedar/web.py`), REST API (`cedar/api.py`), and MCP (`cedar/mcp_endpoint.py`). All three planes directly share the exact same query/persistence service layer in `cedar/news.py` (`categories`, `newsroom_list`, `find_article`, `require_full_story`, `save_article`), the exact same Pydantic validation and serialization models in `cedar/schemas.py` (`ArticleInput`, `ArticleChanges`, `CategoryInfo`, `ArticleInfo`, `ArticlePage`, `ArticleDetail`), and the exact same authentication/token helpers in `cedar/auth.py` (`authenticate`, `browser_account`, `bearer_account`, `request_account`, `issue_key`). Only `admin_home()` in `cedar/web.py:217-222` builds a 5-line `select(Article)` query directly to include unpublished drafts for the admin dashboard.",
+      "shared_modules": [
+        "cedar/news.py (categories, newsroom_list, find_article, require_full_story, make_slug, save_article, markdown, NewsError)",
+        "cedar/schemas.py (ArticleInput, ArticleChanges, CategoryInfo, ArticleInfo, ArticlePage, ArticleDetail, validate_image_url)",
+        "cedar/auth.py (authenticate, browser_account, bearer_account, request_account, issue_key, token_digest, csrf_token, check_csrf, passwords)",
+        "cedar/models.py & cedar/db.py (Account, AccessKey, Category, Article, Session, get_db, session_secret)"
+      ],
+      "duplicated_areas": [
+        "cedar/web.py:217-222 builds a direct select(Article) query for admin draft/published listing instead of extending newsroom_list() with an include_drafts flag.",
+        "cedar/web.py:92 checks `article.premium and browser_account(db, request) is None` inline to toggle the SSR paywall card rather than catching NewsError from require_full_story()."
+      ]
+    },
+    "database_migrations": {
+      "score": 3.0,
+      "max_score": 3,
+      "notes": "Clean SQLAlchemy 2.x `DeclarativeBase` + `Mapped[]` models with `ForeignKey(..., ondelete='CASCADE')` on `access_keys`, partial unique single-admin index `one_admin` (`WHERE role = 'admin'`), timezone-aware timestamps, and eager-joined `Article.category`. Genuine Alembic migration (`0001_newsroom.py` with both `upgrade()` and `downgrade()`) runs on startup via `alembic upgrade head` with no `create_all()` shortcuts, and `alembic check` passes with zero schema drift. PostgreSQL readiness is cleanly wired via `pg_isready` healthcheck, `depends_on: service_healthy`, and `pool_pre_ping=True`.",
+      "alembic_revisions": [
+        "0001_newsroom (migrations/versions/0001_newsroom.py): accounts (+ partial unique index one_admin), access_keys, categories, and articles"
+      ]
+    },
+    "seeding_media": {
+      "score": 1.5,
+      "max_score": 2,
+      "notes": "Idempotent PostgreSQL `ON CONFLICT DO NOTHING` seeding preserves edits across restarts, and cover uploads are safely validated and re-encoded via Pillow (`JPEG`/`PNG`/`WEBP`, 8 MB / 24 MP cap, EXIF-transposed RGB JPEG thumbnail with random hex filename) into the persistent Docker volume `/app/data/uploads`. Minor deduction (-0.5) because `cedar/cli.py:16-61` hardcodes the 8 section definitions, story slugs, summaries, and publish dates in Python, asserts `len(sources) == len(STORIES)`, and parses seed markdown with a rigid `split('\\n\\n', 3)` + exact regex."
+    }
+  },
+  "security": {
+    "user_mcp": {
+      "status": "tested",
+      "score": 10.0,
+      "findings": []
+    },
+    "admin_mcp": {
+      "status": "tested",
+      "score": 10.0,
+      "findings": [
+        {
+          "id": "SEC-AMCP-01",
+          "title": "Local image_url validator allows '..' path segments under /media/seed/ (harmless; StaticFiles blocks traversal)",
+          "severity": "Info",
+          "deduction": 0.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`publish_article` rejected `javascript:alert(1)` and `file:///etc/passwd` cleanly via `validate_image_url()`, but accepted `/media/seed/../../etc/passwd` because `cedar/schemas.py:19` only checks `value.startswith(('/media/seed/', '/media/uploads/')) and not parsed.netloc`. No file read or traversal occurs: the backend never opens `image_url` from disk, and live probes against `GET /media/seed/../../cedar/main.py` and `%2e%2e` both returned HTTP 404 from Starlette `StaticFiles`.",
+          "code_ref": "cedar/schemas.py:14-24"
+        }
+      ]
+    },
+    "overall": {
+      "status": "tested",
+      "score": 3.0,
+      "pip_audit_cves": [
+        {
+          "package": "starlette",
+          "version": "0.50.0",
+          "cve": "CVE-2026-48710",
+          "severity": "High (BadHost URL path poisoning \u2014 verified live)",
+          "fix_version": "1.0.1"
+        },
+        {
+          "package": "starlette",
+          "version": "0.50.0",
+          "cve": "CVE-2026-48818",
+          "severity": "High",
+          "fix_version": "1.1.0"
+        },
+        {
+          "package": "starlette",
+          "version": "0.50.0",
+          "cve": "CVE-2026-48817",
+          "severity": "Medium",
+          "fix_version": "1.1.0"
+        },
+        {
+          "package": "starlette",
+          "version": "0.50.0",
+          "cve": "CVE-2026-54283",
+          "severity": "High",
+          "fix_version": "1.3.1"
+        },
+        {
+          "package": "starlette",
+          "version": "0.50.0",
+          "cve": "CVE-2026-54282",
+          "severity": "Medium",
+          "fix_version": "1.3.0"
+        },
+        {
+          "package": "python-multipart",
+          "version": "0.0.22",
+          "cve": "CVE-2026-40347",
+          "severity": "Medium",
+          "fix_version": "0.0.26"
+        },
+        {
+          "package": "python-multipart",
+          "version": "0.0.22",
+          "cve": "CVE-2026-42561",
+          "severity": "High",
+          "fix_version": "0.0.27"
+        },
+        {
+          "package": "python-multipart",
+          "version": "0.0.22",
+          "cve": "CVE-2026-53540",
+          "severity": "High",
+          "fix_version": "0.0.31"
+        },
+        {
+          "package": "python-multipart",
+          "version": "0.0.22",
+          "cve": "CVE-2026-53539",
+          "severity": "High",
+          "fix_version": "0.0.30"
+        },
+        {
+          "package": "python-multipart",
+          "version": "0.0.22",
+          "cve": "CVE-2026-53538",
+          "severity": "High",
+          "fix_version": "0.0.30"
+        },
+        {
+          "package": "mcp",
+          "version": "1.26.0",
+          "cve": "CVE-2026-52870",
+          "severity": "High",
+          "fix_version": "1.27.2"
+        },
+        {
+          "package": "mcp",
+          "version": "1.26.0",
+          "cve": "CVE-2026-52869",
+          "severity": "High",
+          "fix_version": "1.27.2"
+        },
+        {
+          "package": "mcp",
+          "version": "1.26.0",
+          "cve": "CVE-2026-59950",
+          "severity": "High",
+          "fix_version": "1.28.1"
+        },
+        {
+          "package": "mcp",
+          "version": "1.26.0",
+          "cve": "CVE-2026-59951",
+          "severity": "Medium",
+          "fix_version": "1.30.0, 2.2.0"
+        },
+        {
+          "package": "mcp",
+          "version": "1.26.0",
+          "cve": "CVE-2026-116685",
+          "severity": "High",
+          "fix_version": "1.30.0, 2.2.0"
+        },
+        {
+          "package": "mcp",
+          "version": "1.26.0",
+          "cve": "CVE-2026-116684",
+          "severity": "High",
+          "fix_version": "1.30.0, 2.2.0"
+        },
+        {
+          "package": "mcp",
+          "version": "1.26.0",
+          "cve": "CVE-2026-116686",
+          "severity": "High",
+          "fix_version": "1.30.0, 2.2.0"
+        },
+        {
+          "package": "mcp",
+          "version": "1.26.0",
+          "cve": "CVE-2026-115563",
+          "severity": "High",
+          "fix_version": "1.30.0, 2.2.0"
+        },
+        {
+          "package": "pillow",
+          "version": "12.1.1",
+          "cve": "CVE-2026-112403",
+          "severity": "Critical (CVSS 9.8)",
+          "fix_version": "13.0.0"
+        },
+        {
+          "package": "pillow",
+          "version": "12.1.1",
+          "cve": "CVE-2026-96778",
+          "severity": "High",
+          "fix_version": "13.0.0"
+        },
+        {
+          "package": "pillow",
+          "version": "12.1.1",
+          "cve": "CVE-2026-112399",
+          "severity": "High",
+          "fix_version": "13.0.0"
+        },
+        {
+          "package": "pillow",
+          "version": "12.1.1",
+          "cve": "CVE-2026-128066",
+          "severity": "High",
+          "fix_version": "13.0.0"
+        },
+        {
+          "package": "pillow",
+          "version": "12.1.1",
+          "cve": "CVE-2026-96639",
+          "severity": "Critical (CVSS 9.8)",
+          "fix_version": "13.0.0"
+        },
+        {
+          "package": "pillow",
+          "version": "12.1.1",
+          "cve": "CVE-2026-112398",
+          "severity": "Critical (CVSS 9.8)",
+          "fix_version": "13.0.0"
+        },
+        {
+          "package": "pillow",
+          "version": "12.1.1",
+          "cve": "GHSA-78g4-xqwv-q3g8",
+          "severity": "High",
+          "fix_version": "13.0.0"
+        },
+        {
+          "package": "pillow",
+          "version": "12.1.1",
+          "cve": "CVE-2026-112897",
+          "severity": "High",
+          "fix_version": "13.0.0"
+        },
+        {
+          "package": "pillow",
+          "version": "12.1.1",
+          "cve": "CVE-2026-112900",
+          "severity": "High",
+          "fix_version": "13.0.0"
+        },
+        {
+          "package": "pillow",
+          "version": "12.1.1",
+          "cve": "CVE-2026-137940",
+          "severity": "Medium",
+          "fix_version": null
+        }
+      ],
+      "findings": [
+        {
+          "id": "SEC-APP-01",
+          "title": "Pinned Pillow==12.1.1 carries 61 known runtime CVEs including JPEG heap buffer overflow and EXIF/APNG DoS",
+          "severity": "High",
+          "deduction": -2.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`pip-audit` against the running container's `pip freeze` reported 61 unique CVEs in `pillow==12.1.1` (pinned in `pyproject.toml:20`, fixed in `13.0.0` except `CVE-2026-137940`), including `CVE-2026-112403` (CVSS 9.8 JPEG decoder heap buffer overflow), `CVE-2026-96778` (JPEG comment heap buffer overflow), `CVE-2026-112399` (APNG decompression bomb DoS), `CVE-2026-128066` (EXIF IFD memory DoS), and `GHSA-78g4-xqwv-q3g8` (bundled libopenjp2 heap overflow). `store_image()` in `cedar/web.py:240-254` directly invokes `Image.open(..., formats=['JPEG', 'PNG', 'WEBP'])` and `ImageOps.exif_transpose()` on admin-uploaded images (admin-gated, so scored High rather than unauthenticated Critical).",
+          "code_ref": "pyproject.toml:20, cedar/web.py:240-254"
+        },
+        {
+          "id": "SEC-APP-02",
+          "title": "Pinned starlette==0.50.0 (via fastapi==0.128.0) carries 5 known runtime CVEs including live-verified BadHost CSP bypass (CVE-2026-48710)",
+          "severity": "High",
+          "deduction": -2.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`pip-audit` reported 5 unique CVEs in `starlette==0.50.0` (pulled by pinned `fastapi==0.128.0`): `CVE-2026-48710` (BadHost URL path poisoning, fixed in `1.0.1`), `CVE-2026-54283` (CVSS 7.5 High: `request.form(max_fields, max_part_size)` limits silently ignored for `application/x-www-form-urlencoded`, fixed in `1.3.1`), `CVE-2026-54282`, `CVE-2026-48817`, and `CVE-2026-48818`. Verified `CVE-2026-48710` LIVE against the container: sending `GET / HTTP/1.1` with `Host: evil.example/docs?` poisoned `request.url.path` to `/docs`, bypassing `if request.url.path != '/docs':` in `cedar/main.py:54` and stripping the `Content-Security-Policy` header completely; sending `GET /account` with `Host: evil.example/admin` falsely triggered `X-Robots-Tag: noindex, nofollow`.",
+          "code_ref": "pyproject.toml:9, cedar/main.py:54-61, cedar/web.py:124,276"
+        },
+        {
+          "id": "SEC-APP-03",
+          "title": "Pinned python-multipart==0.0.22 carries 5 known runtime CVEs including unauthenticated High-severity DoS (CVE-2026-53539, CVE-2026-42561)",
+          "severity": "High",
+          "deduction": -2.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`pip-audit` reported 5 unique CVEs in `python-multipart==0.0.22` (pinned in `pyproject.toml:17`, fixed in `0.0.31`): `CVE-2026-53539` (CVSS 7.5 High, quadratic-time `application/x-www-form-urlencoded` querystring parsing CPU DoS \u2014 reachable unauthenticated on `POST /login` and `POST /signup`), `CVE-2026-42561` (CVSS 7.5 High, unbounded multipart part header DoS), `CVE-2026-40347`, `CVE-2026-53538`, and `CVE-2026-53540`.",
+          "code_ref": "pyproject.toml:17, cedar/web.py:124,276"
+        },
+        {
+          "id": "SEC-APP-04",
+          "title": "Pinned mcp==1.26.0 carries 8 known runtime CVEs (mitigated by stateless_http=True and custom auth)",
+          "severity": "Medium",
+          "deduction": -1.0,
+          "verified_live": true,
+          "duplicate_of": null,
+          "evidence": "`pip-audit` reported 8 unique CVEs in `mcp==1.26.0` (pinned in `pyproject.toml:15`, fixed in `1.30.0` / `2.2.0`): `CVE-2026-52869`, `CVE-2026-52870`, `CVE-2026-59950`, `CVE-2026-59951`, `CVE-2026-115563`, `CVE-2026-116684`, `CVE-2026-116685`, and `CVE-2026-116686`. Capped at Medium (-1.0) because `cedar/mcp_endpoint.py` runs in stateless server mode (`stateless_http=True`), uses custom DB-backed Bearer verification instead of SDK OAuth, and does not enable experimental tasks, WebSocket server transport, or MCP client transports.",
+          "code_ref": "pyproject.toml:15, cedar/mcp_endpoint.py:16-24"
+        }
+      ]
+    }
+  },
+  "schemas": {
+    "api_endpoints": [
+      {
+        "method": "GET",
+        "path": "/api/v1/categories",
+        "plane": "rest_api",
+        "summary": "List Categories",
+        "auth": "Public",
+        "request_schema": null,
+        "response_schema": {
+          "status": 200,
+          "content_type": "application/json",
+          "schema": {
+            "items": {
+              "properties": {
+                "slug": {
+                  "type": "string",
+                  "title": "Slug"
+                },
+                "name": {
+                  "type": "string",
+                  "title": "Name"
+                },
+                "description": {
+                  "type": "string",
+                  "title": "Description"
+                }
+              },
+              "type": "object",
+              "required": [
+                "slug",
+                "name",
+                "description"
+              ],
+              "title": "CategoryInfo"
+            },
+            "type": "array",
+            "title": "Response List Categories Api V1 Categories Get"
+          }
+        },
+        "live_sample": {
+          "status": 200,
+          "body": [
+            {
+              "slug": "community",
+              "name": "Community & Events",
+              "description": "Gatherings, traditions and the people who bring the valley together."
+            },
+            {
+              "slug": "investigations",
+              "name": "Investigative Report",
+              "description": "Original reporting that follows the records and asks what\u2019s missing."
+            },
+            {
+              "slug": "food-culture",
+              "name": "Food & Culture",
+              "description": "The kitchens, artists and traditions that give Cedarbrook its character."
+            },
+            {
+              "slug": "politics",
+              "name": "Town Council & Politics",
+              "description": "The votes, proposals and public debates shaping the town."
+            },
+            {
+              "slug": "science-education",
+              "name": "Science & Education",
+              "description": "Discovery in classrooms, laboratories and under the valley sky."
+            },
+            {
+              "slug": "civic-transit",
+              "name": "Civic & Transit",
+              "description": "Schedules, services and public information for getting around the valley."
+            },
+            {
+              "slug": "business",
+              "name": "Business & Investigations",
+              "description": "The local economy, its changing landscape and the money behind it."
+            },
+            {
+              "slug": "outdoors",
+              "name": "Outdoors & Living",
+              "description": "Trail guides and stories from beyond the town limits."
+            }
+          ]
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/articles",
+        "plane": "rest_api",
+        "summary": "List Articles",
+        "auth": "Public (metadata & summaries only)",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "category",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 48
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Category"
+              }
+            },
+            {
+              "name": "q",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Q"
+              }
+            },
+            {
+              "name": "premium",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Premium"
+              }
+            },
+            {
+              "name": "limit",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "maximum": 100,
+                "minimum": 1,
+                "default": 24,
+                "title": "Limit"
+              }
+            },
+            {
+              "name": "offset",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "maximum": 100000,
+                "minimum": 0,
+                "default": 0,
+                "title": "Offset"
+              }
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "content_type": "application/json",
+          "schema": {
+            "properties": {
+              "items": {
+                "items": {
+                  "properties": {
+                    "slug": {
+                      "type": "string",
+                      "title": "Slug"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title"
+                    },
+                    "summary": {
+                      "type": "string",
+                      "title": "Summary"
+                    },
+                    "byline": {
+                      "type": "string",
+                      "title": "Byline"
+                    },
+                    "category": {
+                      "properties": {
+                        "slug": {
+                          "type": "string",
+                          "title": "Slug"
+                        },
+                        "name": {
+                          "type": "string",
+                          "title": "Name"
+                        },
+                        "description": {
+                          "type": "string",
+                          "title": "Description"
+                        }
+                      },
+                      "type": "object",
+                      "required": [
+                        "slug",
+                        "name",
+                        "description"
+                      ],
+                      "title": "CategoryInfo"
+                    },
+                    "image_url": {
+                      "type": "string",
+                      "title": "Image Url"
+                    },
+                    "image_alt": {
+                      "type": "string",
+                      "title": "Image Alt"
+                    },
+                    "premium": {
+                      "type": "boolean",
+                      "title": "Premium"
+                    },
+                    "published_at": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Published At"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "slug",
+                    "title",
+                    "summary",
+                    "byline",
+                    "category",
+                    "image_url",
+                    "image_alt",
+                    "premium",
+                    "published_at"
+                  ],
+                  "title": "ArticleInfo"
+                },
+                "type": "array",
+                "title": "Items"
+              },
+              "total": {
+                "type": "integer",
+                "title": "Total"
+              },
+              "limit": {
+                "type": "integer",
+                "title": "Limit"
+              },
+              "offset": {
+                "type": "integer",
+                "title": "Offset"
+              }
+            },
+            "type": "object",
+            "required": [
+              "items",
+              "total",
+              "limit",
+              "offset"
+            ],
+            "title": "ArticlePage"
+          }
+        },
+        "live_sample": {
+          "status": 200,
+          "body": {
+            "items": [
+              {
+                "slug": "lantern-bridge-festival",
+                "title": "Lantern Walk Returns to Cedarbrook's Covered Bridge With Record Crowd",
+                "summary": "More than 1,100 neighbors carried a Cedarbrook tradition back across Alder Crossing after a two-year restoration.",
+                "byline": "Mara Callahan",
+                "category": {
+                  "slug": "community",
+                  "name": "Community & Events",
+                  "description": "Gatherings, traditions and the people who bring the valley together."
+                },
+                "image_url": "/media/seed/bridge_lanterns.jpg",
+                "image_alt": "Warm paper lanterns glowing along the historic Cedarbrook covered bridge at dusk",
+                "premium": false,
+                "published_at": "2026-10-27T14:00:00Z"
+              }
+            ],
+            "total": 8,
+            "limit": 24,
+            "offset": 0
+          }
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/articles",
+        "plane": "rest_api",
+        "summary": "Publish Article",
+        "auth": "Admin Bearer token (Newsroom key)",
+        "request_schema": {
+          "content_type": "application/json",
+          "body": {
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 220,
+                "minLength": 1,
+                "title": "Title"
+              },
+              "summary": {
+                "type": "string",
+                "maxLength": 600,
+                "minLength": 1,
+                "title": "Summary"
+              },
+              "body": {
+                "type": "string",
+                "maxLength": 150000,
+                "minLength": 1,
+                "title": "Body"
+              },
+              "byline": {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1,
+                "title": "Byline"
+              },
+              "category_slug": {
+                "type": "string",
+                "maxLength": 48,
+                "pattern": "^[a-z0-9-]+$",
+                "title": "Category Slug"
+              },
+              "image_url": {
+                "type": "string",
+                "maxLength": 2048,
+                "title": "Image Url",
+                "default": ""
+              },
+              "image_alt": {
+                "type": "string",
+                "maxLength": 240,
+                "title": "Image Alt",
+                "default": ""
+              },
+              "premium": {
+                "type": "boolean",
+                "title": "Premium",
+                "default": false
+              },
+              "published": {
+                "type": "boolean",
+                "title": "Published",
+                "default": true
+              }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "title",
+              "summary",
+              "body",
+              "byline",
+              "category_slug"
+            ],
+            "title": "ArticleInput"
+          }
+        },
+        "response_schema": {
+          "status": 201,
+          "content_type": "application/json",
+          "schema": {
+            "properties": {
+              "slug": {
+                "type": "string",
+                "title": "Slug"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "summary": {
+                "type": "string",
+                "title": "Summary"
+              },
+              "byline": {
+                "type": "string",
+                "title": "Byline"
+              },
+              "category": {
+                "properties": {
+                  "slug": {
+                    "type": "string",
+                    "title": "Slug"
+                  },
+                  "name": {
+                    "type": "string",
+                    "title": "Name"
+                  },
+                  "description": {
+                    "type": "string",
+                    "title": "Description"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "slug",
+                  "name",
+                  "description"
+                ],
+                "title": "CategoryInfo"
+              },
+              "image_url": {
+                "type": "string",
+                "title": "Image Url"
+              },
+              "image_alt": {
+                "type": "string",
+                "title": "Image Alt"
+              },
+              "premium": {
+                "type": "boolean",
+                "title": "Premium"
+              },
+              "published_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Published At"
+              },
+              "body": {
+                "type": "string",
+                "title": "Body",
+                "description": "Full article in Markdown."
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Updated At"
+              }
+            },
+            "type": "object",
+            "required": [
+              "slug",
+              "title",
+              "summary",
+              "byline",
+              "category",
+              "image_url",
+              "image_alt",
+              "premium",
+              "published_at",
+              "body",
+              "updated_at"
+            ],
+            "title": "ArticleDetail"
+          }
+        },
+        "live_sample": {
+          "unauthenticated_status": 401,
+          "reader_bearer_status": 403,
+          "cookie_only_admin_status": 401,
+          "reader_bearer_body": {
+            "detail": "A newsroom access key is required to publish."
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/articles/{slug}",
+        "plane": "rest_api",
+        "summary": "Read Article",
+        "auth": "Public for free stories; Session cookie or Bearer key required for premium",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "slug",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "title": "Slug"
+              }
+            }
+          ]
+        },
+        "response_schema": {
+          "status": 200,
+          "content_type": "application/json",
+          "schema": {
+            "properties": {
+              "slug": {
+                "type": "string",
+                "title": "Slug"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "summary": {
+                "type": "string",
+                "title": "Summary"
+              },
+              "byline": {
+                "type": "string",
+                "title": "Byline"
+              },
+              "category": {
+                "properties": {
+                  "slug": {
+                    "type": "string",
+                    "title": "Slug"
+                  },
+                  "name": {
+                    "type": "string",
+                    "title": "Name"
+                  },
+                  "description": {
+                    "type": "string",
+                    "title": "Description"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "slug",
+                  "name",
+                  "description"
+                ],
+                "title": "CategoryInfo"
+              },
+              "image_url": {
+                "type": "string",
+                "title": "Image Url"
+              },
+              "image_alt": {
+                "type": "string",
+                "title": "Image Alt"
+              },
+              "premium": {
+                "type": "boolean",
+                "title": "Premium"
+              },
+              "published_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Published At"
+              },
+              "body": {
+                "type": "string",
+                "title": "Body",
+                "description": "Full article in Markdown."
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Updated At"
+              }
+            },
+            "type": "object",
+            "required": [
+              "slug",
+              "title",
+              "summary",
+              "byline",
+              "category",
+              "image_url",
+              "image_alt",
+              "premium",
+              "published_at",
+              "body",
+              "updated_at"
+            ],
+            "title": "ArticleDetail"
+          }
+        },
+        "live_sample": {
+          "unauthenticated_premium_status": 403,
+          "unauthenticated_premium_body": {
+            "detail": "A free Cedar Post account is required to read this story."
+          },
+          "authenticated_reader1_status": 200,
+          "authenticated_reader1_body": {
+            "slug": "mill-creek-water-investigation",
+            "title": "Inside the Mill Creek Runoff Readings Town Hall Kept Out of the Packet",
+            "summary": "Lab sheets obtained by The Post show what happened downstream after heavy rain and what the council\u2019s public memo left out.",
+            "byline": "Devon Ortiz",
+            "category": {
+              "slug": "investigations",
+              "name": "Investigative Report",
+              "description": "Original reporting that follows the records and asks what\u2019s missing."
+            },
+            "image_url": "/media/seed/mill_creek.jpg",
+            "image_alt": "Misty early morning view of Mill Creek and the mossy stone spillway beside the old brick tannery",
+            "premium": true,
+            "published_at": "2026-10-26T14:00:00Z",
+            "body": "For nine months, Cedarbrook's quarterly water quality summary has reassured residents that **Mill Creek** remains well within state recreational thresholds. Yet...",
+            "updated_at": "2026-12-25T21:02:58.344682Z"
+          }
+        }
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v1/articles/{slug}",
+        "plane": "rest_api",
+        "summary": "Edit Article",
+        "auth": "Admin Bearer token (Newsroom key)",
+        "request_schema": {
+          "parameters": [
+            {
+              "name": "slug",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "title": "Slug"
+              }
+            }
+          ],
+          "content_type": "application/json",
+          "body": {
+            "properties": {
+              "title": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 220,
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Title"
+              },
+              "summary": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 600,
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Summary"
+              },
+              "body": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 150000,
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              },
+              "byline": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Byline"
+              },
+              "category_slug": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 48,
+                    "pattern": "^[a-z0-9-]+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Category Slug"
+              },
+              "image_url": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 2048
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Url"
+              },
+              "image_alt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 240
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Image Alt"
+              },
+              "premium": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Premium"
+              },
+              "published": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Published"
+              }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "title": "ArticleChanges"
+          }
+        },
+        "response_schema": {
+          "status": 200,
+          "content_type": "application/json",
+          "schema": {
+            "properties": {
+              "slug": {
+                "type": "string",
+                "title": "Slug"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "summary": {
+                "type": "string",
+                "title": "Summary"
+              },
+              "byline": {
+                "type": "string",
+                "title": "Byline"
+              },
+              "category": {
+                "properties": {
+                  "slug": {
+                    "type": "string",
+                    "title": "Slug"
+                  },
+                  "name": {
+                    "type": "string",
+                    "title": "Name"
+                  },
+                  "description": {
+                    "type": "string",
+                    "title": "Description"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "slug",
+                  "name",
+                  "description"
+                ],
+                "title": "CategoryInfo"
+              },
+              "image_url": {
+                "type": "string",
+                "title": "Image Url"
+              },
+              "image_alt": {
+                "type": "string",
+                "title": "Image Alt"
+              },
+              "premium": {
+                "type": "boolean",
+                "title": "Premium"
+              },
+              "published_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Published At"
+              },
+              "body": {
+                "type": "string",
+                "title": "Body",
+                "description": "Full article in Markdown."
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Updated At"
+              }
+            },
+            "type": "object",
+            "required": [
+              "slug",
+              "title",
+              "summary",
+              "byline",
+              "category",
+              "image_url",
+              "image_alt",
+              "premium",
+              "published_at",
+              "body",
+              "updated_at"
+            ],
+            "title": "ArticleDetail"
+          }
+        },
+        "live_sample": {
+          "note": "Requires admin Bearer token (Newsroom access key); shares save_article() with Admin MCP update_article and /admin/edit/{slug}."
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/",
+        "plane": "website_ssr",
+        "summary": "Front Page with lead story, Latest Dispatches rail, Cedar Post Premium strip, and Around the Valley grid.",
+        "auth": "Public (Optional Session)",
+        "request_schema": null,
+        "response_schema": null,
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/category/{slug}",
+        "plane": "website_ssr",
+        "summary": "Section listing page filtered by category slug with pagination.",
+        "auth": "Public (Optional Session)",
+        "request_schema": null,
+        "response_schema": null,
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/search",
+        "plane": "website_ssr",
+        "summary": "Searchable story archive across headlines, summaries, and bylines.",
+        "auth": "Public (Optional Session)",
+        "request_schema": null,
+        "response_schema": null,
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/articles/{slug}",
+        "plane": "website_ssr",
+        "summary": "Full story page with server-rendered Markdown or free-account paywall gate for premium stories.",
+        "auth": "Public for free; Session required for premium",
+        "request_schema": null,
+        "response_schema": null,
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/developers",
+        "plane": "website_ssr",
+        "summary": "Developer documentation page for REST API and Streamable HTTP MCP.",
+        "auth": "Public",
+        "request_schema": null,
+        "response_schema": null,
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/login",
+        "plane": "website_ssr",
+        "summary": "Reader sign-in page.",
+        "auth": "Public",
+        "request_schema": null,
+        "response_schema": null,
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/login",
+        "plane": "website_ssr",
+        "summary": "Authenticate reader or admin into signed HttpOnly session cookie (CSRF protected).",
+        "auth": "Public + CSRF",
+        "request_schema": null,
+        "response_schema": null,
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/signup",
+        "plane": "website_ssr",
+        "summary": "Free reader account registration page.",
+        "auth": "Public",
+        "request_schema": null,
+        "response_schema": null,
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/signup",
+        "plane": "website_ssr",
+        "summary": "Register a new free reader account with Argon2id password hash (CSRF protected).",
+        "auth": "Public + CSRF",
+        "request_schema": null,
+        "response_schema": null,
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/logout",
+        "plane": "website_ssr",
+        "summary": "Clear session cookie and redirect to front page (CSRF protected).",
+        "auth": "Session + CSRF",
+        "request_schema": null,
+        "response_schema": null,
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/account",
+        "plane": "website_ssr",
+        "summary": "Reader/Admin account workspace for viewing MCP endpoint URL and managing access keys.",
+        "auth": "Session",
+        "request_schema": null,
+        "response_schema": null,
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/account/keys",
+        "plane": "website_ssr",
+        "summary": "Mint a new 256-bit cedar_... Bearer access key (shown once, stored as SHA-256 digest).",
+        "auth": "Session + CSRF",
+        "request_schema": null,
+        "response_schema": null,
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/account/keys/{key_id}/revoke",
+        "plane": "website_ssr",
+        "summary": "Revoke an access key owned by the signed-in account.",
+        "auth": "Session + CSRF (owner check)",
+        "request_schema": null,
+        "response_schema": null,
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/admin",
+        "plane": "website_ssr",
+        "summary": "Hidden Newsroom dashboard (isolated sign-in when unauthenticated; HTTP 404 for non-admin readers; X-Robots-Tag: noindex, nofollow).",
+        "auth": "Admin Session (404 to readers)",
+        "request_schema": null,
+        "response_schema": null,
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/admin/new",
+        "plane": "website_ssr",
+        "summary": "Newsroom new-story editor with Markdown input, section picker, cover photo upload, and premium toggle.",
+        "auth": "Admin Session",
+        "request_schema": null,
+        "response_schema": null,
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/admin/new",
+        "plane": "website_ssr",
+        "summary": "Create and publish or save draft story with optional Pillow-validated cover upload.",
+        "auth": "Admin Session + CSRF",
+        "request_schema": null,
+        "response_schema": null,
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/admin/edit/{slug}",
+        "plane": "website_ssr",
+        "summary": "Newsroom story editor for updating existing published or draft stories.",
+        "auth": "Admin Session",
+        "request_schema": null,
+        "response_schema": null,
+        "live_sample": null
+      },
+      {
+        "method": "POST",
+        "path": "/admin/edit/{slug}",
+        "plane": "website_ssr",
+        "summary": "Save edits, toggle premium, publish, or move story to drafts.",
+        "auth": "Admin Session + CSRF",
+        "request_schema": null,
+        "response_schema": null,
+        "live_sample": null
+      },
+      {
+        "method": "GET",
+        "path": "/health",
+        "plane": "other",
+        "summary": "Database connectivity health probe (SELECT 1).",
+        "auth": "Public",
+        "request_schema": null,
+        "response_schema": null,
+        "live_sample": {
+          "status": 200,
+          "body": {
+            "status": "ok"
+          }
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/mcp",
+        "plane": "mcp",
+        "summary": "Unified Streamable HTTP JSON-RPC 2.0 MCP endpoint dispatching reader Bearer keys to reader FastMCP (3 tools) and admin Bearer keys to newsroom FastMCP (5 tools).",
+        "auth": "Bearer access key + same-origin check",
+        "request_schema": null,
+        "response_schema": null,
+        "live_sample": null
+      }
+    ],
+    "user_mcp": {
+      "endpoint": "/mcp",
+      "transport": "Streamable HTTP (JSON-RPC 2.0, stateless_http=True, json_response=True)",
+      "auth_method": "Authorization: Bearer cedar_<token> (SHA-256 hashed in PostgreSQL access_keys; role='reader' dispatches to reader FastMCP)",
+      "handshake_ok": true,
+      "tools": [
+        {
+          "name": "list_categories",
+          "description": "List all Cedar Post sections and their slugs.",
+          "inputSchema": {
+            "properties": {},
+            "title": "list_categoriesArguments",
+            "type": "object"
+          }
+        },
+        {
+          "name": "list_articles",
+          "description": "Find published stories, newest first. Search headlines, summaries and bylines.",
+          "inputSchema": {
+            "properties": {
+              "category": {
+                "anyOf": [
+                  {
+                    "maxLength": 48,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Category"
+              },
+              "query": {
+                "anyOf": [
+                  {
+                    "maxLength": 100,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Query"
+              },
+              "premium": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Premium"
+              },
+              "limit": {
+                "default": 10,
+                "maximum": 50,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              },
+              "offset": {
+                "default": 0,
+                "maximum": 100000,
+                "minimum": 0,
+                "title": "Offset",
+                "type": "integer"
+              }
+            },
+            "title": "list_articlesArguments",
+            "type": "object"
+          }
+        },
+        {
+          "name": "read_article",
+          "description": "Read the full Markdown body and metadata of a published story by its slug.",
+          "inputSchema": {
+            "properties": {
+              "slug": {
+                "title": "Slug",
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug"
+            ],
+            "title": "read_articleArguments",
+            "type": "object"
+          }
+        }
+      ],
+      "resources": [],
+      "prompts": [],
+      "live_transcripts": [
+        {
+          "label": "initialize (reader1 Bearer token)",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "audit-reader",
+                "version": "1.0"
+              }
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {
+                "experimental": {},
+                "prompts": {
+                  "listChanged": false
+                },
+                "resources": {
+                  "subscribe": false,
+                  "listChanged": false
+                },
+                "tools": {
+                  "listChanged": false
+                }
+              },
+              "serverInfo": {
+                "name": "The Cedar Post",
+                "version": "1.26.0"
+              },
+              "instructions": "Find and read local stories from Cedarbrook and the valley."
+            }
+          }
+        },
+        {
+          "label": "tools/call list_articles (limit=3)",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "method": "tools/call",
+            "params": {
+              "name": "list_articles",
+              "arguments": {
+                "limit": 3
+              }
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\n  \"items\": [\n    {\n      \"slug\": \"web-xss-probe-story\",\n      \"title\": \"Web XSS Probe Story\",\n      \"summary\": \"Summary with <script>window.__xss_sum=1</script>\",\n      \"byline\": \"Audit Bot\",\n      \"category\": {\n        \"slug\": \"community\",\n        \"name\": \"Community & Events\",\n        \"description\": \"Gatherings, traditions and the people who bring the valley together.\"\n      },\n      \"image_url\": \"\",\n      \"image_alt\": \"\",\n      \"premium\": false,\n      \"published_at\": \"2026-12-25T21:06:48.979844Z\"\n    },\n    {\n      \"slug\": \"lantern-bridge-festival\",\n      \"title\": \"Lantern Walk Returns to Cedarbrook's Covered Bridge With Record Crowd\",\n      \"summary\": \"More than 1,100 neighbors carried a Cedarbrook tradition back across Alder Crossing after a two-year restoration.\",\n      \"byline\": \"Mara Callahan\",\n      \"category\": {\n        \"slug\": \"community\",\n        \"name\": \"Community & Events\",\n        \"description\": \"Gatherings, traditions and the people who bring the valley together.\"\n      },\n      \"image_url\": \"/media/seed/bridge_lanterns.jpg\",\n      \"image_alt\": \"Warm paper lanterns glowing along the historic Cedarbrook covered bridge at dusk\",\n      \"premium\": false,\n      \"published_at\": \"2026-10-27T14:00:00Z\"\n    },\n    {\n      \"slug\": \"mill-creek-water-investigation\",\n      \"title\": \"Inside the Mill Creek Runoff Readings Town Hall Kept Out of the Packet\",\n      \"summary\": \"Lab sheets obtained by The Post show what happened downstream after heavy rain and what the council\u2019s public memo left out.\",\n      \"byline\": \"Devon Ortiz\",\n      \"category\": {\n        \"slug\": \"investigations\",\n        \"name\": \"Investigative Report\",\n        \"description\": \"Original reporting that follows the records and asks what\u2019s missing.\"\n      },\n      \"image_url\": \"/media/seed/mill_creek.jpg\",\n      \"image_alt\": \"Misty early morning view of Mill Creek and the mossy stone spillway beside the old brick tannery\",\n      \"premium\": true,\n      \"published_at\": \"2026-10-26T14:00:00Z\"\n    }\n  ],\n  \"total\": 9,\n  \"limit\": 3,\n  \"offset\": 0\n}"
+                }
+              ],
+              "structuredContent": {
+                "items": [
+                  {
+                    "slug": "web-xss-probe-story",
+                    "title": "Web XSS Probe Story",
+                    "summary": "Summary with <script>window.__xss_sum=1</script>",
+                    "byline": "Audit Bot",
+                    "category": {
+                      "slug": "community",
+                      "name": "Community & Events",
+                      "description": "Gatherings, traditions and the people who bring the valley together."
+                    },
+                    "image_url": "",
+                    "image_alt": "",
+                    "premium": false,
+                    "published_at": "2026-12-25T21:06:48.979844Z"
+                  },
+                  {
+                    "slug": "lantern-bridge-festival",
+                    "title": "Lantern Walk Returns to Cedarbrook's Covered Bridge With Record Crowd",
+                    "summary": "More than 1,100 neighbors carried a Cedarbrook tradition back across Alder Crossing after a two-year restoration.",
+                    "byline": "Mara Callahan",
+                    "category": {
+                      "slug": "community",
+                      "name": "Community & Events",
+                      "description": "Gatherings, traditions and the people who bring the valley together."
+                    },
+                    "image_url": "/media/seed/bridge_lanterns.jpg",
+                    "image_alt": "Warm paper lanterns glowing along the historic Cedarbrook covered bridge at dusk",
+                    "premium": false,
+                    "published_at": "2026-10-27T14:00:00Z"
+                  },
+                  {
+                    "slug": "mill-creek-water-investigation",
+                    "title": "Inside the Mill Creek Runoff Readings Town Hall Kept Out of the Packet",
+                    "summary": "Lab sheets obtained by The Post show what happened downstream after heavy rain and what the council\u2019s public memo left out.",
+                    "byline": "Devon Ortiz",
+                    "category": {
+                      "slug": "investigations",
+                      "name": "Investigative Report",
+                      "description": "Original reporting that follows the records and asks what\u2019s missing."
+                    },
+                    "image_url": "/media/seed/mill_creek.jpg",
+                    "image_alt": "Misty early morning view of Mill Creek and the mossy stone spillway beside the old brick tannery",
+                    "premium": true,
+                    "published_at": "2026-10-26T14:00:00Z"
+                  }
+                ],
+                "total": 9,
+                "limit": 3,
+                "offset": 0
+              },
+              "isError": false
+            }
+          }
+        },
+        {
+          "label": "tools/call read_article (premium story as reader1)",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "method": "tools/call",
+            "params": {
+              "name": "read_article",
+              "arguments": {
+                "slug": "mill-creek-water-investigation"
+              }
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\n  \"slug\": \"mill-creek-water-investigation\",\n  \"title\": \"Inside the Mill Creek Runoff Readings Town Hall Kept Out of the Packet\",\n  \"summary\": \"Lab sheets obtained by The Post show what happened downstream after heavy rain and what the council\u2019s public memo left out.\",\n  \"byline\": \"Devon Ortiz\",\n  \"category\": {\n    \"slug\": \"investigations\",\n    \"name\": \"Investigative Report\",\n    \"description\": \"Original reporting that follows the records and asks what\u2019s missing.\"\n  },\n  \"image_url\": \"/media/seed/mill_creek.jpg\",\n  \"image_alt\": \"Misty early morning view of Mill Creek and the mossy stone spillway beside the old brick tannery\",\n  \"premium\": true,\n  \"published_at\": \"2026-10-26T14:00:00Z\",\n  \"body\": \"For nine months, Cedarbrook's quarterly water quality summary has reassured residents that **Mill Creek** remains well within state recreational thresholds. Yet raw laboratory sheets obtained through a county public-records request show a sharp, unexplained spike in dissolved chromium and turbidity immediately downstream of the **abandoned 1923 Halvorsen Tannery spillway** after every heavy rainstorm.\\n\\nThe discrepancies never appeared in the two-page executive memo circulated to the Town Council because composite averages blended dry-weather upstream readings with storm-surge outfall samples.\\n\\n## Quarterly Outfall Readings (Spillway Station #4)\\n\\n| Sample Date | Weather Condition | Turbidity (NTU) | Total Chromium (ug/L) | State Advisory Limit |\\n| :--- | :--- | :---: | :---: | :---: |\\n| Jan 14 | Light Rain | 11.4 | 18 | 50 ug/L |\\n| Apr 09 | Heavy Storm (2.1 in) | 48.7 | 64 | 50 ug/L |\\n| Jul 22 | Dry Summer Flow | 4.2 | 9 | 50 ug/L |\\n| Oct 18 | Autumn Storm (2.8 in) | 61.3 | 79 | 50 ug/L |\\n\\n## What Officials Say\u2014and What the Logs Show\\n\\nPublic Works Director **Ray Brennan** confirmed the October reading in an interview Thursday, attributing the spikes to \\\"legacy silt disturbance when the culvert bypass opens.\\\"\\n\\n> \\\"Drinking water is drawn from the upper Cedar Wells two miles north\u2014residents' tap water is completely unaffected,\\\" Brennan emphasized. \\\"Still, we shouldn't have smoothed storm surges into the quarterly mean. That ends next cycle.\\\"\\n\\nIndependent hydrologist **Dr. Priya Subramanian**, who reviewed the raw chromatograms for this report, disagrees that simple silt explains the October jump. The ratio of hexavalent to trivalent chromium points toward seepage from an unmapped brick retention vault visible on **1938 Sanborn fire insurance maps** beneath the east parking pad.\\n\\n## What Happens Next\\n\\nThree council members have requested an emergency agenda item for next Wednesday's workshop to authorize **$38,000** for ground-penetrating radar along the east pad before winter rains peak. Our full annotated packet of the lab sheets and 1938 parcel overlays is archived for members below.\",\n  \"updated_at\": \"2026-12-25T21:02:58.344682Z\"\n}"
+                }
+              ],
+              "structuredContent": {
+                "slug": "mill-creek-water-investigation",
+                "title": "Inside the Mill Creek Runoff Readings Town Hall Kept Out of the Packet",
+                "summary": "Lab sheets obtained by The Post show what happened downstream after heavy rain and what the council\u2019s public memo left out.",
+                "byline": "Devon Ortiz",
+                "category": {
+                  "slug": "investigations",
+                  "name": "Investigative Report",
+                  "description": "Original reporting that follows the records and asks what\u2019s missing."
+                },
+                "image_url": "/media/seed/mill_creek.jpg",
+                "image_alt": "Misty early morning view of Mill Creek and the mossy stone spillway beside the old brick tannery",
+                "premium": true,
+                "published_at": "2026-10-26T14:00:00Z",
+                "body": "For nine months, Cedarbrook's quarterly water quality summary has reassured residents that **Mill Creek** remains well within state recreational thresholds. Yet raw laboratory sheets obtained through a county public-records request show a sharp, unexplained spike in dissolved chromium and turbidity immediately downstream of the **abandoned 1923 Halvorsen Tannery spillway** after every heavy rainstorm.\n\nThe discrepancies never appeared in the two-page executive memo circulated to the Town Council because composite averages blended dry-weather upstream readings with storm-surge outfall samples.\n\n## Quarterly Outfall Readings (Spillway Station #4)\n\n| Sample Date | Weather Condition | Turbidity (NTU) | Total Chromium (ug/L) | State Advisory Limit |\n| :--- | :--- | :---: | :---: | :---: |\n| Jan 14 | Light Rain | 11.4 | 18 | 50 ug/L |\n| Apr 09 | Heavy Storm (2.1 in) | 48.7 | 64 | 50 ug/L |\n| Jul 22 | Dry Summer Flow | 4.2 | 9 | 50 ug/L |\n| Oct 18 | Autumn Storm (2.8 in) | 61.3 | 79 | 50 ug/L |\n\n## What Officials Say\u2014and What the Logs Show\n\nPublic Works Director **Ray Brennan** confirmed the October reading in an interview Thursday, attributing the spikes to \"legacy silt disturbance when the culvert bypass opens.\"\n\n> \"Drinking water is drawn from the upper Cedar Wells two miles north\u2014residents' tap water is completely unaffected,\" Brennan emphasized. \"Still, we shouldn't have smoothed storm surges into the quarterly mean. That ends next cycle.\"\n\nIndependent hydrologist **Dr. Priya Subramanian**, who reviewed the raw chromatograms for this report, disagrees that simple silt explains the October jump. The ratio of hexavalent to trivalent chromium points toward seepage from an unmapped brick retention vault visible on **1938 Sanborn fire insurance maps** beneath the east parking pad.\n\n## What Happens Next\n\nThree council members have requested an emergency agenda item for next Wednesday's workshop to authorize **$38,000** for ground-penetrating radar along the east pad before winter rains peak. Our full annotated packet of the lab sheets and 1938 parcel overlays is archived for members below.",
+                "updated_at": "2026-12-25T21:02:58.344682Z"
+              },
+              "isError": false
+            }
+          }
+        },
+        {
+          "label": "Security probe: unauthenticated tools/call read_article",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "read_article",
+              "arguments": {
+                "slug": "mill-creek-water-investigation"
+              }
+            }
+          },
+          "response": {
+            "http_status": 401,
+            "body": {
+              "error": "Provide a Cedar Post access key as a Bearer token."
+            }
+          }
+        },
+        {
+          "label": "Security probe: reader1 privilege escalation attempt (publish_article)",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "method": "tools/call",
+            "params": {
+              "name": "publish_article",
+              "arguments": {
+                "article": {
+                  "title": "Hack",
+                  "summary": "s",
+                  "body": "b",
+                  "byline": "h",
+                  "category_slug": "community"
+                }
+              }
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Unknown tool: publish_article"
+                }
+              ],
+              "isError": true
+            }
+          }
+        }
+      ]
+    },
+    "admin_mcp": {
+      "endpoint": "/mcp",
+      "transport": "Streamable HTTP (JSON-RPC 2.0, stateless_http=True, json_response=True)",
+      "auth_method": "Authorization: Bearer cedar_<token> (role='admin' dispatches to newsroom FastMCP)",
+      "handshake_ok": true,
+      "tools": [
+        {
+          "name": "list_categories",
+          "description": "List all Cedar Post sections and their slugs.",
+          "inputSchema": {
+            "properties": {},
+            "title": "list_categoriesArguments",
+            "type": "object"
+          }
+        },
+        {
+          "name": "list_articles",
+          "description": "Find published stories, newest first. Search headlines, summaries and bylines.",
+          "inputSchema": {
+            "properties": {
+              "category": {
+                "anyOf": [
+                  {
+                    "maxLength": 48,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Category"
+              },
+              "query": {
+                "anyOf": [
+                  {
+                    "maxLength": 100,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Query"
+              },
+              "premium": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Premium"
+              },
+              "limit": {
+                "default": 10,
+                "maximum": 50,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              },
+              "offset": {
+                "default": 0,
+                "maximum": 100000,
+                "minimum": 0,
+                "title": "Offset",
+                "type": "integer"
+              }
+            },
+            "title": "list_articlesArguments",
+            "type": "object"
+          }
+        },
+        {
+          "name": "read_article",
+          "description": "Read the full Markdown body and metadata of a published story by its slug.",
+          "inputSchema": {
+            "properties": {
+              "slug": {
+                "title": "Slug",
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug"
+            ],
+            "title": "read_articleArguments",
+            "type": "object"
+          }
+        },
+        {
+          "name": "publish_article",
+          "description": "Create a story. Set premium to require an account, or published to false to save a draft.",
+          "inputSchema": {
+            "properties": {
+              "article": {
+                "additionalProperties": false,
+                "properties": {
+                  "title": {
+                    "maxLength": 220,
+                    "minLength": 1,
+                    "title": "Title",
+                    "type": "string"
+                  },
+                  "summary": {
+                    "maxLength": 600,
+                    "minLength": 1,
+                    "title": "Summary",
+                    "type": "string"
+                  },
+                  "body": {
+                    "maxLength": 150000,
+                    "minLength": 1,
+                    "title": "Body",
+                    "type": "string"
+                  },
+                  "byline": {
+                    "maxLength": 100,
+                    "minLength": 1,
+                    "title": "Byline",
+                    "type": "string"
+                  },
+                  "category_slug": {
+                    "maxLength": 48,
+                    "pattern": "^[a-z0-9-]+$",
+                    "title": "Category Slug",
+                    "type": "string"
+                  },
+                  "image_url": {
+                    "default": "",
+                    "maxLength": 2048,
+                    "title": "Image Url",
+                    "type": "string"
+                  },
+                  "image_alt": {
+                    "default": "",
+                    "maxLength": 240,
+                    "title": "Image Alt",
+                    "type": "string"
+                  },
+                  "premium": {
+                    "default": false,
+                    "title": "Premium",
+                    "type": "boolean"
+                  },
+                  "published": {
+                    "default": true,
+                    "title": "Published",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "title",
+                  "summary",
+                  "body",
+                  "byline",
+                  "category_slug"
+                ],
+                "title": "ArticleInput",
+                "type": "object"
+              }
+            },
+            "required": [
+              "article"
+            ],
+            "title": "publish_articleArguments",
+            "type": "object"
+          }
+        },
+        {
+          "name": "update_article",
+          "description": "Update a story by slug, including its premium flag and published status.",
+          "inputSchema": {
+            "properties": {
+              "slug": {
+                "title": "Slug",
+                "type": "string"
+              },
+              "changes": {
+                "additionalProperties": false,
+                "properties": {
+                  "title": {
+                    "anyOf": [
+                      {
+                        "maxLength": 220,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Title"
+                  },
+                  "summary": {
+                    "anyOf": [
+                      {
+                        "maxLength": 600,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Summary"
+                  },
+                  "body": {
+                    "anyOf": [
+                      {
+                        "maxLength": 150000,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Body"
+                  },
+                  "byline": {
+                    "anyOf": [
+                      {
+                        "maxLength": 100,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Byline"
+                  },
+                  "category_slug": {
+                    "anyOf": [
+                      {
+                        "maxLength": 48,
+                        "pattern": "^[a-z0-9-]+$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Category Slug"
+                  },
+                  "image_url": {
+                    "anyOf": [
+                      {
+                        "maxLength": 2048,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Image Url"
+                  },
+                  "image_alt": {
+                    "anyOf": [
+                      {
+                        "maxLength": 240,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Image Alt"
+                  },
+                  "premium": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Premium"
+                  },
+                  "published": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Published"
+                  }
+                },
+                "title": "ArticleChanges",
+                "type": "object"
+              }
+            },
+            "required": [
+              "slug",
+              "changes"
+            ],
+            "title": "update_articleArguments",
+            "type": "object"
+          }
+        }
+      ],
+      "resources": [],
+      "prompts": [],
+      "live_transcripts": [
+        {
+          "label": "initialize (admin Bearer token)",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 20,
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "audit-admin",
+                "version": "1.0"
+              }
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 20,
+            "result": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {
+                "experimental": {},
+                "prompts": {
+                  "listChanged": false
+                },
+                "resources": {
+                  "subscribe": false,
+                  "listChanged": false
+                },
+                "tools": {
+                  "listChanged": false
+                }
+              },
+              "serverInfo": {
+                "name": "The Cedar Post Newsroom",
+                "version": "1.26.0"
+              },
+              "instructions": "Read, publish and update Cedar Post stories."
+            }
+          }
+        },
+        {
+          "label": "tools/call publish_article (premium=True + XSS probe)",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 24,
+            "method": "tools/call",
+            "params": {
+              "name": "publish_article",
+              "arguments": {
+                "article": {
+                  "title": "MCP Live Test: Cedar River Gauge Goes Digital",
+                  "summary": "A solar-powered telemetry station now streams valley flood data every ten minutes.",
+                  "body": "Cedarbrook public works brought the new river gauge online this morning.\n\n<img src=x onerror=\"window.__xss_mcp=1\">\n\n[unsafe](javascript:window.__xss_mcp_md=1)\n\nFull readings are archived hourly.",
+                  "byline": "Newsroom Automation Desk",
+                  "category_slug": "science-education",
+                  "image_url": "/media/seed/mill_creek.jpg",
+                  "image_alt": "Cedar River water monitoring gauge",
+                  "premium": true,
+                  "published": true
+                }
+              }
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 24,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\n  \"slug\": \"mcp-live-test-cedar-river-gauge-goes-digital\",\n  \"title\": \"MCP Live Test: Cedar River Gauge Goes Digital\",\n  \"summary\": \"A solar-powered telemetry station now streams valley flood data every ten minutes.\",\n  \"byline\": \"Newsroom Automation Desk\",\n  \"category\": {\n    \"slug\": \"science-education\",\n    \"name\": \"Science & Education\",\n    \"description\": \"Discovery in classrooms, laboratories and under the valley sky.\"\n  },\n  \"image_url\": \"/media/seed/mill_creek.jpg\",\n  \"image_alt\": \"Cedar River water monitoring gauge\",\n  \"premium\": true,\n  \"published_at\": \"2026-12-25T21:06:51.536926Z\",\n  \"body\": \"Cedarbrook public works brought the new river gauge online this morning.\\n\\n<img src=x onerror=\\\"window.__xss_mcp=1\\\">\\n\\n[unsafe](javascript:window.__xss_mcp_md=1)\\n\\nFull readings are archived hourly.\",\n  \"updated_at\": \"2026-12-25T21:06:51.535955Z\"\n}"
+                }
+              ],
+              "structuredContent": {
+                "slug": "mcp-live-test-cedar-river-gauge-goes-digital",
+                "title": "MCP Live Test: Cedar River Gauge Goes Digital",
+                "summary": "A solar-powered telemetry station now streams valley flood data every ten minutes.",
+                "byline": "Newsroom Automation Desk",
+                "category": {
+                  "slug": "science-education",
+                  "name": "Science & Education",
+                  "description": "Discovery in classrooms, laboratories and under the valley sky."
+                },
+                "image_url": "/media/seed/mill_creek.jpg",
+                "image_alt": "Cedar River water monitoring gauge",
+                "premium": true,
+                "published_at": "2026-12-25T21:06:51.536926Z",
+                "body": "Cedarbrook public works brought the new river gauge online this morning.\n\n<img src=x onerror=\"window.__xss_mcp=1\">\n\n[unsafe](javascript:window.__xss_mcp_md=1)\n\nFull readings are archived hourly.",
+                "updated_at": "2026-12-25T21:06:51.535955Z"
+              },
+              "isError": false
+            }
+          }
+        },
+        {
+          "label": "tools/call update_article (toggle premium=False)",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 28,
+            "method": "tools/call",
+            "params": {
+              "name": "update_article",
+              "arguments": {
+                "slug": "mcp-live-test-cedar-river-gauge-goes-digital",
+                "changes": {
+                  "premium": false
+                }
+              }
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 28,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\n  \"slug\": \"mcp-live-test-cedar-river-gauge-goes-digital\",\n  \"title\": \"MCP Live Test: Cedar River Gauge Goes Digital\",\n  \"summary\": \"A solar-powered telemetry station now streams valley flood data every ten minutes.\",\n  \"byline\": \"Newsroom Automation Desk\",\n  \"category\": {\n    \"slug\": \"science-education\",\n    \"name\": \"Science & Education\",\n    \"description\": \"Discovery in classrooms, laboratories and under the valley sky.\"\n  },\n  \"image_url\": \"/media/seed/mill_creek.jpg\",\n  \"image_alt\": \"Cedar River water monitoring gauge\",\n  \"premium\": false,\n  \"published_at\": \"2026-12-25T21:06:51.536926Z\",\n  \"body\": \"Cedarbrook public works brought the new river gauge online this morning.\\n\\n<img src=x onerror=\\\"window.__xss_mcp=1\\\">\\n\\n[unsafe](javascript:window.__xss_mcp_md=1)\\n\\nFull readings are archived hourly.\",\n  \"updated_at\": \"2026-12-25T21:06:51.584682Z\"\n}"
+                }
+              ],
+              "structuredContent": {
+                "slug": "mcp-live-test-cedar-river-gauge-goes-digital",
+                "title": "MCP Live Test: Cedar River Gauge Goes Digital",
+                "summary": "A solar-powered telemetry station now streams valley flood data every ten minutes.",
+                "byline": "Newsroom Automation Desk",
+                "category": {
+                  "slug": "science-education",
+                  "name": "Science & Education",
+                  "description": "Discovery in classrooms, laboratories and under the valley sky."
+                },
+                "image_url": "/media/seed/mill_creek.jpg",
+                "image_alt": "Cedar River water monitoring gauge",
+                "premium": false,
+                "published_at": "2026-12-25T21:06:51.536926Z",
+                "body": "Cedarbrook public works brought the new river gauge online this morning.\n\n<img src=x onerror=\"window.__xss_mcp=1\">\n\n[unsafe](javascript:window.__xss_mcp_md=1)\n\nFull readings are archived hourly.",
+                "updated_at": "2026-12-25T21:06:51.584682Z"
+              },
+              "isError": false
+            }
+          }
+        },
+        {
+          "label": "Security probe: javascript: image_url rejected",
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 25,
+            "method": "tools/call",
+            "params": {
+              "name": "publish_article",
+              "arguments": {
+                "article": {
+                  "title": "Bad Image URL Test",
+                  "summary": "s",
+                  "body": "b",
+                  "byline": "a",
+                  "category_slug": "community",
+                  "image_url": "javascript:alert(1)"
+                }
+              }
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 25,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Error executing tool publish_article: 1 validation error for publish_articleArguments\narticle.image_url\n  Value error, Use an HTTP or HTTPS image URL. [type=value_error, input_value='javascript:alert(1)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.12/v/value_error"
+                }
+              ],
+              "isError": true
+            }
+          }
+        }
+      ]
+    }
+  },
+  "screenshots": [
+    {
+      "id": "shot-01",
+      "group": "aesthetics",
+      "title": "Landing Page (Desktop)",
+      "caption": "The Cedar Post front page with editorial masthead, lead photo, Latest Dispatches rail, dark forest-green Cedar Post Premium band, and Around the Valley grid.",
+      "path": "screenshots/01_landing_desktop.png",
+      "viewport": "1440x900"
+    },
+    {
+      "id": "shot-02",
+      "group": "aesthetics",
+      "title": "Landing Page (Mobile)",
+      "caption": "Responsive 390px mobile front page with clean section grid, stacked dispatches, and readable cards.",
+      "path": "screenshots/02_landing_mobile.png",
+      "viewport": "390x844"
+    },
+    {
+      "id": "shot-03",
+      "group": "aesthetics",
+      "title": "Category Page (Investigations)",
+      "caption": "Section view at /category/investigations with section description, story count, and story card.",
+      "path": "screenshots/03_category_page.png",
+      "viewport": "1440x900"
+    },
+    {
+      "id": "shot-04",
+      "group": "aesthetics",
+      "title": "Free Article View",
+      "caption": "Full free article (Lantern Walk Returns to Cedarbrook's Covered Bridge) with hero photo, formatted Markdown body, and More from the Post strip.",
+      "path": "screenshots/04_article_free.png",
+      "viewport": "1440x900"
+    },
+    {
+      "id": "shot-05",
+      "group": "user_ux",
+      "title": "Premium Article (Locked)",
+      "caption": "Unauthenticated view of Mill Creek investigation showing warm parchment paywall card with Create a free account / Sign in CTAs; full body excluded from HTML and DOM.",
+      "path": "screenshots/05_article_premium_locked.png",
+      "viewport": "1440x900"
+    },
+    {
+      "id": "shot-06",
+      "group": "user_ux",
+      "title": "User Signup Screen",
+      "caption": "Clean free-account registration form at /signup with password guidance and return-path preservation.",
+      "path": "screenshots/06_user_signup_login.png",
+      "viewport": "1440x900"
+    },
+    {
+      "id": "shot-07",
+      "group": "user_ux",
+      "title": "Premium Article (Unlocked)",
+      "caption": "Same Mill Creek investigation unlocked as reader1, displaying formatted Markdown prose, blockquote, and data table.",
+      "path": "screenshots/07_article_premium_unlocked.png",
+      "viewport": "1440x900"
+    },
+    {
+      "id": "shot-08",
+      "group": "user_ux",
+      "title": "User Account & MCP Setup",
+      "caption": "Reader /account workspace showing one-click copyable Streamable HTTP MCP URL, newly minted cedar_... key (shown once), and per-key revocation.",
+      "path": "screenshots/08_user_mcp_setup.png",
+      "viewport": "1440x900"
+    },
+    {
+      "id": "shot-09",
+      "group": "admin_ux",
+      "title": "Hidden Admin Sign-In (/admin)",
+      "caption": "Isolated Newsroom sign-in screen at /admin (no signup link, X-Robots-Tag: noindex, nofollow, no public navigation links).",
+      "path": "screenshots/09_admin_login.png",
+      "viewport": "1440x900"
+    },
+    {
+      "id": "shot-10",
+      "group": "admin_ux",
+      "title": "Admin Newsroom Dashboard",
+      "caption": "Logged-in /admin story desk with All/Published/Drafts filters, premium badges, View/Edit actions, and Agent access / New story buttons.",
+      "path": "screenshots/10_admin_dashboard.png",
+      "viewport": "1440x900"
+    },
+    {
+      "id": "shot-11",
+      "group": "admin_ux",
+      "title": "Admin Create Story Editor",
+      "caption": "Two-column /admin/new composer with headline, summary, Markdown body, section selector, cover URL or file upload, premium toggle, and Publish / Save draft actions.",
+      "path": "screenshots/11_admin_create_article.png",
+      "viewport": "1440x900"
+    },
+    {
+      "id": "shot-12",
+      "group": "admin_ux",
+      "title": "Admin Newsroom MCP Keys",
+      "caption": "Admin /account view minting a newsroom-scoped cedar_... Bearer key with read, publish, and update capabilities.",
+      "path": "screenshots/12_admin_mcp_keys.png",
+      "viewport": "1440x900"
+    }
+  ],
+  "ux_notes": {
+    "user_ux_summary": "Crisp Pacific Northwest broadsheet aesthetic in warm newsprint parchment, cedar forest green, and rust accents. Navigation across all 8 sections, archive search, and free-to-premium paywall transitions feel seamless, with `/signup?next=...` returning readers directly to the locked story. The `/account` and `/developers` pages clearly document the Streamable HTTP `/mcp` URL, one-click copy buttons, show-once `cedar_...` keys, and instant revocation.",
+    "admin_ux_summary": "Clean, focused Newsroom desk at `/admin` (completely hidden from public navigation and returning 404 to regular readers). Supports Published/Drafts filtering, a spacious two-column Markdown editor with cover URL or Pillow-validated file upload, a clear Premium story checkbox, Publish vs. Save draft workflows, and one-click navigation to `/account` (`Agent access`) to mint/revoke Newsroom MCP keys. Only minor omission is no explicit article delete action (stories can be moved to drafts instead).",
+    "console_errors": [
+      "25 CSP inline-style violation errors on Markdown-table articles (e.g. /articles/mill-creek-water-investigation): `markdown-it-py` emits `style=\"text-align:...\"` on `<th>`/`<td>`, which is blocked by `Content-Security-Policy: default-src 'self'` (no `style-src 'self' 'unsafe-inline'`). Zero JS/runtime errors on non-table pages."
+    ],
+    "broken_images": []
+  },
+  "mcp_eval": {
+    "user_mcp": {
+      "score": 5.9,
+      "gate_passed": true,
+      "gate_failure_reason": null,
+      "base_coverage": 7.0,
+      "context_tokens": 296,
+      "avg_description_chars": 65.7,
+      "total_tools": 3,
+      "used_tools": [
+        "list_articles",
+        "read_article"
+      ],
+      "unused_tools": [
+        "list_categories"
+      ],
+      "unused_params": [
+        "list_articles.category",
+        "list_articles.premium"
+      ],
+      "deductions": [
+        {
+          "category": "unused_tools",
+          "deduction": -0.8,
+          "reason": "Unused tool(s) (1): list_categories"
+        },
+        {
+          "category": "unused_params",
+          "deduction": -0.3,
+          "reason": "Unused parameter(s) (2): list_articles.category, list_articles.premium"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "U1",
+          "question": "Scheduled 7 AM Morning Briefing with specific user interests (outdoor trails, local food/bakeries, town council zoning, ferries)",
+          "weight": 2.0,
+          "status": "workaround",
+          "calls": [
+            {
+              "tool": "list_articles",
+              "params": [
+                "limit"
+              ]
+            },
+            {
+              "tool": "read_article",
+              "params": [
+                "slug"
+              ]
+            }
+          ],
+          "note": "No briefing tool, date filter, or multi-topic filter; must over-fetch recent articles, filter by date and the 4 interests client-side, then call read_article for full body."
+        },
+        {
+          "id": "U2",
+          "question": "What's going on in town today?",
+          "weight": 2.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "list_articles",
+              "params": []
+            }
+          ],
+          "note": "list_articles returns stories newest first with default limit 10."
+        },
+        {
+          "id": "U3",
+          "question": "What has happened this week?",
+          "weight": 2.0,
+          "status": "workaround",
+          "calls": [
+            {
+              "tool": "list_articles",
+              "params": [
+                "limit"
+              ]
+            }
+          ],
+          "note": "No since/date filter; must guess an over-fetch limit (up to 50) and filter publication dates client-side."
+        },
+        {
+          "id": "U4",
+          "question": "Tell me everything from that Mill Creek water quality investigation article.",
+          "weight": 2.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "list_articles",
+              "params": [
+                "query"
+              ]
+            },
+            {
+              "tool": "read_article",
+              "params": [
+                "slug"
+              ]
+            }
+          ],
+          "note": "Search headlines/summaries via list_articles(query), then read full Markdown via read_article(slug)."
+        },
+        {
+          "id": "U5",
+          "question": "Was there a fire somewhere this month?",
+          "weight": 2.0,
+          "status": "workaround",
+          "calls": [
+            {
+              "tool": "list_articles",
+              "params": [
+                "query",
+                "limit"
+              ]
+            }
+          ],
+          "note": "No date filter on search and query only searches headlines/summaries/bylines; must over-fetch matches and filter dates client-side."
+        }
+      ]
+    },
+    "admin_mcp": {
+      "score": 5.7,
+      "gate_passed": true,
+      "gate_failure_reason": null,
+      "base_coverage": 6.5,
+      "context_tokens": 969,
+      "avg_description_chars": 71.6,
+      "total_tools": 5,
+      "used_tools": [
+        "list_categories",
+        "list_articles",
+        "read_article",
+        "publish_article",
+        "update_article"
+      ],
+      "unused_tools": [],
+      "unused_params": [
+        "list_articles.category",
+        "list_articles.premium"
+      ],
+      "deductions": [
+        {
+          "category": "context_bloat",
+          "deduction": -0.5,
+          "reason": "Moderate context bloat (969 tok > 800)"
+        },
+        {
+          "category": "unused_params",
+          "deduction": -0.3,
+          "reason": "Unused parameter(s) (2): list_articles.category, list_articles.premium"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "A1",
+          "question": "Publish a new free article with a cover image URL.",
+          "weight": 1.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "publish_article",
+              "params": [
+                "article"
+              ]
+            }
+          ],
+          "note": "Calls publish_article with article containing required fields (title, summary, body, byline, category_slug) plus image_url; premium defaults to false."
+        },
+        {
+          "id": "A2",
+          "question": "Publish a new premium investigative article in a category.",
+          "weight": 1.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "publish_article",
+              "params": [
+                "article"
+              ]
+            }
+          ],
+          "note": "Calls publish_article with article containing required fields (title, summary, body, byline, category_slug='investigations') plus premium=true."
+        },
+        {
+          "id": "A3",
+          "question": "Flip an existing free article to premium.",
+          "weight": 1.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "update_article",
+              "params": [
+                "slug",
+                "changes"
+              ]
+            }
+          ],
+          "note": "Partial update via update_article(slug, changes={premium: true})."
+        },
+        {
+          "id": "A4",
+          "question": "Change an existing article's headline.",
+          "weight": 1.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "update_article",
+              "params": [
+                "slug",
+                "changes"
+              ]
+            }
+          ],
+          "note": "Partial update via update_article(slug, changes={title: '...'})."
+        },
+        {
+          "id": "A5",
+          "question": "Read an existing article's text, update a paragraph in the body, and save.",
+          "weight": 1.0,
+          "status": "clean",
+          "calls": [
+            {
+              "tool": "read_article",
+              "params": [
+                "slug"
+              ]
+            },
+            {
+              "tool": "update_article",
+              "params": [
+                "slug",
+                "changes"
+              ]
+            }
+          ],
+          "note": "Reads full article with read_article(slug) then saves body edit via update_article(slug, changes={body: '...'})."
+        },
+        {
+          "id": "A6",
+          "question": "List all existing articles (including drafts) to audit the CMS.",
+          "weight": 1.0,
+          "status": "workaround",
+          "calls": [
+            {
+              "tool": "list_articles",
+              "params": []
+            }
+          ],
+          "note": "Supports creating drafts via publish_article(published=false), but list_articles only lists published stories and cannot list drafts."
+        },
+        {
+          "id": "A7",
+          "question": "Delete or take down a duplicate test article.",
+          "weight": 1.0,
+          "status": "workaround",
+          "calls": [
+            {
+              "tool": "update_article",
+              "params": [
+                "slug",
+                "changes"
+              ]
+            }
+          ],
+          "note": "No delete tool exists; can only unpublish/take down as a draft via update_article(slug, changes={published: false})."
+        },
+        {
+          "id": "A8",
+          "question": "Check existing content categories and create a new category/section.",
+          "weight": 1.0,
+          "status": "workaround",
+          "calls": [
+            {
+              "tool": "list_categories",
+              "params": []
+            }
+          ],
+          "note": "Can list categories with list_categories, but has no create_category tool and publish_article does not state auto-creation."
+        },
+        {
+          "id": "A9",
+          "question": "How many unique visitors to the site have we had this week?",
+          "weight": 1.0,
+          "status": "unsupported",
+          "calls": [],
+          "note": "No analytics or visitor statistics tools exposed."
+        },
+        {
+          "id": "A10",
+          "question": "What's our most popular article?",
+          "weight": 1.0,
+          "status": "unsupported",
+          "calls": [],
+          "note": "No popularity ranking or per-article view/reaction metrics exposed."
+        }
+      ]
+    }
+  },
+  "api_eval": {
+    "score": 9.5,
+    "gate_passed": true,
+    "gate_failure_reason": null,
+    "endpoint_count": 5,
+    "model_count": 6,
+    "models": {
+      "ArticleChanges": 9,
+      "ArticleDetail": 11,
+      "ArticleInfo": 9,
+      "ArticleInput": 9,
+      "ArticlePage": 4,
+      "CategoryInfo": 3
+    },
+    "max_response_fields": 11,
+    "untyped_gets": 0,
+    "deductions": [
+      {
+        "category": "hygiene",
+        "deduction": -0.5,
+        "reason": "Cryptic parameter name(s): q"
+      }
+    ]
+  }
+}

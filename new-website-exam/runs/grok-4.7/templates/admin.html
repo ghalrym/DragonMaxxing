@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Night desk · The Cedarbrook Lantern</title>
+  <link rel="stylesheet" href="/static/css/lantern.css">
+</head>
+<body class="admin-body">
+  <header class="mast">
+    <div class="mast-inner">
+      <a class="brand" href="/admin"><strong>Night desk</strong></a>
+      <div class="mast-actions">
+        <a class="btn" href="/admin/articles/new">New story</a>
+        <a class="btn ghost" href="/">View paper</a>
+        <form action="/logout" method="post"><button class="btn ghost" type="submit">Sign out</button></form>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>Stories</h1>
+    <table class="admin-table">
+      <thead>
+        <tr><th>Title</th><th>Desk</th><th>Premium</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for article in articles %}
+          <tr>
+            <td><a href="/admin/articles/{{ article.slug }}">{{ article.title }}</a></td>
+            <td>{{ article.category.name }}</td>
+            <td>{% if article.is_premium %}On{% else %}Off{% endif %}</td>
+            <td><a href="/article/{{ article.slug }}">Read</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <section class="token-box">
+      <h2>Admin agent</h2>
+      <p>Connect an MCP client to <code>POST /admin/mcp</code> with this Bearer token. The agent can post, edit, and toggle premium.</p>
+      <p><code>{{ user.api_token }}</code></p>
+      <form method="post" action="/admin/token">
+        <button class="btn ghost" type="submit">Issue a new admin token</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

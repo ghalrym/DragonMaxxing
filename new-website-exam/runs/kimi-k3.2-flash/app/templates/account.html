@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block content %}
+<div class="container account-page">
+  {% if welcome %}
+    <div class="welcome-banner">
+      <strong>Your lantern is lit, {{ user.username }}!</strong> Premium dispatches are now unlocked for you — and your Agent Relay key is ready below.
+    </div>
+  {% endif %}
+  <div class="account-hero">
+    <div>
+      <span class="eyebrow">MEMBER FIELD KIT</span>
+      <h1>Hey, {{ user.username }}.</h1>
+      <p class="muted-text">Member since {{ user.created_at | dtformat('%B %d, %Y') }} · Premium reading <strong>active</strong> · Agent relay <strong>ready</strong></p>
+    </div>
+    <div class="account-hero__actions">
+      <a href="/" class="btn btn--ghost">Back to Front Page</a>
+      <form action="/logout" method="post" style="display:inline">
+        <button class="btn btn--outline-dark" type="submit">Sign out</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="account-grid">
+    <section class="panel" id="relay-keys">
+      <div class="panel-head">
+        <h2>{{ icon('lock', 'icon-sm') }} Agent Relay Keys</h2>
+        <span class="pill-unlocked pill-unlocked--dark">MCP + REST</span>
+      </div>
+      <p class="muted-text">Pass any of these tokens as a Bearer token in your MCP client or REST calls. Because your account is a member, your agent can read <strong>Subscriber Exclusive</strong> articles too.</p>
+
+      <form method="post" action="/account/tokens" class="inline-form">
+        <input type="text" name="label" placeholder="Label (e.g. Claude Desktop, Cursor laptop)" maxlength="120">
+        <button type="submit" class="btn btn--ink btn--sm">+ Generate key</button>
+      </form>
+
+      <div class="token-list">
+        {% for t in tokens %}
+          <div class="token-item">
+            <div class="token-item__meta">
+              <strong>{{ t.label }}</strong>
+              <span class="mono-muted">Created {{ t.created_at | dtformat('%b %d, %Y') }}{% if t.last_used_at %} · Used {{ t.last_used_at | dtformat('%b %d %H:%M') }}{% endif %}</span>
+            </div>
+            <div class="token-item__row">
+              <input type="password" class="token-input mono" value="{{ t.token }}" readonly aria-label="API token">
+              <button type="button" class="btn btn--ghost btn--xs" data-reveal-token>Reveal</button>
+              <button type="button" class="btn btn--ghost btn--xs" data-copy="{{ t.token }}">Copy</button>
+              {% if tokens|length > 1 %}
+              <form method="post" action="/account/tokens/{{ t.id }}/revoke" onsubmit="return confirm('Revoke this agent key? Any agent using it will lose access.');">
+                <button type="submit" class="btn btn--danger-ghost btn--xs">Revoke</button>
+              </form>
+              {% endif %}
+            </div>
+          </div>
+        {% else %}
+          <p class="muted-text">No keys yet — generate one above to connect your agent.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="panel panel--spruce">
+      <div class="panel-head">
+        <h2>{{ icon('signal', 'icon-sm') }} Connect via MCP over HTTP</h2>
+      </div>
+      <p>Endpoint URL (Streamable HTTP transport):</p>
+      <div class="copy-row mono"><code>{{ mcp_url }}</code><button type="button" class="btn btn--gold btn--xs" data-copy="{{ mcp_url }}">Copy</button></div>
+
+      <p class="snippet-label">Claude Code / Cursor / MCP client JSON config{% if tokens %} (uses your first key){% endif %}:</p>
+      <pre class="code-block mono" id="mcp-config-json">{
+  "mcpServers": {
+    "cedarbrook-signal": {
+      "type": "http",
+      "url": "{{ mcp_url }}",
+      "headers": {
+        "Authorization": "Bearer {{ tokens[0].token if tokens else 'PASTE_YOUR_TOKEN_HERE' }}"
+      }
+    }
+  }
+}</pre>
+      <button type="button" class="btn btn--gold btn--sm" data-copy-target="#mcp-config-json">Copy config</button>
+
+      <h3 class="tools-subhead">Tools your agent can call</h3>
+      <ul class="tools-list mono">
+        <li><strong>get_latest_news</strong>(limit, category?)</li>
+        <li><strong>list_articles</strong>(category?, query?, premium_only?, limit?, offset?)</li>
+        <li><strong>get_article</strong>(slug_or_id)</li>
+        <li><strong>search_articles</strong>(query, limit?)</li>
+        <li><strong>list_categories</strong>()</li>
+      </ul>
+
+      <div class="test-relay-box">
+        <p class="snippet-label">Quick test with your first key:</p>
+        <pre class="code-block mono">curl -X POST {{ mcp_url }} \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "Authorization: Bearer {{ tokens[0].token if tokens else 'YOUR_TOKEN' }}" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_latest_news","arguments":{"limit":3}}}'</pre>
+      </div>
+      <p class="muted-light-text">Prefer plain HTTP? Explore the <a href="/developers">REST API guide</a> or <a href="/docs">interactive Swagger docs</a>.</p>
+    </section>
+  </div>
+
+  <section class="panel saved-panel">
+    <div class="panel-head"><h2>{{ icon('bookmark', 'icon-sm') }} Saved in this browser</h2><span class="mono-muted">LOCAL STORAGE</span></div>
+    <div data-bookmarks-list></div>
+  </section>
+</div>
+{% endblock %}

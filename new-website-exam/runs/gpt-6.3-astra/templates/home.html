@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+{% if stories %}
+<div class="front">
+{% set lead = stories[0] %}
+<article class="hero story">
+{{photo(lead)}}
+<div class="headline">
+{{ label(lead) }}
+<h1><a href="/article/{{lead.id}}">{{lead.title}}</a></h1>
+<div class="details"><strong>By {{lead.author}}</strong> <b></b> {{lead.published_at|ago}} <b></b> <span class="read-time">{{lead|minutes}} min read</span> {{bookmark(lead)}}</div>
+</div>
+</article>
+{% if stories|length>1 %}
+<section class="latest">
+<div class="bar"><h2><i></i>The Latest</h2><a class="more" href="/latest">View all {{icon("arrow",17)}}</a></div>
+{% for a in stories[1:4] %}{{card(a,'brief')}}{% endfor %}
+</section>
+{% endif %}
+</div>
+{% if stories|length>4 %}
+<section class="more-news">
+<div class="section-head"><h2>More from Cedarbrook</h2></div>
+<div class="grid">{% for a in stories[4:] %}{{card(a)}}{% endfor %}</div>
+</section>
+{% endif %}
+{% else %}<h1>No stories yet</h1>{% endif %}
+{% endblock %}

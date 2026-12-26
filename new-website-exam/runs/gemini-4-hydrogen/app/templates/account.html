@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Your Press Pass &amp; MCP Console — The Cedarbrook Dispatch{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+      <div>
+        <span class="badge badge-free">Active Press Pass</span>
+        <h1 style="font-family:var(--font-serif); margin:0.4rem 0 0.2rem;">
+          {{ user.display_name or user.username }}
+        </h1>
+        <p class="section-sub" style="margin:0;">
+          Signed in as <strong>@{{ user.username }}</strong> &middot; All Subscriber Exclusives unlocked
+        </p>
+      </div>
+      <form action="/account/rotate-token" method="post">
+        <button type="submit" class="btn btn-outline btn-sm">Rotate MCP Token</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 style="font-family:var(--font-serif); margin-top:0;">Your HTTP MCP Agent Credentials</h2>
+    <p class="section-sub">
+      Point any MCP-compatible AI agent (Claude Desktop, Cursor, or custom HTTP MCP client) to
+      the endpoint below with your Bearer token to fetch the most up-to-date Cedarbrook news,
+      including Subscriber Exclusives.
+    </p>
+
+    <div class="form-group">
+      <label>HTTP MCP Endpoint</label>
+      <div class="token-row">
+        <code id="mcp-endpoint-url" class="token-pill">{{ mcp_url }}</code>
+        <button type="button" class="btn btn-outline btn-sm" data-copy-target="mcp-endpoint-url">Copy URL</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Personal Bearer Token</label>
+      <div class="token-row">
+        <code id="user-mcp-token" class="token-pill">{{ user.mcp_token }}</code>
+        <button type="button" class="btn btn-outline btn-sm" data-copy-target="user-mcp-token">Copy Token</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Ready-to-Paste MCP Client Configuration (JSON)</label>
+      <pre id="mcp-json-config" class="code-block">{
+  "mcpServers": {
+    "cedarbrook-dispatch": {
+      "type": "http",
+      "url": "{{ mcp_url }}",
+      "headers": {
+        "Authorization": "Bearer {{ user.mcp_token }}"
+      }
+    }
+  }
+}</pre>
+      <button type="button" class="btn btn-outline btn-sm" data-copy-target="mcp-json-config">Copy Config JSON</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 style="font-family:var(--font-serif); margin-top:0;">Live MCP Over HTTP Playground</h2>
+    <p class="section-sub">
+      Test your live MCP connection right from your browser. Clicking any action sends a real
+      JSON-RPC 2.0 request to <code>/mcp</code> using your Bearer token.
+    </p>
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="runMcpConsoleCall('/mcp', '{{ user.mcp_token }}', 'tools/list', {})">
+        tools/list
+      </button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="runMcpConsoleCall('/mcp', '{{ user.mcp_token }}', 'tools/call', {name: 'get_latest_news', arguments: {limit: 5}})">
+        get_latest_news(limit=5)
+      </button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="runMcpConsoleCall('/mcp', '{{ user.mcp_token }}', 'tools/call', {name: 'search_news', arguments: {query: 'Cedarbrook'}})">
+        search_news("Cedarbrook")
+      </button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="runMcpConsoleCall('/mcp', '{{ user.mcp_token }}', 'tools/call', {name: 'list_categories', arguments: {}})">
+        list_categories()
+      </button>
+    </div>
+    <pre id="mcp-console-output" class="code-block">Click a button above to invoke your MCP endpoint live...</pre>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <h2>Unlocked Subscriber Exclusives</h2>
+      <span class="section-sub">Full access included with your free Press Pass</span>
+    </div>
+    <div class="articles-grid">
+      {% for ex in exclusives %}
+      <article class="article-card">
+        {% if ex.image_url %}
+        <a href="/articles/{{ ex.slug }}" class="card-media">
+          <img src="{{ ex.image_url }}" alt="{{ ex.title }}" />
+        </a>
+        {% endif %}
+        <div class="card-body">
+          <div class="card-meta">
+            <a href="/category/{{ ex.category.slug }}" class="badge badge-cat">{{ ex.category.name }}</a>
+            <span class="badge badge-premium">Unlocked</span>
+          </div>
+          <h3 class="card-title"><a href="/articles/{{ ex.slug }}">{{ ex.title }}</a></h3>
+          <p class="card-summary">{{ ex.summary }}</p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lantern}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lantern_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-cedarbrook_lantern}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lantern} -d ${POSTGRES_DB:-cedarbrook_lantern}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-lantern}:${POSTGRES_PASSWORD:-lantern_secret}@db:5432/${POSTGRES_DB:-cedarbrook_lantern}
+      SECRET_KEY: ${SECRET_KEY:-cedarbrook-lantern-editorial-secret-key-change-in-production-2026}
+      SEED_DATA_DIR: /app/seed_data
+      UPLOADS_DIR: /app/uploads
+      DEFAULT_ADMIN_USER: ${DEFAULT_ADMIN_USER:-admin}
+      DEFAULT_ADMIN_PASS: ${DEFAULT_ADMIN_PASS:-admin}
+      SITE_URL: ${SITE_URL:-http://localhost:8000}
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      - uploads_data:/app/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/api/v1/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  postgres_data:
+  uploads_data:

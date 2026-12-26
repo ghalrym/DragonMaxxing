@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import article_card %}
+
+{% block content %}
+<div class="container search-page">
+  <div class="page-head">
+    <span class="eyebrow">ARCHIVE SEARCH</span>
+    <h1 class="section-title">Search the Signal</h1>
+    <form action="/search" method="get" class="big-search">
+      <input type="search" name="q" value="{{ q }}" placeholder="Try 'tannery', 'ferry', 'sourdough', or 'observatory'…" autofocus>
+      <button class="btn btn--ink" type="submit">Search</button>
+    </form>
+    {% if q %}
+      <p class="mono-muted search-count">{{ results|length }} RESULT{{ 'S' if results|length != 1 else '' }} FOR “{{ q }}”</p>
+    {% endif %}
+  </div>
+  {% if results %}
+    <div class="card-grid card-grid--3">
+      {% for a in results %}{{ article_card(a) }}{% endfor %}
+    </div>
+  {% elif q %}
+    <div class="empty-state"><p>No stories matched “{{ q }}”. Try a broader keyword.</p></div>
+  {% else %}
+    <div class="popular-tags">
+      <span class="mono-muted">POPULAR FREQUENCIES:</span>
+      {% for c in channels %}
+        <a href="/category/{{ c.slug }}" class="tag-chip">{{ c.label }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

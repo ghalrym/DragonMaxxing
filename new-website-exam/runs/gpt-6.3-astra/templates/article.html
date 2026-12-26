@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{story.title}}{% endblock %}
+{% block content %}
+<article class="article">
+{{label(story)}}
+<h1>{{story.title}}</h1>
+{% if story.summary %}<p class="standfirst">{{story.summary}}</p>{% endif %}
+<div class="bar">
+<div class="details"><strong>By {{story.author}}</strong><b></b>{{story.published_at.strftime('%B %-d, %Y')}}<b></b>{{story|minutes}} min read</div>
+<div class="actions">{% if user and user.is_admin %}<a class="more" href="/admin/edit/{{story.id}}">Edit</a>{% endif %}{{bookmark(story)}}<button data-copy="{{request.url}}" aria-label="Copy link" title="Copy link">{{icon('share')}}</button></div></div>
+{% if story.image_url %}<figure>{{photo(story)}}{% if story.image_alt %}<figcaption>{{story.image_alt}}</figcaption>{% endif %}</figure>{% endif %}
+{% if locked %}
+<section class="panel gate">
+{{icon('lock',27)}}<h2>Read the full story for free</h2>
+<p>Join the Post to read every premium story, save articles and share local reporting with your AI agent.</p>
+<a href="/register?next=/article/{{story.id}}" class="btn">Create a free account</a>
+<p>Already a member? <a href="/login?next=/article/{{story.id}}">Log in</a></p>
+</section>
+{% else %}
+<div class="prose">{{story.body|markdown}}</div>
+{% endif %}
+</article>
+{% if more %}
+<section class="more-news"><div class="section-head"><h2>Keep reading</h2></div>
+<div class="grid three">{% for a in more %}{{card(a)}}{% endfor %}</div></section>
+{% endif %}
+{% endblock %}

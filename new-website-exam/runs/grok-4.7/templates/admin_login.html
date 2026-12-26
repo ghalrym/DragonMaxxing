@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Desk key · The Cedarbrook Lantern</title>
+  <link rel="stylesheet" href="/static/css/lantern.css">
+</head>
+<body class="admin-body">
+  <main class="wrap narrow">
+    <h1>Night desk</h1>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    <form class="stack" method="post" action="/admin/login">
+      <label>Username <input name="username" required></label>
+      <label>Password <input name="password" type="password" required></label>
+      <button class="btn" type="submit">Open the desk</button>
+    </form>
+  </main>
+</body>
+</html>

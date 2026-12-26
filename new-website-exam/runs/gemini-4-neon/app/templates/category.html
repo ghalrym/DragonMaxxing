@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="category-banner" style="--cat-color: {{ category.accent_color }};">
+    <div>
+      <span class="badge badge-cat" style="--cat-color: {{ category.accent_color }};">
+        Cedarbrook Beat · {{ total_in_cat }} {{ "Story" if total_in_cat == 1 else "Stories" }}
+      </span>
+      <h1>{{ category.name }}</h1>
+      <p style="margin:0;color:var(--ink-muted);max-width:650px;">{{ category.description }}</p>
+    </div>
+
+    <div class="filter-pills">
+      <a href="/category/{{ category.slug }}?tier=all&sort={{ sort }}" class="filter-pill {% if tier == 'all' %}active{% endif %}">All</a>
+      <a href="/category/{{ category.slug }}?tier=free&sort={{ sort }}" class="filter-pill {% if tier == 'free' %}active{% endif %}">Open Edition</a>
+      <a href="/category/{{ category.slug }}?tier=premium&sort={{ sort }}" class="filter-pill {% if tier == 'premium' %}active{% endif %}">&#128273; Exclusives</a>
+      <span style="color:var(--rule);margin:0 0.2rem;">|</span>
+      <a href="/category/{{ category.slug }}?tier={{ tier }}&sort=newest" class="filter-pill {% if sort == 'newest' %}active{% endif %}">Newest</a>
+      <a href="/category/{{ category.slug }}?tier={{ tier }}&sort=popular" class="filter-pill {% if sort == 'popular' %}active{% endif %}">Most Read</a>
+    </div>
+  </section>
+
+  {% if articles %}
+    <div class="article-grid">
+      {% for item in articles %}
+        <article class="article-card">
+          {% if item.image_url %}
+            <a href="/articles/{{ item.slug }}">
+              <img src="{{ item.image_url }}" alt="{{ item.title }}" class="article-card-img" />
+            </a>
+          {% endif %}
+          <div class="article-card-body">
+            <div class="article-card-badges">
+              {% if item.is_premium %}
+                <span class="badge badge-premium">&#128273; Subscriber Exclusive</span>
+              {% else %}
+                <span class="badge badge-free">Open Edition</span>
+              {% endif %}
+            </div>
+            <h3><a href="/articles/{{ item.slug }}">{{ item.title }}</a></h3>
+            <p>{{ item.summary }}</p>
+            <div class="article-card-footer">
+              <span>By {{ item.author_name }}</span>
+              <span>{{ item.published_at|format_date("%b %d, %Y") }} · {{ item.reading_time_minutes }} min</span>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="panel-card" style="text-align:center;padding:3rem 1.5rem;">
+      <h2>No dispatches match this filter yet</h2>
+      <p style="color:var(--ink-muted);">Try switching back to "All" stories in {{ category.name }}, or explore another beat.</p>
+      <a href="/category/{{ category.slug }}" class="btn btn-primary">Show All in {{ category.name }}</a>
+    </div>
+  {% endif %}
+{% endblock %}

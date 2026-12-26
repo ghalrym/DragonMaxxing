@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Public REST API &amp; Developer Guide — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:2rem;">
+  <header style="border-bottom:3px double var(--rule-strong); padding-bottom:1.5rem; margin-bottom:2rem;">
+    <div style="display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; gap:1rem;">
+      <div>
+        <span class="badge badge-category">JSON REST API · OpenAPI 3.1</span>
+        <h1 style="font-family:var(--font-display); font-size:clamp(2rem, 3.4vw, 2.75rem); margin:0.5rem 0 0.4rem;">
+          Query Cedarbrook Data Directly via REST
+        </h1>
+        <p style="font-family:var(--font-body); font-size:1.12rem; color:var(--ink-secondary); max-width:720px; margin:0;">
+          Every public dispatch, category desk, archive search, and reader account workflow is available over clean JSON endpoints—with full interactive Swagger documentation at <code>/docs</code>.
+        </p>
+      </div>
+      <div style="display:flex; gap:0.6rem;">
+        <a href="/docs" class="btn btn-primary">Open Interactive Swagger UI (/docs) →</a>
+        <a href="/redoc" class="btn btn-outline">ReDoc Reference</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="data-table-wrap" style="margin-bottom:2rem;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Endpoint</th>
+          <th>Description</th>
+          <th>Try Live</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge-category">GET</span></td>
+          <td><code>/api/articles</code></td>
+          <td>Paginated articles list. Filters: <code>?category=</code>, <code>?q=</code>, <code>?premium=true|false</code>, <code>?featured=true</code>, <code>?sort=newest|popular</code>.</td>
+          <td><a href="/api/articles" target="_blank" class="btn btn-outline btn-sm">Open JSON ↗</a></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-category">GET</span></td>
+          <td><code>/api/articles/{slug_or_id}</code></td>
+          <td>Fetch single article by slug or ID. Pass <code>Authorization: Bearer &lt;token&gt;</code> to receive full Markdown &amp; HTML for Subscriber Exclusive articles.</td>
+          <td><a href="/api/articles/1" target="_blank" class="btn btn-outline btn-sm">Open JSON ↗</a></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-category">GET</span></td>
+          <td><code>/api/categories</code></td>
+          <td>List all editorial categories with published &amp; Subscriber Exclusive article counts.</td>
+          <td><a href="/api/categories" target="_blank" class="btn btn-outline btn-sm">Open JSON ↗</a></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-category">GET</span></td>
+          <td><code>/api/categories/{slug}</code></td>
+          <td>Category details and all published articles filed under that desk.</td>
+          <td><a href="/api/categories/investigative-report" target="_blank" class="btn btn-outline btn-sm">Open JSON ↗</a></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-category">GET</span></td>
+          <td><code>/api/search?q=ferry</code></td>
+          <td>Full-text search across headlines, summaries, bodies, authors, and valley landmarks.</td>
+          <td><a href="/api/search?q=ferry" target="_blank" class="btn btn-outline btn-sm">Open JSON ↗</a></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-category">GET</span></td>
+          <td><code>/api/stats</code></td>
+          <td>Publication statistics, article counts, and MCP HTTP endpoint directory.</td>
+          <td><a href="/api/stats" target="_blank" class="btn btn-outline btn-sm">Open JSON ↗</a></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-mcp">POST</span></td>
+          <td><code>/api/auth/register</code></td>
+          <td>Programmatically create a free reader account and receive a personal REST &amp; MCP Bearer token.</td>
+          <td><a href="/docs#/REST%20API/api_register_user_api_auth_register_post" target="_blank" class="btn btn-outline btn-sm">Try in Docs ↗</a></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-mcp">POST</span></td>
+          <td><code>/api/auth/token</code></td>
+          <td>Exchange existing account credentials for a new named Bearer token.</td>
+          <td><a href="/docs#/REST%20API/api_issue_token_api_auth_token_post" target="_blank" class="btn btn-outline btn-sm">Try in Docs ↗</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="code-terminal" style="margin-bottom:3rem;">
+    <div class="terminal-bar">
+      <span>Example cURL Queries</span>
+      <button type="button" class="almanac-btn" style="color:#fff; border-color:rgba(255,255,255,0.25);" data-copy-target="dev-curl-examples">Copy</button>
+    </div>
+    <pre id="dev-curl-examples"># 1. List latest Cedarbrook articles
+curl -s {{ site_base_url }}/api/articles | jq .
+
+# 2. Search investigations for "chromium"
+curl -s "{{ site_base_url }}/api/search?q=chromium" | jq .
+
+# 3. Read a Subscriber Exclusive article with your free Citizen Press Pass key
+curl -s {{ site_base_url }}/api/articles/inside-the-mill-creek-runoff-readings-town-hall-kept-out-of-the-packet \
+  -H "Authorization: Bearer {{ active_token_value or 'cbl_usr_YOUR_FREE_PASS_KEY' }}" | jq .</pre>
+  </div>
+</div>
+{% endblock %}

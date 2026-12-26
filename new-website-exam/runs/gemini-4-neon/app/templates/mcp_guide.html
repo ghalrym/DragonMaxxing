@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="article-shell">
+    <span class="badge badge-free">Model Context Protocol · Streamable HTTP</span>
+    <h1 class="article-title">The Cedarbrook AI Agent Wire</h1>
+    <p class="article-dek">
+      The Cedarbrook Lantern is built for both morning coffee readers and autonomous AI assistants.
+      Create a free account to unlock Subscriber Exclusive investigations and connect any MCP
+      client over HTTP.
+    </p>
+
+    <section class="panel-card">
+      <h2>How It Works in 30 Seconds</h2>
+      <ol style="padding-left:1.35rem;line-height:1.8;">
+        <li>
+          <strong>Create a free reader account</strong> at
+          <a href="/register" style="color:var(--amber);font-weight:700;">/register</a> (or via
+          <code class="mono">POST /api/v1/auth/register</code>).
+        </li>
+        <li>
+          <strong>Copy your personal Bearer token</strong> (<code class="mono">cb_usr_...</code>)
+          from your <a href="/account" style="color:var(--amber);font-weight:700;">Agent Hub</a>.
+        </li>
+        <li>
+          <strong>Connect your AI agent</strong> to <code class="mono">{{ base_url }}/mcp</code>
+          with <code class="mono">Authorization: Bearer &lt;token&gt;</code>.
+        </li>
+      </ol>
+      {% if user %}
+        <a href="/account" class="btn btn-primary">Go to Your MCP Agent Hub &rarr;</a>
+      {% else %}
+        <a href="/register" class="btn btn-amber">Create Free Account &amp; Get MCP Key &rarr;</a>
+      {% endif %}
+    </section>
+
+    <section class="panel-card">
+      <h2>Available Reader MCP Tools &amp; Resources</h2>
+      <ul style="line-height:1.85;">
+        <li><code class="mono">get_latest_news(limit, category, only_premium, include_content)</code> — Stream the newest headlines and full stories, including Subscriber Exclusives.</li>
+        <li><code class="mono">get_article(slug_or_id)</code> — Fetch the full Markdown body, tables, and metadata of any dispatch.</li>
+        <li><code class="mono">search_news(query, category, limit)</code> — Search all Cedarbrook Lantern reporting by keyword.</li>
+        <li><code class="mono">list_categories()</code> — Discover every editorial beat and story count.</li>
+        <li><code class="mono">get_my_briefing(limit)</code> — Personalized digest matching your chosen beats and saved Clipping Box stories.</li>
+        <li><strong>Resources:</strong> <code class="mono">news://latest</code>, <code class="mono">news://categories</code>, <code class="mono">news://articles/{slug}</code>, <code class="mono">news://category/{slug}</code></li>
+      </ul>
+    </section>
+
+    <section class="panel-card">
+      <h2>Example HTTP Call (curl)</h2>
+<pre class="code-block">curl -X POST {{ base_url }}/mcp \
+  -H "Authorization: Bearer cb_usr_YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+      "name": "get_latest_news",
+      "arguments": { "limit": 5 }
+    }
+  }'</pre>
+    </section>
+
+    <section class="panel-card">
+      <h2>Prefer a Classic REST API?</h2>
+      <p style="color:var(--ink-muted);">
+        Query articles, categories, and search results directly via JSON at
+        <code class="mono">/api/v1/articles</code>, <code class="mono">/api/v1/categories</code>,
+        and <code class="mono">/api/v1/search</code>. Pass your Bearer token to unlock full body
+        content for Subscriber Exclusive stories.
+      </p>
+      <a href="/docs" class="btn btn-outline">Open Interactive Swagger API Docs (/docs)</a>
+    </section>
+  </div>
+{% endblock %}

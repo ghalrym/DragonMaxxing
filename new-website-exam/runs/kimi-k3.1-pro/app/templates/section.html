@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "macros.html" import story_card, compact_story %}
+{% block title %}{{ category.name }} — {{ site_name }}{% endblock %}
+{% block description %}{{ category.description }}{% endblock %}
+{% block content %}
+<div class="shell section-page">
+  <header class="section-hero"><div><span class="eyebrow">The Signal / Section</span><h1>{{ category.name }}</h1></div><p>{{ category.description }}</p><span class="section-count">{{ articles|length }} {{ 'story' if articles|length == 1 else 'stories' }}</span></header>
+  {% if articles %}
+    {% set lead = articles[0] %}
+    <article class="section-lead"><a href="/article/{{ lead.slug }}" class="image-frame"><img src="{{ lead.image_path }}" alt="{{ lead.image_alt }}"></a><div><div class="story-meta"><span class="kicker">Latest in {{ category.name }}</span>{% if lead.premium %}<span class="tiny-premium">Exclusive</span>{% endif %}</div><h2><a href="/article/{{ lead.slug }}">{{ lead.title }}</a></h2><p>{{ lead.dek }}</p><div class="story-byline">By {{ lead.author }} · {{ lead.published_at|date('%B %-d, %Y') }}</div><a class="read-story" href="/article/{{ lead.slug }}">Read story <span>→</span></a></div></article>
+    {% if articles|length > 1 %}<div class="section-rule"><span>More from {{ category.name }}</span></div><section class="story-grid three-col">{% for item in articles[1:] %}{{ story_card(item) }}{% endfor %}</section>{% endif %}
+  {% else %}<div class="empty-state"><span>✳</span><h2>Our reporters are on the story.</h2><p>Check back soon for the latest in {{ category.name|lower }}.</p></div>{% endif %}
+</div>
+{% endblock %}

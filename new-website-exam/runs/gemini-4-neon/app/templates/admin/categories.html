@@ -1,0 +1,80 @@
+{% extends "admin/base_admin.html" %}
+
+{% block content %}
+  <div class="admin-header">
+    <div>
+      <h1>Sections &amp; Editorial Beats</h1>
+      <p style="margin:0.2rem 0 0;color:var(--adm-muted);font-size:0.9rem;">
+        Every section gets its own dedicated public page at <code style="font-family:var(--font-mono);">/category/{slug}</code>.
+      </p>
+    </div>
+  </div>
+
+  {% if error %}
+    <div class="alert-error">{{ error }}</div>
+  {% endif %}
+
+  <div class="editor-grid">
+    <section class="card">
+      <h2 style="margin-top:0;font-family:var(--font-display);">Existing Sections</h2>
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Section</th>
+            <th>Slug</th>
+            <th>Stories</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for cat, cnt in categories %}
+            <tr>
+              <td>
+                <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:{{ cat.accent_color }};margin-right:0.45rem;"></span>
+                <strong>{{ cat.name }}</strong>
+              </td>
+              <td style="font-family:var(--font-mono);font-size:0.82rem;color:var(--adm-muted);">
+                {{ cat.slug }}
+              </td>
+              <td>{{ cnt }}</td>
+              <td style="text-align:right;">
+                {% if cnt == 0 %}
+                  <form action="/admin/categories/{{ cat.id }}/delete" method="post" style="margin:0;">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                  </form>
+                {% else %}
+                  <a href="/category/{{ cat.slug }}" target="_blank" class="btn btn-ghost btn-sm">View</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;font-family:var(--font-display);">Create New Section</h2>
+      <form action="/admin/categories" method="post">
+        <div class="form-group">
+          <label for="name">Section Name *</label>
+          <input id="name" name="name" type="text" class="form-control" required placeholder="e.g., Maritime & Fisheries" />
+        </div>
+        <div class="form-group">
+          <label for="description">Editorial Description</label>
+          <input
+            id="description"
+            name="description"
+            type="text"
+            class="form-control"
+            placeholder="Short subtitle displayed on the section landing page"
+          />
+        </div>
+        <div class="form-group">
+          <label for="accent_color">Accent Color</label>
+          <input id="accent_color" name="accent_color" type="color" value="#1B3B2B" class="form-control" style="height:44px;padding:4px;" />
+        </div>
+        <button type="submit" class="btn btn-amber">Create Section</button>
+      </form>
+    </section>
+  </div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Search Archive — {{ site_name }}{% endblock %}
+
+{% block content %}
+  <div class="panel-card">
+    <h1 class="mt-0" style="font-family:var(--font-serif);font-size:2rem;">Search the Cedarbrook Archive</h1>
+    <form action="/search" method="get" style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:12px;align-items:end;margin-top:16px;">
+      <div>
+        <label class="form-label" for="q">Keywords</label>
+        <input id="q" type="search" name="q" value="{{ query }}" placeholder="lantern, mill creek, ferry, depot…" class="form-input">
+      </div>
+      <div>
+        <label class="form-label" for="category">Category</label>
+        <select id="category" name="category" class="form-select">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="tier">Access Tier</label>
+        <select id="tier" name="tier" class="form-select">
+          <option value="all" {% if selected_tier == 'all' %}selected{% endif %}>All Stories</option>
+          <option value="free" {% if selected_tier == 'free' %}selected{% endif %}>Free Dispatches</option>
+          <option value="premium" {% if selected_tier == 'premium' %}selected{% endif %}>Subscriber Exclusives</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="height:42px;">Search</button>
+    </form>
+  </div>
+
+  <div class="column-heading" style="margin-bottom:20px;">
+    <span>{{ results|length }} matching stor{{ "y" if results|length == 1 else "ies" }}</span>
+    {% if query %}<span>Query: "{{ query }}"</span>{% endif %}
+  </div>
+
+  {% if results %}
+    <div class="article-grid">
+      {% for article in results %}
+        <a href="/article/{{ article.slug }}" class="article-card">
+          <div class="card-image">
+            {% if article.cover_image_url %}
+              <img src="{{ article.cover_image_url }}" alt="{{ article.title }}" loading="lazy">
+            {% else %}
+              <div class="card-image-placeholder">Lantern</div>
+            {% endif %}
+          </div>
+          <div class="card-body">
+            <div class="card-meta-row">
+              <span class="badge badge-cat" style="background: {{ article.category.accent_color }};">{{ article.category.name }}</span>
+              {% if article.is_premium %}
+                <span class="badge badge-premium">★ Exclusive</span>
+              {% else %}
+                <span class="badge badge-free">Free</span>
+              {% endif %}
+            </div>
+            <h3 class="card-title">{{ article.title }}</h3>
+            <p class="card-excerpt">{{ article.summary }}</p>
+            <div class="byline">
+              <span><strong>{{ article.author }}</strong></span>
+              <span>·</span>
+              <span>{{ article.published_at|format_date }}</span>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="panel-card" style="text-align:center;padding:40px;">
+      <p class="text-muted">No stories matched your filters. Try clearing your search terms.</p>
+      <a href="/search" class="btn btn-outline btn-sm">Reset Filters</a>
+    </div>
+  {% endif %}
+{% endblock %}

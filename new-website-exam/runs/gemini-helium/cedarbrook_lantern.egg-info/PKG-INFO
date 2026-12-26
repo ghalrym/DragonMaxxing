@@ -1,0 +1,5 @@
+Metadata-Version: 2.4
+Name: cedarbrook-lantern
+Version: 1.0.0
+Summary: The Cedarbrook Lantern — Full-scale news platform with REST API and dual MCP-over-HTTP servers.
+Requires-Python: >=3.11

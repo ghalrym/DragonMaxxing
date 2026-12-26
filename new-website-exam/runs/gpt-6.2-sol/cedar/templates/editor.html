@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit story' if story else 'New story' }} · The Cedar Post{% endblock %}
+{% block main_class %}workspace-page editor-page{% endblock %}
+{% block content %}
+{% set current = values or story %}
+<header class="page-heading">
+  <a class="topic" href="/admin">← Newsroom</a>
+  <h1>{{ 'Edit story.' if story else 'New story.' }}</h1>
+</header>
+{% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+<form method="post" enctype="multipart/form-data" class="editor-form">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="panel stack-form">
+    <label for="title">Headline</label>
+    <input name="title" id="title" maxlength="220" required value="{{ current.title if current else '' }}">
+    <label for="summary">Public summary</label>
+    <textarea id="summary" name="summary" rows="3" maxlength="600" required>{{ current.summary if current else '' }}</textarea>
+    <label for="body">Story body <small>Markdown</small></label>
+    <textarea id="body" name="body" class="markdown-input" rows="18" maxlength="150000" required>{{ current.body if current else '' }}</textarea>
+  </div>
+  <aside class="panel stack-form">
+    <label for="category_slug">Section</label>
+    <select id="category_slug" name="category_slug" required>
+      <option value="">Choose a section</option>
+      {% for item in sections %}<option value="{{ item.slug }}" {% if current and current.category_slug == item.slug %}selected{% endif %}>{{ item.name }}</option>{% endfor %}
+    </select>
+    <label for="byline">Byline</label>
+    <input id="byline" name="byline" maxlength="100" required value="{{ current.byline if current else '' }}">
+    <label for="image_url">Cover image URL</label>
+    <input name="image_url" id="image_url" maxlength="2048" value="{{ current.image_url if current else '' }}">
+    <label for="image">Or upload a cover image</label>
+    <input type="file" name="image" id="image" accept="image/jpeg,image/png,image/webp">
+    <label for="image_alt">Image description</label>
+    <input id="image_alt" name="image_alt" maxlength="240" value="{{ current.image_alt if current else '' }}">
+    <label class="check-control"><input type="checkbox" name="premium" {% if current and current.premium %}checked{% endif %}><span>Premium story <small>Readers need a free account to open the full story.</small></span></label>
+    <button class="button" type="submit" name="action" value="publish">{{ 'Update published story' if story and story.published_at else 'Publish story' }} <span aria-hidden="true">↗</span></button>
+    <button class="button outline" type="submit" name="action" value="draft">{{ 'Move to drafts' if story and story.published_at else 'Save draft' }}</button>
+  </aside>
+</form>
+{% endblock %}

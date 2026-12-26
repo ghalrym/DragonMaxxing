@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Create Free Press Pass — The Cedarbrook Dispatch{% endblock %}
+
+{% block content %}
+  <div class="auth-card">
+    <span class="badge badge-premium">100% Free Forever</span>
+    <h1>Claim Your Free Press Pass</h1>
+    <p class="section-sub" style="margin-bottom:1.25rem;">
+      Unlock every Subscriber Exclusive investigation and receive a personal HTTP MCP token to
+      connect your AI agents directly to Cedarbrook news.
+    </p>
+
+    {% if error %}
+    <div class="alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form action="/register" method="post">
+      <input type="hidden" name="next_url" value="{{ next_url }}" />
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" class="form-control" minlength="3" required autofocus placeholder="e.g. cedar_reader" />
+      </div>
+      <div class="form-group">
+        <label for="display_name">Display Name (optional)</label>
+        <input id="display_name" name="display_name" type="text" class="form-control" placeholder="e.g. Jordan Rivera" />
+      </div>
+      <div class="form-group">
+        <label for="email">Email (optional)</label>
+        <input id="email" name="email" type="email" class="form-control" placeholder="jordan@example.com" />
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" class="form-control" minlength="4" required />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Create Free Account</button>
+    </form>
+
+    <p class="section-sub" style="margin-top:1.15rem; text-align:center;">
+      Already have an account? <a href="/login" style="color:var(--accent-pine); font-weight:600;">Sign in</a>
+    </p>
+  </div>
+{% endblock %}

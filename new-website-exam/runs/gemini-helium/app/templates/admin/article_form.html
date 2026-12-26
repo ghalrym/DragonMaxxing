@@ -1,0 +1,126 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ "Edit Article" if article else "New Article" }}{% endblock %}
+
+{% block content %}
+  <div class="flex-between" style="margin-bottom:20px;">
+    <div>
+      <h1 class="mt-0 mb-0" style="font-family:var(--font-serif);font-size:2rem;">
+        {{ "Edit Article" if article else "Compose New Article" }}
+      </h1>
+      <p class="text-muted" style="margin:4px 0 0;font-size:0.9rem;">Write in Markdown with live preview, upload or pick media, and toggle Subscriber Exclusive access.</p>
+    </div>
+    <a href="/admin" class="btn btn-outline">← Back to Dashboard</a>
+  </div>
+
+  {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="post"
+        action="{{ '/admin/articles/' ~ article.id ~ '/edit' if article else '/admin/articles/new' }}"
+        enctype="multipart/form-data">
+    <div class="panel-card">
+      <div class="editor-grid">
+        <div class="form-group">
+          <label class="form-label" for="title">Headline</label>
+          <input id="title" name="title" type="text" required value="{{ article.title if article else '' }}" class="form-input" placeholder="e.g. Harbor Ferry Adds Moonlight Winter Crossing">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="slug">URL Slug (optional — auto-generated)</label>
+          <input id="slug" name="slug" type="text" value="{{ article.slug if article else '' }}" class="form-input text-mono" placeholder="harbor-ferry-moonlight-crossing">
+        </div>
+      </div>
+
+      <div class="editor-grid">
+        <div class="form-group">
+          <label class="form-label" for="category_id">Category</label>
+          <select id="category_id" name="category_id" required class="form-select">
+            {% for cat in categories %}
+              <option value="{{ cat.id }}" {% if article and article.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="author">Author Byline</label>
+          <input id="author" name="author" type="text" value="{{ article.author if article else 'Cedarbrook Lantern Staff' }}" class="form-input">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="summary">Summary / Dek (optional — auto-generated from opening paragraph)</label>
+        <input id="summary" name="summary" type="text" value="{{ article.summary if article else '' }}" class="form-input">
+      </div>
+
+      <!-- Access & Publication Toggles -->
+      <div class="flex-row" style="gap:26px;padding:14px 16px;background:var(--bg-subtle);border-radius:var(--radius-sm);margin-bottom:18px;">
+        <label class="toggle-switch">
+          <input type="checkbox" name="is_premium" value="true" {% if article and article.is_premium %}checked{% endif %}>
+          <span><strong style="color:var(--lantern);">★ Premium (Subscriber Exclusive)</strong> — requires free reader account</span>
+        </label>
+        <label class="toggle-switch">
+          <input type="checkbox" name="is_published" value="true" {% if not article or article.is_published %}checked{% endif %}>
+          <span><strong>Published</strong></span>
+        </label>
+        <label class="toggle-switch">
+          <input type="checkbox" name="is_featured" value="true" {% if article and article.is_featured %}checked{% endif %}>
+          <span><strong>Featured</strong></span>
+        </label>
+      </div>
+
+      <!-- Cover Image Upload or Library Picker -->
+      <div class="editor-grid">
+        <div class="form-group">
+          <label class="form-label" for="cover_image_url">Cover Image URL (or pick below)</label>
+          <input id="cover_image_url" name="cover_image_url" type="text" value="{{ article.cover_image_url or '' if article else '' }}" class="form-input text-mono" placeholder="/media/seed/bridge_lanterns.jpg">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cover_image_caption">Image Caption</label>
+          <input id="cover_image_caption" name="cover_image_caption" type="text" value="{{ article.cover_image_caption or '' if article else '' }}" class="form-input">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="cover_image_file">Or Upload New Image (JPG / PNG / WebP / GIF, max 10 MB)</label>
+        <input id="cover_image_file" name="cover_image_file" type="file" accept="image/*" class="form-input">
+      </div>
+
+      {% if media_items %}
+        <div class="form-group">
+          <div class="form-label">Pick from Media Library</div>
+          <div class="media-picker-grid">
+            {% for item in media_items %}
+              <button type="button"
+                      class="media-thumb-btn {% if article and article.cover_image_url == item.url %}selected{% endif %}"
+                      data-pick-image="{{ item.url }}"
+                      title="{{ item.filename }} ({{ item.source }})">
+                <img src="{{ item.url }}" alt="{{ item.filename }}">
+              </button>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="panel-card">
+      <div class="editor-grid">
+        <div>
+          <label class="form-label" for="body_markdown">Article Body (Markdown)</label>
+          <textarea id="body_markdown" name="body_markdown" required class="form-textarea text-mono" style="min-height:420px;font-size:0.86rem;" placeholder="Write your story in Markdown… Headings (##), tables, blockquotes (>), and lists are supported.">{{ article.body_markdown if article else '' }}</textarea>
+        </div>
+        <div>
+          <div class="form-label">Live Preview</div>
+          <div id="markdown-preview" class="markdown-preview-box article-prose">
+            <p class="text-muted">Live preview appears here…</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-row" style="margin-top:20px;justify-content:flex-end;">
+        <a href="/admin" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-lantern btn-lg">
+          {{ "Save Changes" if article else "Publish Article" }}
+        </button>
+      </div>
+    </div>
+  </form>
+{% endblock %}

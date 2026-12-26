@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+  <!-- Front Page Lead Package -->
+  {% if hero_article %}
+  <section class="front-grid" aria-label="Lead Valley Dispatches">
+    <article class="hero-lead">
+      {% if hero_article.image_url %}
+      <a href="/article/{{ hero_article.slug }}" class="hero-media">
+        <img src="{{ hero_article.image_url }}" alt="{{ hero_article.image_alt or hero_article.title }}" />
+      </a>
+      {% endif %}
+
+      <div class="hero-meta">
+        <a href="/category/{{ hero_article.category.slug }}" class="badge badge-category">{{ hero_article.category.name }}</a>
+        {% if hero_article.is_premium %}
+          <span class="badge badge-premium">✦ Subscriber Exclusive</span>
+        {% endif %}
+        {% if hero_article.location_tag %}
+          <span style="font-size:0.78rem; color:var(--ink-muted); font-family:var(--font-mono);">📍 {{ hero_article.location_tag }}</span>
+        {% endif %}
+      </div>
+
+      <h2 class="hero-title">
+        <a href="/article/{{ hero_article.slug }}">{{ hero_article.title }}</a>
+      </h2>
+
+      <p class="hero-summary">{{ hero_article.summary }}</p>
+
+      <div class="byline-row">
+        <span class="byline-author">By {{ hero_article.author }}</span>
+        <span>·</span>
+        <span>{{ hero_article.published_at | editorial_date }}</span>
+        <span>·</span>
+        <span>{{ hero_article.content | reading_time }} min read</span>
+        <span>·</span>
+        <span>🏮 {{ hero_article.sparks_count }} sparks</span>
+      </div>
+
+      {% if secondary_featured %}
+      <div style="margin-top:1.75rem; padding-top:1.35rem; border-top:1px solid var(--rule-light); display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:1.15rem;">
+        {% for sub in secondary_featured %}
+        <div>
+          <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap; margin-bottom:0.3rem;">
+            <a href="/category/{{ sub.category.slug }}" style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--accent-spruce); font-family:var(--font-mono);">{{ sub.category.name }}</a>
+            {% if sub.is_premium %}
+              <span class="badge badge-premium" style="font-size:0.62rem; padding:0.1rem 0.4rem;">Exclusive</span>
+            {% endif %}
+          </div>
+          <h3 style="font-family:var(--font-display); font-size:1.05rem; line-height:1.25; margin:0 0 0.35rem;">
+            <a href="/article/{{ sub.slug }}">{{ sub.title }}</a>
+          </h3>
+          <div style="font-size:0.76rem; color:var(--ink-muted);">By {{ sub.author }} · {{ sub.content | reading_time }} min</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </article>
+
+    <!-- Right Rail: Subscriber Exclusives -->
+    <aside class="exclusives-rail">
+      <div class="rail-header">
+        <h2>✦ Subscriber Exclusives</h2>
+        <span class="badge badge-mcp">Free Account + MCP</span>
+      </div>
+
+      {% for item in premium_exclusives %}
+      <article class="rail-card">
+        <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+          <a href="/category/{{ item.category.slug }}" class="badge badge-category">{{ item.category.name }}</a>
+          <span class="badge badge-premium">Subscriber Exclusive</span>
+        </div>
+        <h3><a href="/article/{{ item.slug }}">{{ item.title }}</a></h3>
+        <p>{{ item.summary }}</p>
+        <div class="byline-row">
+          <span class="byline-author">{{ item.author }}</span>
+          <span>·</span>
+          <span>{{ item.content | reading_time }} min read</span>
+          {% if not current_user %}
+            <span style="color:var(--accent-amber); font-weight:600;">🔒 Free Pass Required</span>
+          {% else %}
+            <span style="color:var(--accent-spruce); font-weight:600;">✓ Unlocked</span>
+          {% endif %}
+        </div>
+      </article>
+      {% else %}
+      <p style="color:var(--ink-muted); font-size:0.9rem;">All current dispatches are open to the public.</p>
+      {% endfor %}
+
+      {% if not current_user %}
+      <div style="background:var(--bg-inset); border:1px solid var(--rule-light); border-radius:var(--radius-md); padding:1rem 1.1rem;">
+        <strong style="font-family:var(--font-display); font-size:1rem; display:block; margin-bottom:0.3rem;">
+          Why are accounts 100% free?
+        </strong>
+        <p style="font-size:0.84rem; color:var(--ink-secondary); margin:0 0 0.75rem;">
+          Creating a Citizen Press Pass unlocks every Subscriber Exclusive investigation and mints your personal <strong>MCP over HTTP</strong> key so your AI assistant can brief you daily.
+        </p>
+        <a href="/register" class="btn btn-primary btn-sm" style="width:100%;">Claim Free Reader Pass &amp; MCP Key →</a>
+      </div>
+      {% endif %}
+    </aside>
+  </section>
+  {% endif %}
+
+  <!-- AI Agent MCP Promo Band -->
+  <section class="mcp-promo-band" aria-label="Connect Your AI Agent via MCP">
+    <div>
+      <span class="badge badge-mcp">Model Context Protocol · Streamable HTTP &amp; SSE</span>
+      <h2>Pipe Live Cedarbrook Journalism Directly Into Your AI Agent</h2>
+      <p>
+        Every free reader account comes with a personal HTTP MCP endpoint (<code>{{ site_base_url }}/mcp</code>).
+        Point Claude, Cursor, VS Code, or your own Python agent at our wire to query breaking local news, search county records, and summarize Subscriber Exclusives.
+      </p>
+      <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+        {% if current_user %}
+          <a href="/account" class="btn btn-primary">Open My Citizen Press Pass &amp; MCP Key</a>
+        {% else %}
+          <a href="/register" class="btn btn-primary">Create Free Account for MCP Access</a>
+        {% endif %}
+        <a href="/ai-wire" class="btn btn-outline">Explore MCP Tools &amp; Live Console</a>
+        <a href="/developers" class="btn btn-outline">Query REST API</a>
+      </div>
+    </div>
+    <div class="code-terminal">
+      <div class="terminal-bar">
+        <span>mcpServers.json · Streamable HTTP</span>
+        <span>POST {{ site_base_url }}/mcp</span>
+      </div>
+      <pre>{
+  "mcpServers": {
+    "cedarbrook-lantern": {
+      "type": "http",
+      "url": "{{ site_base_url }}/mcp",
+      "headers": {
+        "Authorization": "Bearer cbl_usr_YOUR_FREE_PASS_KEY"
+      }
+    }
+  }
+}</pre>
+    </div>
+  </section>
+
+  <!-- Interactive Cedarbrook River Valley SVG Dispatch Map -->
+  {% if map_pins %}
+  <section id="valley-map" class="valley-map-section" aria-label="Interactive Cedarbrook Valley Dispatch Map">
+    <div class="section-heading-bar">
+      <div>
+        <h2>🗺️ Cedarbrook Valley Interactive Dispatch Map</h2>
+        <span style="font-size:0.86rem; color:var(--ink-secondary);">
+          Click or hover any glowing lantern marker from Pine Island Channel to North Ridge to inspect dispatches by landmark.
+        </span>
+      </div>
+      <div style="display:flex; gap:0.75rem; font-size:0.76rem; font-family:var(--font-mono);">
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent-spruce);"></span> Public Dispatch</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent-amber);"></span> Subscriber Exclusive</span>
+      </div>
+    </div>
+
+    <div class="valley-explorer-grid">
+      <div id="valley-map-stage" class="valley-svg-stage">
+        <svg class="valley-svg" viewBox="0 0 800 440" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-label="Illustrated map of Cedarbrook River Valley">
+          <defs>
+            <linearGradient id="riverGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#2563eb" stop-opacity="0.7"/>
+            </linearGradient>
+          </defs>
+          <!-- North Ridge Mountains -->
+          <path d="M430 140 L520 45 L605 120 L680 35 L780 140 Z" fill="#1b4d3a" fill-opacity="0.22" stroke="#1b4d3a" stroke-opacity="0.35" stroke-width="2"/>
+          <path d="M50 155 L145 75 L245 145 L335 80 L440 155 Z" fill="#1b4d3a" fill-opacity="0.14"/>
+          <!-- 230kV Corridor dashed line -->
+          <path d="M540 55 L765 110" stroke="#b85d19" stroke-width="2" stroke-dasharray="6 5" opacity="0.65"/>
+          <text x="615" y="65" font-size="11" font-family="monospace" fill="currentColor" opacity="0.7">NORTH RIDGE · 230kV PASS</text>
+          <!-- Balsam Hill Observatory Dome -->
+          <circle cx="215" cy="140" r="11" fill="#ffffff" stroke="#1b4d3a" stroke-width="2"/>
+          <text x="145" y="122" font-size="11" font-family="monospace" fill="currentColor" opacity="0.75">BALSAM HILL DOME</text>
+          <!-- Maple Hollow Forest Loop -->
+          <ellipse cx="455" cy="125" rx="58" ry="26" fill="none" stroke="#15803d" stroke-width="2" stroke-dasharray="4 4" opacity="0.65"/>
+          <text x="410" y="128" font-size="10" font-family="monospace" fill="currentColor" opacity="0.7">MAPLE HOLLOW LOOP</text>
+          <!-- Cedar River & Pine Island Channel -->
+          <path d="M0 375 C 150 350, 240 315, 365 245 C 480 185, 610 195, 800 165 L 800 215 C 615 240, 495 235, 390 295 C 270 365, 175 415, 0 435 Z" fill="url(#riverGrad)"/>
+          <!-- Mill Creek Tributary -->
+          <path d="M535 140 Q 515 190 495 225" fill="none" stroke="#3b82f6" stroke-width="7" stroke-opacity="0.55" stroke-linecap="round"/>
+          <text x="520" y="192" font-size="10" font-family="monospace" fill="currentColor" opacity="0.75">MILL CREEK</text>
+          <!-- 1894 Alder Crossing Covered Bridge -->
+          <rect x="356" y="220" width="44" height="16" rx="3" transform="rotate(-24 378 228)" fill="#9a3412" stroke="#fff" stroke-width="1.5"/>
+          <text x="342" y="212" font-size="10" font-family="monospace" fill="currentColor" opacity="0.8">1894 COVERED BRIDGE</text>
+          <!-- Pine Island landmass -->
+          <path d="M12 315 Q 75 290 125 320 Q 95 360 22 352 Z" fill="#1b4d3a" fill-opacity="0.32" stroke="#1b4d3a" stroke-opacity="0.5"/>
+          <text x="24" y="306" font-size="11" font-family="monospace" fill="currentColor" opacity="0.8">PINE ISLAND</text>
+          <!-- Ferry Route Dotted Line -->
+          <path d="M95 335 L235 310" stroke="#1d4ed8" stroke-width="2.5" stroke-dasharray="5 5"/>
+          <text x="115" y="395" font-size="10" font-family="monospace" fill="currentColor" opacity="0.75">FERRY CHANNEL · WATER ST. HARBOR</text>
+        </svg>
+
+        {% for pin in map_pins %}
+        <button
+          type="button"
+          class="map-pin-btn {% if pin.is_premium %}premium-pin{% endif %} {% if loop.first %}active{% endif %}"
+          style="left: {{ pin.map_x }}%; top: {{ pin.map_y }}%;"
+          data-pin-id="{{ pin.id }}"
+          title="{{ pin.location_tag }}: {{ pin.title }}"
+          aria-label="{{ pin.location_tag }}: {{ pin.title }}"
+        >
+          {{ loop.index }}
+        </button>
+        {% endfor %}
+      </div>
+
+      {% set first_pin = map_pins[0] %}
+      <div class="map-dispatch-card">
+        <div>
+          {% if first_pin.image_url %}
+          <div class="map-dispatch-thumb">
+            <img id="map-card-img" src="{{ first_pin.image_url }}" alt="{{ first_pin.title }}" />
+          </div>
+          {% endif %}
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.45rem;">
+            <a id="map-card-category" href="/category/{{ first_pin.category_slug }}" class="badge badge-category">{{ first_pin.category_name }}</a>
+            <span id="map-card-premium" class="badge badge-premium" style="display:{% if first_pin.is_premium %}inline-flex{% else %}none{% endif %};">Subscriber Exclusive</span>
+          </div>
+          <div id="map-card-location" style="font-family:var(--font-mono); font-size:0.76rem; color:var(--accent-amber); font-weight:700; margin-bottom:0.3rem;">
+            📍 {{ first_pin.location_tag }}
+          </div>
+          <h3 style="font-family:var(--font-display); font-size:1.25rem; line-height:1.24; margin:0 0 0.55rem;">
+            <a id="map-card-title" href="/article/{{ first_pin.slug }}">{{ first_pin.title }}</a>
+          </h3>
+          <p id="map-card-summary" style="font-family:var(--font-body); font-size:0.95rem; color:var(--ink-secondary); margin:0 0 0.85rem;">
+            {{ first_pin.summary }}
+          </p>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; border-top:1px solid var(--rule-light); padding-top:0.75rem;">
+          <span id="map-card-author" style="font-size:0.78rem; color:var(--ink-muted);">
+            By {{ first_pin.author }} · {{ first_pin.reading_time }} min read
+          </span>
+          <a id="map-card-link" href="/article/{{ first_pin.slug }}" class="btn btn-primary btn-sm">Read Dispatch →</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.__VALLEY_PINS = {{ map_pins | tojson }};
+    </script>
+  </section>
+  {% endif %}
+
+  <!-- Latest Valley Dispatches Stream -->
+  <section style="margin-top:2.5rem;" aria-label="All Published Dispatches">
+    <div class="section-heading-bar">
+      <h2>Latest Valley Dispatches</h2>
+      <div class="filter-tabs" role="tablist" aria-label="Filter dispatches">
+        <a href="/?filter=all" class="filter-tab {% if filter_type == 'all' %}active{% endif %}">All ({{ stats_total_articles }})</a>
+        <a href="/?filter=free" class="filter-tab {% if filter_type == 'free' %}active{% endif %}">Public Free ({{ stats_total_articles - stats_premium_articles }})</a>
+        <a href="/?filter=premium" class="filter-tab {% if filter_type == 'premium' %}active{% endif %}">✦ Subscriber Exclusives ({{ stats_premium_articles }})</a>
+      </div>
+    </div>
+
+    <div class="articles-grid">
+      {% for art in stream_articles %}
+      <article class="story-card">
+        {% if art.image_url %}
+        <a href="/article/{{ art.slug }}" class="story-card-img">
+          <img src="{{ art.image_url }}" alt="{{ art.image_alt or art.title }}" loading="lazy" />
+        </a>
+        {% endif %}
+        <div class="story-card-body">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <a href="/category/{{ art.category.slug }}" class="badge badge-category">{{ art.category.name }}</a>
+            {% if art.is_premium %}
+              <span class="badge badge-premium">✦ Subscriber Exclusive</span>
+            {% endif %}
+          </div>
+          <h3 class="story-card-title">
+            <a href="/article/{{ art.slug }}">{{ art.title }}</a>
+          </h3>
+          <p class="story-card-excerpt">{{ art.summary }}</p>
+          <div class="byline-row" style="border-top:1px solid var(--rule-light); padding-top:0.7rem; justify-content:space-between;">
+            <span><strong style="color:var(--ink-primary);">{{ art.author }}</strong> · {{ art.content | reading_time }} min</span>
+            <span>🏮 {{ art.sparks_count }}</span>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Section Desks Directory -->
+  <section aria-label="Browse by Content Category">
+    <div class="section-heading-bar">
+      <h2>Explore Every Editorial Desk</h2>
+      <span style="font-size:0.85rem; color:var(--ink-secondary);">Dedicated coverage across every beat in Cedarbrook</span>
+    </div>
+    <div class="desks-showcase">
+      {% for sec in category_sections %}
+      <div class="desk-box" style="border-top-color: {{ sec.category.accent_color }};">
+        <h3>
+          <a href="/category/{{ sec.category.slug }}">{{ sec.category.name }}</a>
+          <span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--ink-muted);">{{ sec.total_count }}</span>
+        </h3>
+        <p class="desk-tagline">{{ sec.category.tagline }}</p>
+        <ul class="desk-story-list">
+          {% for a in sec.articles %}
+          <li>
+            <a href="/article/{{ a.slug }}">{{ a.title }}</a>
+            {% if a.is_premium %}
+              <span class="badge badge-premium" style="font-size:0.6rem; padding:0.08rem 0.35rem; margin-left:0.25rem;">Exclusive</span>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        <div style="margin-top:0.85rem;">
+          <a href="/category/{{ sec.category.slug }}" style="font-size:0.8rem; font-weight:700; color:var(--accent-amber);">
+            Visit {{ sec.category.name }} Desk →
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ category.name }} — {{ site_name }}{% endblock %}
+
+{% block content %}
+  <div class="category-hero" style="border-top-color: {{ category.accent_color }};">
+    <span class="badge badge-cat" style="background: {{ category.accent_color }};">Section Desk</span>
+    <h1>{{ category.name }}</h1>
+    <p>{{ category.description or ("Reporting, field notes, and updates from our " ~ category.name ~ " desk.") }}</p>
+    <div style="margin-top:12px;font-family:var(--font-mono);font-size:0.78rem;color:var(--text-faint);">
+      {{ articles|length }} published stor{{ "y" if articles|length == 1 else "ies" }}
+      · REST API: <code>/api/v1/categories/{{ category.slug }}/articles</code>
+    </div>
+  </div>
+
+  {% if articles %}
+    <div class="article-grid">
+      {% for article in articles %}
+        <a href="/article/{{ article.slug }}" class="article-card">
+          <div class="card-image">
+            {% if article.cover_image_url %}
+              <img src="{{ article.cover_image_url }}" alt="{{ article.cover_image_caption or article.title }}" loading="lazy">
+            {% else %}
+              <div class="card-image-placeholder">{{ category.name[:1] }}</div>
+            {% endif %}
+          </div>
+          <div class="card-body">
+            <div class="card-meta-row">
+              <span class="badge badge-cat" style="background: {{ category.accent_color }};">{{ category.name }}</span>
+              {% if article.is_premium %}
+                <span class="badge badge-premium">★ Exclusive</span>
+              {% else %}
+                <span class="badge badge-free">Free</span>
+              {% endif %}
+              {% if article.created_via_mcp %}
+                <span class="badge badge-mcp">via MCP</span>
+              {% endif %}
+            </div>
+            <h3 class="card-title">{{ article.title }}</h3>
+            <p class="card-excerpt">{{ article.summary }}</p>
+            <div class="byline">
+              <span><strong>{{ article.author }}</strong></span>
+              <span>·</span>
+              <span>{{ article.published_at|format_date }}</span>
+              <span>·</span>
+              <span>{{ article.reading_time_minutes }} min</span>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="panel-card" style="text-align:center;padding:48px 24px;">
+      <h3>No dispatches filed in {{ category.name }} yet.</h3>
+      <p class="text-muted">Check back soon or explore another section desk below.</p>
+      <a href="/" class="btn btn-primary btn-sm">Return to Front Page</a>
+    </div>
+  {% endif %}
+
+  <section style="margin-top:44px;">
+    <div class="column-heading" style="margin-bottom:16px;">
+      <span>Explore Other Desks</span>
+    </div>
+    <div class="flex-row">
+      {% for other in other_categories %}
+        <a href="/category/{{ other.slug }}" class="btn btn-outline btn-sm">
+          {{ other.name }} <span style="color:var(--text-faint);">({{ other.count }})</span>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}
